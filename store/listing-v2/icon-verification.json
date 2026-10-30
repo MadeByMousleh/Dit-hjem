@@ -1,0 +1,189 @@
+{
+  "background": "#E8DFF4",
+  "foreground": "#453650",
+  "adaptiveSafeCircleVerified": true,
+  "outputs": [
+    {
+      "file": "assets/brand/huslyg-app-icon.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "RGB PNG without alpha",
+      "sha256": "16402cb340747b2f92ab2c3792301ccba929aaf8ca05d1bb12fec26c95f3e0ae"
+    },
+    {
+      "file": "assets/brand/huslyg-ios-icon.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "RGB PNG without alpha",
+      "sha256": "16402cb340747b2f92ab2c3792301ccba929aaf8ca05d1bb12fec26c95f3e0ae"
+    },
+    {
+      "file": "assets/brand/huslyg-adaptive-foreground.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "RGBA PNG",
+      "sha256": "173352a0e6aaf360d4d830f840815530ac3ed311cc2e36b200f2e0987a9f6668"
+    },
+    {
+      "file": "assets/brand/huslyg-mark.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "RGBA PNG",
+      "sha256": "f00955cfec1ed500bae8426d050cb2d01305d50dad66c57fd31fc95e73c73478"
+    },
+    {
+      "file": "store/assets/google-play-icon.png",
+      "width": 512,
+      "height": 512,
+      "format": "RGB PNG without alpha",
+      "sha256": "119c0b4f6c6c3fe108393623e419d021e8c52835b68b9b8c7829acb3944e1776"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-mdpi/ic_launcher.webp",
+      "width": 48,
+      "height": 48,
+      "format": "WebP",
+      "sha256": "a6a7c06c2551def524f995dcf2f97e7c8286287c6060b6da175adf3f15cc3e55"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
+      "width": 48,
+      "height": 48,
+      "format": "WebP",
+      "sha256": "6f58534c6e7ccc9f71152f7787bc2220f2929222e01f48576407db9e43b15faf"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp",
+      "width": 108,
+      "height": 108,
+      "format": "WebP",
+      "sha256": "4af2834f09359ba89a2ab087864f7aafade5f9259ec868cbc92eceac0651f11a"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-hdpi/ic_launcher.webp",
+      "width": 72,
+      "height": 72,
+      "format": "WebP",
+      "sha256": "9bc1638fdf096ebfa5d2f1862eaea27e795b1166cf04898518b7be3b3283211d"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
+      "width": 72,
+      "height": 72,
+      "format": "WebP",
+      "sha256": "4feadb7ec84f446808dab5d52defe98a47c6639c2c7972e6f0a30190f14a1782"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp",
+      "width": 162,
+      "height": 162,
+      "format": "WebP",
+      "sha256": "c39007e89ae7213dd4d9b27574361c5ce57a4837185a63d8cc77c1e3a74c1bc9"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.webp",
+      "width": 96,
+      "height": 96,
+      "format": "WebP",
+      "sha256": "c4f724af49afa6b6d39daa16745f7b815f05587f49d991f56139b734e932f576"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
+      "width": 96,
+      "height": 96,
+      "format": "WebP",
+      "sha256": "03168946e2bf1bc885a88db072844dde29fd152cb8c5ad5acfcc304c36b97166"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp",
+      "width": 216,
+      "height": 216,
+      "format": "WebP",
+      "sha256": "d9879b98a9346b749ab4315af65ee663a06082e2712929440da4eb58be5f7d68"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
+      "width": 144,
+      "height": 144,
+      "format": "WebP",
+      "sha256": "63d466cccdea0291d741a93b160a9b09d2fd8a9c0467705ad9fb471d8a31b792"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
+      "width": 144,
+      "height": 144,
+      "format": "WebP",
+      "sha256": "a23d51e6b1e7fd302631b64047ae8b26205b9ce69dcff32486f8401113d35dd4"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp",
+      "width": 324,
+      "height": 324,
+      "format": "WebP",
+      "sha256": "811bf1ec8c72652c1f5702a8bd34a475a9e1e119df7bd80e0673948c9b7e437b"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "width": 192,
+      "height": 192,
+      "format": "WebP",
+      "sha256": "b9291efea83f18e905e2f995d693ffdb20d95223a3c0758dfc5e33a3400ae622"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
+      "width": 192,
+      "height": 192,
+      "format": "WebP",
+      "sha256": "1650f8ebf5a32773be19aaa1701e7aa0baa0f6aabc7624fd561a8b38787b2ebe"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp",
+      "width": 432,
+      "height": 432,
+      "format": "WebP",
+      "sha256": "0155c7bc5bf27221e39413b3535ff805820470057634ee1bd1ec940d866ef714"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-mdpi/splashscreen_logo.png",
+      "width": 288,
+      "height": 288,
+      "format": "RGBA PNG",
+      "sha256": "c78f5bf71121d2386fff72096a2aad6c378f244f0d1a6d404b436c2b71127958"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-hdpi/splashscreen_logo.png",
+      "width": 432,
+      "height": 432,
+      "format": "RGBA PNG",
+      "sha256": "e89e8963f111a447fcbd3b0aa5b5bf9af8f958f54cf818be5f712e251498f85a"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-xhdpi/splashscreen_logo.png",
+      "width": 576,
+      "height": 576,
+      "format": "RGBA PNG",
+      "sha256": "2785e1c0d720e51afd3b4251e4fe5cb353abda41248b6c3532751621ea9f11b8"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-xxhdpi/splashscreen_logo.png",
+      "width": 864,
+      "height": 864,
+      "format": "RGBA PNG",
+      "sha256": "d171d21ec20771492d9dd66b21e73d72e6964a51691eb5432c577b027ec6b732"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-xxxhdpi/splashscreen_logo.png",
+      "width": 1152,
+      "height": 1152,
+      "format": "RGBA PNG",
+      "sha256": "b4a16c6bcc3f696e9d19d19baebb22dfdd767fbe3cfd2ee493a15a4342bef33f"
+    }
+  ],
+  "installedOnPhone": true,
+  "uploadedToStore": false,
+  "roof": "#746080",
+  "design": "Two separate soft filled shapes; negative-space arched doorway; no outline strokes",
+  "installed": true,
+  "installEvidence": "adb install -r success and installed base.apk SHA256 readback matched",
+  "installedApkSha256": "698c016dc1440fac9fb0bdb420e393c6d8729c58e19905fdd11753602f728606"
+}

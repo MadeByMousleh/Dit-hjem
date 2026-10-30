@@ -1,0 +1,203 @@
+{
+  "preparedAt": "2026-10-29",
+  "locale": "da-DK",
+  "source": "Actual AppScreen export, isolated synthetic household",
+  "physicalAndroidCaptures": false,
+  "appUiFabricated": false,
+  "thirdPartyArtworkCopied": false,
+  "uploadedToStore": false,
+  "assets": [
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/phone/01-dit-hjem.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 192637,
+      "sha256": "6c06981945f37b8605a1ceab0e0558307229381911da72629d061895017a2572"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-7/01-dit-hjem.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 137144,
+      "sha256": "f10ed9ee227c51c0faf5c8564c89215c166921f9a7ed10adb2accce5f897e8c8"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-10/01-dit-hjem.png",
+      "width": 2560,
+      "height": 1440,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 174182,
+      "sha256": "9b38724390073f140b2428bf883485e12f5293f790e15e0037ec64af6f55527b"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/phone/02-elpriser.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 218644,
+      "sha256": "14378740eea627189e1807fc9133c0d401d6f92df5874a67ec19b242f245dec6"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-7/02-elpriser.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 152530,
+      "sha256": "e06046bf195a0d40628e76155b834344aa24e59265482fc449ab313eebd7855c"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-10/02-elpriser.png",
+      "width": 2560,
+      "height": 1440,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 223899,
+      "sha256": "db381ff50cc86ce7553254840ddad051e0d94f0216dcf7a9a8d551bc17afb15d"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/phone/03-maanedsoverblik.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 194007,
+      "sha256": "e800629de6078b706debe38d9105e63adc374bfa00069a9a5a3815d91a6b64ff"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-7/03-maanedsoverblik.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 85938,
+      "sha256": "014cd8bd668730a048a5feccb74b9dc9ed9c97411c1575f0b369faf6e6291e24"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-10/03-maanedsoverblik.png",
+      "width": 2560,
+      "height": 1440,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 112832,
+      "sha256": "5c77e7d494d75c8342d042b42811acb166fe3a51860f1733b74ed0aa8529b69c"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/phone/04-forbrug.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 190270,
+      "sha256": "0b0138b2da869a348bbec717b772e69740025a541f9c22a7a6174f05106e1a5c"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-7/04-forbrug.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 73775,
+      "sha256": "d100b7630316d619279eeb6c753268c64209a49cb96f2f2e07ea015e36ccae6f"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-10/04-forbrug.png",
+      "width": 2560,
+      "height": 1440,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 116443,
+      "sha256": "895157f741d37f3d03ad420367ab6656d4623ffb234c49bbd468d758bff170c8"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/phone/05-dit-eget-overblik.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 181918,
+      "sha256": "b781162114c8af9a36847a840bc555b0e7634f93662712b8355237f2720a15e7"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-7/05-dit-eget-overblik.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 81429,
+      "sha256": "f28677ae8301fb2e968bbebcce18c071fb7b606f8d92cd1c1793836747341b50"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-10/05-dit-eget-overblik.png",
+      "width": 2560,
+      "height": 1440,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 106980,
+      "sha256": "d231fac1da7dfc456ac31ab08f63e2cba43dee23b4b30bdb59e5c6e902732592"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/phone/06-familie.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 206904,
+      "sha256": "e5e49e6125df39dfae05a0b59daaf45860f37b80ba4e7fd68ebda36dc1971570"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-7/06-familie.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 104588,
+      "sha256": "63e3aff040b4fe50374352d980f03d9d3e5721467aec48ae68aded57df823cb0"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-10/06-familie.png",
+      "width": 2560,
+      "height": 1440,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 130720,
+      "sha256": "0d459b003fa7539a823beedf6d1e20b2c71e311a6170432c27e00562c35a7077"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/phone/07-dine-data.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 230126,
+      "sha256": "90250c67f6b5801dd95c281cc4c4df82577eec2e7b0306ad9988a2b747a018ba"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-7/07-dine-data.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 110888,
+      "sha256": "b8b23361867795ccf812aae2029b1c51e5fad88209757ce2047897b7adfe063b"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/tablet-10/07-dine-data.png",
+      "width": 2560,
+      "height": 1440,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 157131,
+      "sha256": "b6ddb50c155e32ea6bc427660a6391eaa6779903763caad1cb5c003f21970ec7"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/feature-graphic.png",
+      "width": 1024,
+      "height": 500,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 89502,
+      "sha256": "5358265f6f92d19dbb1b79d5755430bec8768c958335d5f6394df303a4c438c2"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/google-play/icon.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 8538,
+      "sha256": "e32e3b0d916a8557e18b6d9349eb0b4f44780598e875d98db8771544ab302629"
+    },
+    {
+      "file": "C:/Users/mbm/source/Dit-hjem/store/listing/preview-phone-series.png",
+      "width": 1890,
+      "height": 660,
+      "format": "PNG RGB 8-bit, no alpha",
+      "bytes": 233125,
+      "sha256": "a8f7c5de715d0826f9a538361bda6c1c0249d36fe1ebdc7fdc8ae576b61c99c9"
+    }
+  ]
+}

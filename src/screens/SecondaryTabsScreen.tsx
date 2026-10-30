@@ -1,5 +1,4 @@
 import {FamilyPage} from '../components/FamilyPage';
-import {WasteReminderCard} from '../components/WasteReminderCard';
 import {AppText as Text} from '../components/AppText';
 import {MotionView} from '../components/Motion';
 import { HomePropertyPage } from '../components/HomePropertyPage';
@@ -210,13 +209,13 @@ export function SecondaryTabScreen(props: SecondaryTabScreenProps) {
           {activeTab === 'charger' ? <ChargerPage /> : null}
           {activeTab === 'electricity-widgets' ? <ElectricityWidgetsPage preferences={props.widgetPreferences} data={props.widgetData} /> : null}
           {activeTab === 'smartthings' ? <SmartThingsPage connection={props.smartThings} /> : null}
-          {activeTab === 'waste' ? <><Text style={{ fontFamily: 'Nunito_600SemiBold', fontSize: 30, color: colors.ink, marginBottom: 8 }}>Affald</Text><Text style={{ fontFamily: 'Nunito_400Regular', color: colors.muted, marginBottom: 24 }}>Din kalender for de kommende tømninger.</Text><WasteReminderCard reminder={props.wasteReminder}/>{props.wasteContent}</> : null}
+          {activeTab === 'waste' ? props.wasteContent : null}
           {activeTab === 'family'?<FamilyPage/>:null}
           {activeTab === 'home' ? <HomeCategories onSelect={setActiveTab} /> : null}
           {activeTab === 'electricity' ? <Text style={{ fontFamily: 'Nunito_600SemiBold', fontSize: 30, color: colors.ink, marginBottom: 16 }}>El</Text> : null}
           {activeTab === "electricity" ? (
             <>
-              {electricityUsage.connected === true ? <MonthlyUsageCard data={electricityUsage.monthlyUsage} currentMonthDays={electricityUsage.currentMonthDays} previousMonthDays={electricityUsage.previousMonthDays} loading={electricityUsage.monthlyLoading} error={electricityUsage.monthlyError} agreements={electricityUsage.agreements.records} gridSupplier={selectedSupplier} /> : null}
+              {electricityUsage.connected === true || electricityUsage.monthlyUsage?.points.some(point=>point.kwh!=null) ? <MonthlyUsageCard data={electricityUsage.monthlyUsage} currentMonthDays={electricityUsage.currentMonthDays} previousMonthDays={electricityUsage.previousMonthDays} loading={electricityUsage.monthlyLoading} error={electricityUsage.monthlyError} agreements={electricityUsage.agreements.records} gridSupplier={selectedSupplier} /> : null}
               {usageCard}
               {electricityUsage.auth.householdId ? <ElectricityPatternsCard key={`${electricityUsage.auth.session?.user.id}:${electricityUsage.auth.householdId}`} now={now} onScrubChange={setPriceScrubbing} /> : null}
               {electricityUsage.auth.householdId ? <ElectricityPriceShareCard key={`price-share:${electricityUsage.auth.session?.user.id}:${electricityUsage.auth.householdId}`} supplier={selectedSupplier} now={now} /> : null}

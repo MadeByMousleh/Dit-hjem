@@ -4,8 +4,9 @@ import { emptyWidgetPins, parseWidgetPins, type ElectricityWidgetId, type Widget
 import { parseWidgetAppearances, type WidgetAppearance, type WidgetAppearances } from '../utils/widgetAppearance';
 
 // Preferences only; household readings remain in the existing encrypted cache.
-export function useElectricityWidgets(userId: string, householdId: string) {
+export function useElectricityWidgets(userId: string, householdId: string, initialPins?: WidgetPins) {
   const key = userId && householdId ? `stromblik.widgets.v1.${userId}.${householdId}` : '';
+  const initialPinsText = initialPins ? JSON.stringify(initialPins) : null;
   const [state, setState] = useState({ key: '', pins: emptyWidgetPins(), appearances: {} as WidgetAppearances, ready: false, saving: false, error: '' });
   const activeKey = useRef(key);
   activeKey.current = key;
@@ -14,12 +15,12 @@ export function useElectricityWidgets(userId: string, householdId: string) {
     let active = true;
     setState({ key, pins: emptyWidgetPins(), appearances: {}, ready: false, saving: false, error: '' });
     if (key) void AsyncStorage.getItem(key).then(raw => {
-      if (active) setState({ key, pins: parseWidgetPins(raw), appearances: parseWidgetAppearances(raw), ready: true, saving: false, error: '' });
+      if (active) setState({ key, pins: parseWidgetPins(raw ?? initialPinsText), appearances: parseWidgetAppearances(raw), ready: true, saving: false, error: '' });
     }).catch(() => {
       if (active) setState({ key, pins: emptyWidgetPins(), appearances: {}, ready: true, saving: false, error: 'Dine widgetvalg kunne ikke indlæses.' });
     });
     return () => { active = false; };
-  }, [key]);
+  }, [key, initialPinsText]);
   const persist = async (next: WidgetPins, appearances = state.appearances) => {
     if (!key || state.key !== key || !state.ready || busy.current) return false;
     busy.current = true;

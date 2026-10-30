@@ -1,0 +1,44 @@
+# This replaces .gitignore for EAS archives; keep all credential exclusions here.
+.git
+.git/
+node_modules/
+.expo/
+.vercel/
+.aws/
+.codex/
+.agents/
+.env
+.ENV
+.env.*
+.env*
+.ENV.*
+.ENV*
+secrets/
+credentials.json
+**/*.jks
+**/*.keystore
+**/*.p8
+**/*.p12
+**/*.mobileprovision
+**/google-services.json
+**/GoogleService-Info.plist
+**/service-account*.json
+**/*service-account-key*.json
+.tmp/
+dist/
+dist-vault-check/
+web-build/
+side-projects/
+infra/
+supabase/
+api/
+public/
+docs/
+store/
+*.log
+**/__pycache__/
+**/*.py[cod]
+# Native projects are generated from app.json and the retained config plugins.
+# Do not upload the workstation's debug signing configuration or build caches.
+/android/
+/ios/

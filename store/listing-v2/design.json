@@ -1,0 +1,11 @@
+{
+  "direction":"Tiimo-inspired editorial pastel campaign with original Huslyg typography and realistic iPhone-style hardware frames",
+  "slides":[
+    {"id":"01-overblik","source":"01-overblik","title":"Dit hjem.<br>Lidt mere<br>overblik.","subtitle":"El, forbrug og hverdag. Samlet ét sted.","theme":"lilac","layout":"hero","alt":"Huslygs overblik i en realistisk telefonramme med elforbrug og elpris. Illustrativ opsætning med demodata."},
+    {"id":"02-elpriser","source":"02-elpriser","title":"Find de<br>gode timer.","subtitle":"Se elpriserne. Planlæg din hverdag.","theme":"mint","layout":"prices","alt":"Elprisgraf i en iPhone-lignende ramme og et fremhævet priskort. Illustrativ opsætning med eksempeldata."},
+    {"id":"03-forbrug","source":"04-forbrug","title":"Se mønstrene<br>i dit forbrug.","subtitle":"Fra en enkelt dag til de store linjer.","theme":"violet","layout":"history","alt":"Huslygs forbrugsgraf i en stor telefonramme, med historisk forbrug og kWh. Demodata."},
+    {"id":"04-widgets","source":"05-widgets","title":"Et overblik,<br>der er dit.","subtitle":"Vælg de kort, du bruger mest i appen.","theme":"peach","layout":"widgets","alt":"Widgets inde i Huslyg, vist i en telefonramme med fremhævede forbrugskort og eksempeltal."},
+    {"id":"05-familie","source":"06-familie","title":"Samme hjem.<br>Hver jeres konto.","subtitle":"Inviter familien til jeres fælles overblik.","theme":"lavender","layout":"family","alt":"Familiefunktionen i en realistisk telefonramme. Bolig og forbrug kan deles efter invitation og accept."},
+    {"id":"06-dine-data","source":"07-profil","title":"Dine data.<br>Dine valg.","subtitle":"Hent dine energidata. Find kontosletning.","theme":"blue","layout":"privacy","alt":"Dine data i Huslyg med energieksport og kontosletning, vist i en realistisk telefonramme. Demodata."}
+  ]
+}

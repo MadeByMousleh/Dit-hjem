@@ -1,37 +1,79 @@
 import {AppText as Text} from './AppText';
-import {cardStyles} from '../styles/cards';
 import {HapticPressable as Pressable} from './HapticPressable';
 import { AppIcon } from './AppIcon';
-import { View, StyleSheet } from "react-native";
+import { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { WasteEvent, WasteHealth } from '../waste';
+import { colors } from '../styles/theme';
+import { PageCard, pageCardStyles as p } from './PageCard';
+import { Chip, Value } from './WidgetGlance';
+import { MessageSkeleton } from './MessageSkeleton';
+import { LoadingState } from './LoadingState';
+import { WasteReminderCard } from './WasteReminderCard';
+import { longDate, wasteDays, wasteMessage, whenText, type WasteDay } from '../utils/wasteAdvice';
+import type { useWasteReminder } from '../hooks/useWasteReminder';
 
+const shortDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-import { WasteEvent, WasteHealth, WASTE_LABELS } from "../waste";
-import { colors } from "../styles/theme";
-import { styles } from "../styles/appStyles";
+function Items({ day }: { day: WasteDay }) {
+  return <View style={s.items}>{day.items.map(item => <View key={`${item.name}-${item.detail}`} style={s.item}>
+    <View style={s.itemIcon}><AppIcon name="trash-2" size={16} color={colors.ink} /></View>
+    <View style={s.itemCopy}><Text style={s.itemName}>{item.name}</Text>{item.detail ? <Text style={s.itemDetail}>{item.detail}</Text> : null}</View>
+  </View>)}</View>;
+}
 
-export function WasteCollectionCard({ events, error, wasteHealth, onOpenProfile, hasAddress=true }: { events: WasteEvent[]; error: string; wasteHealth: WasteHealth | null; onOpenProfile?: () => void;hasAddress?:boolean }) {
-  return (
-    <View style={styles.wastePanel}>
-      <View style={styles.sectionHeadingRow}>
-        <View><Text style={styles.pageEyebrow}>AFFALD · {wasteHealth?.provider || 'DIN ADRESSE'}</Text><Text style={styles.sectionTitle}>Næste afhentning</Text></View>
-        <View style={s.icon}><AppIcon name="trash-2" size={22} color={colors.primary} /></View>
-      </View>
-      {events.length ? events.map((event) => (
-        <View key={event.id} style={styles.wasteEvent}>
-          <View style={styles.wasteDate}><Text style={styles.wasteDateDay}>{new Date(`${event.date}T12:00:00`).getDate()}</Text><Text style={styles.wasteDateMonth}>{new Date(`${event.date}T12:00:00`).toLocaleDateString("da-DK", { month: "short" })}</Text></View>
-          <View style={styles.wasteEventCopy}><Text style={styles.wasteEventTitle}>{WASTE_LABELS[event.category]}</Text><Text style={styles.wasteEventMeta}>{event.title}</Text></View>
-          <Text style={s.weekday}>{new Date(`${event.date}T12:00:00`).toLocaleDateString('da-DK', { weekday: 'short' })}</Text>
-        </View>
-      )) : <>
-        <Text style={styles.wasteEmpty}>{error || (hasAddress?"Ingen kommende afhentninger i den tilgængelige kalender.":"Tilføj din adresse i Profil for at se affaldsafhentninger.")}</Text>
-        {onOpenProfile && (!hasAddress||!!error) ? <Pressable accessibilityRole="button" onPress={onOpenProfile} style={styles.wasteAction}><Text style={styles.wasteActionText}>Åbn Profil</Text><AppIcon name="arrow-right" size={14} color={colors.white} /></Pressable> : null}
-      </>}
+// The whole Affald page: title, one sentence, the next collection, later ones and the reminder.
+export function WasteCollectionCard({ events, error, loading = false, wasteHealth, onOpenProfile, hasAddress = true, reminder }: { events: WasteEvent[]; error: string; loading?: boolean; wasteHealth: WasteHealth | null; onOpenProfile?: () => void; hasAddress?: boolean; reminder?: ReturnType<typeof useWasteReminder> }) {
+  const days = useMemo(() => wasteDays(events), [events]);
+  const [next, ...later] = days;
+  const message = wasteMessage(days);
+  const missingAddress = !hasAddress && !loading;
+  return <>
+    <Text accessibilityRole="header" style={s.pageTitle}>Affald</Text>
+    {loading ? <MessageSkeleton label="Henter næste tømning" />
+      : message ? <Text style={s.message}>{message}</Text>
+      : missingAddress ? <Text style={s.message}>Tilføj din adresse, så viser vi hvornår skraldet bliver hentet.</Text> : null}
 
-    </View>
-  );
+    {loading ? <View style={p.card}><LoadingState label="Henter næste tømning" rows={2} /></View> : null}
+
+    {!loading && next ? <PageCard testID="waste-next" icon="calendar" title="Næste tømning">
+      <View style={s.valueLine}><Value metric={whenText(next)} /></View>
+      <Chip icon="calendar" text={longDate(next.date)} />
+      <Items day={next} />
+    </PageCard> : null}
+
+    {!loading && !next && (error || missingAddress) ? <PageCard testID="waste-empty" icon={missingAddress ? 'map-pin' : 'alert-circle'} title={missingAddress ? 'Din adresse mangler' : 'Ingen tømninger'}>
+      <Text style={p.secondary}>{missingAddress ? 'Vi bruger din adresse til at finde kalenderen hos dit affaldsselskab.' : error}</Text>
+      {onOpenProfile ? <Pressable accessibilityRole="button" onPress={onOpenProfile} style={s.button}><Text style={s.buttonText}>{missingAddress ? 'Tilføj adresse' : 'Tjek adressen i Profil'}</Text></Pressable> : null}
+    </PageCard> : null}
+
+    {!loading && later.length ? <PageCard testID="waste-later" icon="clock" title="Senere">
+      {later.map(day => <View key={day.date} style={s.laterDay}>
+        <View style={s.laterHead}><Text style={s.laterWhen}>{whenText(day)}</Text><Text style={s.laterDate}>{day.days > 1 && day.days < 7 ? shortDate(day.date) : longDate(day.date)}</Text></View>
+        <Items day={day} />
+      </View>)}
+    </PageCard> : null}
+
+    {reminder && !loading && next ? <WasteReminderCard reminder={reminder} /> : null}
+    {!loading && next && wasteHealth?.provider ? <Text style={s.source}>Datoerne kommer fra {wasteHealth.provider}.</Text> : null}
+  </>;
 }
 
 const s = StyleSheet.create({
-  icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  weekday: { fontFamily: 'Nunito_500Medium', fontSize: 12, color: colors.muted },
+  pageTitle: { fontFamily: 'Nunito_600SemiBold', fontSize: 30, lineHeight: 38, color: colors.ink },
+  message: { fontFamily: 'Nunito_600SemiBold', fontSize: 17, lineHeight: 24, color: colors.ink, marginTop: 6, marginBottom: 24 },
+  valueLine: { flexDirection: 'row', alignItems: 'center' },
+  items: { gap: 10, paddingTop: 4 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  itemIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
+  itemCopy: { flex: 1, minWidth: 0 },
+  itemName: { fontFamily: 'Nunito_700Bold', fontSize: 15, lineHeight: 20, color: colors.ink },
+  itemDetail: { fontFamily: 'Nunito_500Medium', fontSize: 13, lineHeight: 18, color: colors.muted },
+  laterDay: { gap: 8, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  laterHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+  laterWhen: { fontFamily: 'Nunito_700Bold', fontSize: 17, lineHeight: 22, color: colors.ink },
+  laterDate: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, lineHeight: 20, color: colors.muted },
+  button: { minHeight: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  buttonText: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.white },
+  source: { fontFamily: 'Nunito_500Medium', fontSize: 13, lineHeight: 18, color: colors.muted, textAlign: 'center', marginBottom: 16 },
 });

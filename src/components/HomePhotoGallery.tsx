@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, StyleSheet, View } from 'react-native';
 import { API_URL } from '../services/supabase';
 import { colors } from '../styles/theme';
+import { pageCardStyles as pc } from './PageCard';
 import { getCachedPhoto, photoCacheKey, readPhotoManifest, savePhotoManifest, type HomePhoto as Photo } from '../services/home-photo-cache';
 const labels: Record<string, string> = { south: 'Syd', east: 'Øst', north: 'Nord', west: 'Vest', nadir: 'Ovenfra' };
 export function HomePhotoGallery({ x, y, viewerUrl }: { x: number; y: number; viewerUrl: string }) {
@@ -57,30 +58,30 @@ export function HomePhotoGallery({ x, y, viewerUrl }: { x: number; y: number; vi
     {loading ? <View style={s.empty}><ActivityIndicator color={colors.primary} /><Text style={s.note}>Henter luftfotos…</Text></View> : photo && !failed ? <Pressable accessibilityRole="button" accessibilityLabel="Vis luftfoto og omtrentligt adressepunkt i fuld størrelse" disabled={!image || loaded !== image} onPress={() => setExpanded(true)} style={s.frame}>
       {image ? <Image key={image} source={{ uri: image }} resizeMode="contain" style={s.image} accessibilityLabel={`Luftfoto fra ${labels[photo.direction]}`} onLoad={() => setLoaded(image)} onError={imageError} /> : <View style={s.image} />}
       {image && loaded === image ? pin : <View style={s.imageLoading}><ActivityIndicator color={colors.primary} /></View>}
-      {marker ? <View pointerEvents="none" style={s.badge}><View style={s.legendDot} /><Text style={s.badgeText}>Dit hjem · ca.</Text></View> : null}
+      {marker ? <View pointerEvents="none" style={s.badge}><View style={s.legendDot} /><Text style={s.badgeText}>Dit hjem</Text></View> : null}
     </Pressable> : <View style={s.empty}><Text style={s.note}>{failed ? 'Billeder kunne ikke hentes lige nu.' : 'Ingen luftfotos fundet ved adressen.'}</Text></View>}
     <View style={s.details}>
-      <Text style={s.title}>Boligen fra oven</Text>
-      {photos.length > 0 ? <View style={s.directions}>{photos.map((item, index) => <Pressable key={item.direction} accessibilityRole="button" accessibilityState={{ selected: selected === index }} onPress={() => { setSelected(index); setFailed(false); }} style={[s.chip, selected === index && s.chipSelected]}><Text style={[s.chipText, selected === index && s.chipTextSelected]}>{labels[item.direction]}</Text></Pressable>)}</View> : null}
-      {photo ? <Text style={s.note}>Optaget {new Date(photo.capturedAt).toLocaleDateString('da-DK')} · © Klimadatastyrelsen</Text> : null}
-      <Text style={s.note}>Prikken viser adressens omtrentlige placering — ikke skel. Billedet kan være flere år gammelt.</Text>
-      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(viewerUrl).catch(() => setFailed(true))} style={s.link}><Text style={s.action}>Zoom ind i den officielle fotoviser ↗</Text></Pressable>
-      {failed ? <Pressable accessibilityRole="button" onPress={() => setRefresh(value => value+1)} style={s.link}><Text style={s.action}>Prøv igen</Text></Pressable> : null}
+      {photos.length > 1 ? <View style={pc.segments}>{photos.map((item, index) => <Pressable key={item.direction} accessibilityRole="button" accessibilityLabel={`Luftfoto fra ${labels[item.direction]}`} accessibilityState={{ selected: selected === index }} onPress={() => { setSelected(index); setFailed(false); }} style={[pc.segment, selected === index && pc.segmentActive]}><Text numberOfLines={1} style={[pc.segmentText, s.segmentText, selected === index && pc.segmentTextActive]}>{labels[item.direction]}</Text></Pressable>)}</View> : null}
+      {photo ? <Text style={s.note}>Taget {new Date(photo.capturedAt).toLocaleDateString('da-DK', { month: 'long', year: 'numeric' })}. Prikken viser cirka hvor adressen er, ikke skel. © Klimadatastyrelsen</Text> : null}
+      <View style={s.links}>
+        <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(viewerUrl).catch(() => setFailed(true))} style={s.link}><Text style={s.action}>Åbn i fotoviseren</Text></Pressable>
+        {failed ? <Pressable accessibilityRole="button" onPress={() => setRefresh(value => value+1)} style={s.link}><Text style={s.action}>Prøv igen</Text></Pressable> : null}
+      </View>
     </View>
     <Modal visible={expanded && !!photo} onRequestClose={() => setExpanded(false)} animationType="fade"><View style={[s.modal,{paddingTop:Math.max(insets.top,16),paddingBottom:Math.max(insets.bottom,16)}]}><Pressable accessibilityRole="button" onPress={() => setExpanded(false)} style={s.close}><Text style={s.action}>Luk</Text></Pressable><View style={s.fullStage} onLayout={event => setFullSize(event.nativeEvent.layout)}><View style={[s.frame,fullSize.width > 0 && fullSize.height > 0 ? { width: Math.min(fullSize.width,fullSize.height*4/3) } : null]}><Image source={{ uri: image }} resizeMode="contain" style={s.image} />{pin}</View></View><Text style={s.note}>Omtrentligt adressepunkt · © Klimadatastyrelsen</Text></View></Modal>
   </View>;
 }
 const s = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: 24, overflow: 'hidden' }, frame: { width: '100%', aspectRatio: 4/3, overflow: 'hidden', position: 'relative' }, image: { width: '100%', height: '100%', backgroundColor: colors.paper },
+  card: { backgroundColor: colors.white, borderRadius: 28, overflow: 'hidden', marginBottom: 16 }, frame: { width: '100%', aspectRatio: 4/3, overflow: 'hidden', position: 'relative' }, image: { width: '100%', height: '100%', backgroundColor: colors.paper },
   imageLoading: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   pin: { position: 'absolute', width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(224,53,63,0.2)', alignItems: 'center', justifyContent: 'center', transform: [{ translateX: -16 },{ translateY: -16 }] },
   pinDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: '#DF3543', borderWidth: 3, borderColor: '#FFFFFF' },
   badge: { position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.94)' },
   legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#DF3543' }, badgeText: { fontFamily: 'Nunito_700Bold', color: colors.ink, fontSize:12 },
-  details: { padding: 20, gap:16 }, title: cardStyles.title,
-  note: { fontFamily: 'Nunito_400Regular', fontSize: 12, lineHeight: 18, color: colors.muted }, empty: { minHeight: 160, padding: 20, gap: 12, alignItems: 'center', justifyContent: 'center' },
+  details: { padding: 16, gap: 10 }, links: { flexDirection: 'row', gap: 20 }, segmentText: { fontSize: 13 }, title: cardStyles.title,
+  note: { fontFamily: 'Nunito_500Medium', fontSize: 13, lineHeight: 18, color: colors.muted }, empty: { minHeight: 160, padding: 20, gap: 12, alignItems: 'center', justifyContent: 'center' },
   directions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { minHeight:48, paddingHorizontal: 14, borderRadius: 14, justifyContent: 'center', backgroundColor: colors.paper },
   chipSelected: { backgroundColor: colors.primary }, chipText: { fontFamily: 'Nunito_700Bold', color: colors.ink, fontSize: 13 }, chipTextSelected: { color: colors.white },
-  link: { minHeight:48, justifyContent: 'center' }, action: { fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.primary },
+  link: { minHeight: 44, justifyContent: 'center' }, action: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.primary },
   modal: { flex: 1, backgroundColor: colors.paper, padding: 24, paddingTop: 48 }, close: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-end', paddingHorizontal: 16 }, fullStage: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 });

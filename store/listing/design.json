@@ -1,0 +1,13 @@
+{
+  "locale": "da-DK",
+  "phoneSize": [1080, 1920],
+  "slides": [
+    {"source":"01-overblik","slug":"01-dit-hjem","label":"DIT HJEM, SAMLET","title":["Dit hjem.","Dit overblik."],"description":"El, forbrug og hverdag.\nEt roligt sted at starte.","background":"#293C9E","ink":"#FFFFFF","accent":"#D6EAA8","alt":"Huslygs overblik med seneste dags elforbrug, månedsforbrug og aktuel elpris. Fiktive forbrugsdata."},
+    {"source":"02-elpriser","slug":"02-elpriser","label":"FØLG ELPRISERNE","title":["Hvornår er", "strømmen billigst?"],"description":"Sammenlign timerne.\nFind de gode tidspunkter.","background":"#E3EBDA","ink":"#263E35","accent":"#49633C","alt":"Timegraf med elpriser, valgt time og dagens billigste time. Prisgrundlag og kilder vises i appen."},
+    {"source":"03-maaned","slug":"03-maanedsoverblik","label":"SE DE STORE LINJER","title":["En måned.","Et bedre overblik."],"description":"Følg dit historiske forbrug\nog sammenlign perioder.","background":"#E9E6F6","ink":"#343057","accent":"#564BAC","alt":"Månedsoverblik over elforbrug med sammenligning og fiktive data fra demohjemmet."},
+    {"source":"04-forbrug","slug":"04-forbrug","label":"FORSTÅ DIT FORBRUG","title":["Fra dage", "til mønstre."],"description":"Gå på opdagelse i dine\nhistoriske målinger.","background":"#F5E6DB","ink":"#573D36","accent":"#96664A","alt":"Forbrugsgraf for oktober med dagsøjler og samlet kWh. Målingerne er tydeligt markeret som fiktive."},
+    {"source":"05-widgets","slug":"05-dit-eget-overblik","label":"GØR PLADS TIL DIT","title":["Dit overblik.","På din måde."],"description":"Vælg de kort, du vil\nhave tæt på i appen.","background":"#DFE8F8","ink":"#263C6A","accent":"#4158D8","alt":"Widgetsiden i Huslyg, hvor brugeren vælger kort til Overblik og El. Dette er widgets inde i appen."},
+    {"source":"06-familie","slug":"06-familie","label":"HJEMMET ER JERES","title":["Samme hjem.","Hver jeres konto."],"description":"Inviter familien, og del\nhjemmets fælles overblik.","background":"#F4F1E8","ink":"#343B43","accent":"#4158D8","alt":"Familiefunktionen med invitation, egne konti og en forklaring af hvilke bolig- og forbrugsdata familien deler."},
+    {"source":"07-profil","slug":"07-dine-data","label":"DU BESTEMMER","title":["Dine data.","Dine valg."],"description":"Hent dine energidata.\nFind kontosletning i appen.","background":"#2C443F","ink":"#FFFFFF","accent":"#D4E8B4","alt":"Dine data i Huslyg med adgang til energieksport og kontosletning. Ingen sletning er udført i optagelsen."}
+  ]
+}

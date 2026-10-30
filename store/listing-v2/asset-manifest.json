@@ -1,0 +1,181 @@
+{
+  "date": "2026-10-29",
+  "appVersion": "1.0.142",
+  "nativeHomeVisuallyInspected": true,
+  "direction": "Tiimo-inspired editorial pastel campaign with original Huslyg typography and realistic iPhone-style hardware frames",
+  "assets": [
+    {
+      "file": "store/listing-v2/google-play/phone/01-overblik.png",
+      "width": 1080,
+      "height": 1920,
+      "rgbNoAlpha": true,
+      "bytes": 2359872,
+      "sha256": "8324cf434e1a72a217a14412a10dbedff1beb836353ed61efd1e8a7e1678eac1"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-7/01-overblik.png",
+      "width": 1920,
+      "height": 1080,
+      "rgbNoAlpha": true,
+      "bytes": 2059479,
+      "sha256": "7d309e22cbc2590d8b04cd919cdf6f5d73433e461ca520bca311fb2310a50e7a"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-10/01-overblik.png",
+      "width": 2560,
+      "height": 1440,
+      "rgbNoAlpha": true,
+      "bytes": 3509219,
+      "sha256": "e9b782326b4ede124f533018f727ae4af10e5680e7d27cb0ef49f5eca897740b"
+    },
+    {
+      "file": "store/listing-v2/google-play/phone/02-elpriser.png",
+      "width": 1080,
+      "height": 1920,
+      "rgbNoAlpha": true,
+      "bytes": 2345146,
+      "sha256": "1784498c25dfa77ac9c1e5398cc0d784f3e0e34e07e3cb883d3f9d90702f035f"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-7/02-elpriser.png",
+      "width": 1920,
+      "height": 1080,
+      "rgbNoAlpha": true,
+      "bytes": 2090753,
+      "sha256": "a30c4326772f36bd1ea5bbf56f40ed5bb64d4461ce67544cb2594a3cbd62ed10"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-10/02-elpriser.png",
+      "width": 2560,
+      "height": 1440,
+      "rgbNoAlpha": true,
+      "bytes": 3531868,
+      "sha256": "982717762e8db7d88e22675c92172762bcb21edea358d6c6aff08d655df8133d"
+    },
+    {
+      "file": "store/listing-v2/google-play/phone/03-forbrug.png",
+      "width": 1080,
+      "height": 1920,
+      "rgbNoAlpha": true,
+      "bytes": 2416276,
+      "sha256": "e90e23fde2d8f8c12210288dd2874af7b542b38b903c11da27b6e1fac192ac96"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-7/03-forbrug.png",
+      "width": 1920,
+      "height": 1080,
+      "rgbNoAlpha": true,
+      "bytes": 2085950,
+      "sha256": "82c6ca095d1ba185e0ebe1aa14dcc61fc4f9861b431afb28e101645687cb26f6"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-10/03-forbrug.png",
+      "width": 2560,
+      "height": 1440,
+      "rgbNoAlpha": true,
+      "bytes": 3572474,
+      "sha256": "4bed22ef16728287c598af518d83d1bcf795065d6c09d1c19e312ccbe073be1e"
+    },
+    {
+      "file": "store/listing-v2/google-play/phone/04-widgets.png",
+      "width": 1080,
+      "height": 1920,
+      "rgbNoAlpha": true,
+      "bytes": 2395638,
+      "sha256": "06ca636c12e87bc59f6641864f312cdd34f8c53f4ab641c608127aea6087cc21"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-7/04-widgets.png",
+      "width": 1920,
+      "height": 1080,
+      "rgbNoAlpha": true,
+      "bytes": 2034804,
+      "sha256": "11401e13b3cf114a437bac225056b1c333799d4e6b65dc3cd9acfd5ae8170825"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-10/04-widgets.png",
+      "width": 2560,
+      "height": 1440,
+      "rgbNoAlpha": true,
+      "bytes": 3516812,
+      "sha256": "2e3b6de5355255c5f9318512c3b4d552177ecc4900e30e6c3215ee417901483f"
+    },
+    {
+      "file": "store/listing-v2/google-play/phone/05-familie.png",
+      "width": 1080,
+      "height": 1920,
+      "rgbNoAlpha": true,
+      "bytes": 2363391,
+      "sha256": "5aeebf2d0972b412c4009cb8e14b9eec67a7a15f512386c8cb38d984039194fb"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-7/05-familie.png",
+      "width": 1920,
+      "height": 1080,
+      "rgbNoAlpha": true,
+      "bytes": 2038484,
+      "sha256": "3ab5aee97ee53915c6db9aa790f7e2023d23d3ff30183f004dd28054fdff4c0d"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-10/05-familie.png",
+      "width": 2560,
+      "height": 1440,
+      "rgbNoAlpha": true,
+      "bytes": 3459499,
+      "sha256": "1e51266f503f4d1002ceabefc37f5260016d76b2f88870e480dbe2ecde5ea5d7"
+    },
+    {
+      "file": "store/listing-v2/google-play/phone/06-dine-data.png",
+      "width": 1080,
+      "height": 1920,
+      "rgbNoAlpha": true,
+      "bytes": 2412500,
+      "sha256": "e9966de5cd14a2658d487121236e7e92c6d0556b1882173c73f70ac3365ab592"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-7/06-dine-data.png",
+      "width": 1920,
+      "height": 1080,
+      "rgbNoAlpha": true,
+      "bytes": 2074451,
+      "sha256": "d7779c9c6398ce396cdbfe5064914ee3af387472e748886327df75899c03b1c0"
+    },
+    {
+      "file": "store/listing-v2/google-play/tablet-10/06-dine-data.png",
+      "width": 2560,
+      "height": 1440,
+      "rgbNoAlpha": true,
+      "bytes": 3524788,
+      "sha256": "503daaafdabc27444192c24518551f40964b6096006c18f718dfbba04e03d83b"
+    },
+    {
+      "file": "store/listing-v2/google-play/feature-graphic.png",
+      "width": 1024,
+      "height": 500,
+      "rgbNoAlpha": true,
+      "bytes": 632281,
+      "sha256": "3275d3ea6f72756d094f3bcdaa7dd35aa612b8d57ebd180bb51c3087ca00e5b6"
+    },
+    {
+      "file": "store/listing-v2/google-play/icon.png",
+      "width": 512,
+      "height": 512,
+      "rgbNoAlpha": true,
+      "bytes": 6120,
+      "sha256": "119c0b4f6c6c3fe108393623e419d021e8c52835b68b9b8c7829acb3944e1776"
+    },
+    {
+      "file": "store/listing-v2/preview-phone-series.png",
+      "width": 1960,
+      "height": 740,
+      "rgbNoAlpha": true,
+      "bytes": 1322366,
+      "sha256": "16e6f55c81130bc66459371477c48ff5331fab23513d27c963bf1a2b1136f08b"
+    }
+  ],
+  "hardware": "Original CSS iPhone-style frames, no Apple logos",
+  "interfaceSource": "Fresh current AppScreen export with isolated synthetic household; private phone screenshots excluded",
+  "sourceCaptures": "store/listing-v2/source-captures",
+  "syntheticData": true,
+  "uploaded": false
+}

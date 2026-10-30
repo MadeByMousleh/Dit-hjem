@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createSamplePrices, fetchGridSuppliers, fetchPrices, getCachedPrices, GridSupplier, GRID_SUPPLIERS, PricePoint } from "../prices";
+import { createSamplePrices, fetchGridSuppliers, fetchPrices, getCachedPrices, peekSavedPrices, GridSupplier, GRID_SUPPLIERS, PricePoint } from "../prices";
 import {useResolvedGridSupplier} from './useResolvedGridSupplier';
 
 
@@ -25,6 +25,13 @@ export function useEnergyPrices() {
     setIsSample(!cached);
     setRefreshing(refresh);
     setLoading(!cached);
+    // Show saved prices at once (also slightly old ones), then replace them when newer prices arrive.
+    let shown = cached;
+    if (!cached && !refresh) {
+      const saved = await peekSavedPrices(selectedSupplier.area, selectedSupplier.id);
+      if (request !== sequence.current) return;
+      if (saved) { shown = saved; setPrices(saved); setIsSample(false); setLoading(false); }
+    }
     try {
       const next = await fetchPrices(selectedSupplier.area, selectedSupplier.id, refresh);
       if (request !== sequence.current) return;
@@ -32,8 +39,8 @@ export function useEnergyPrices() {
       setIsSample(false);
     } catch {
       if (request !== sequence.current) return;
-      setPrices(cached ?? createSamplePrices(selectedSupplier.area));
-      setIsSample(!cached);
+      setPrices(shown ?? createSamplePrices(selectedSupplier.area));
+      setIsSample(!shown);
     } finally {
       if (request === sequence.current) {
         setLoading(false);

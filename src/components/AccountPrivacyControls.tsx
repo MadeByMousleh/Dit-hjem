@@ -10,6 +10,7 @@ import {useHouseholdSession} from '../hooks/useHouseholdSession';
 import {accountPrivacy,type DeletionHome} from '../services/account-privacy';
 import {eraseAccountDeviceData} from '../services/account-device-cleanup';
 import {cardStyles} from '../styles/cards';
+import {SettingsRow} from './SettingsKit';
 import {colors} from '../styles/theme';
 
 export function AccountPrivacyControls(){
@@ -52,13 +53,10 @@ export function AccountPrivacyControls(){
   }catch(e){if(mounted.current&&current.current===actor)setError(e instanceof Error?e.message:'Kontosletningen kunne ikke gennemføres.');}finally{if(mounted.current)setBusy(false);}
  }
  const button={minHeight:48,justifyContent:'center' as const,paddingVertical:12};
- return <View style={[cardStyles.card,{gap:12}]}>
-  <Text style={cardStyles.title}>Dine data</Text>
-  <Text style={cardStyles.note}>Hent energidata for det valgte hjem. Filen indeholder private målinger – gem og del den med omtanke. For en fuld indsigtskopi, herunder profil og filer: info@huslyg.dk.</Text>
-  <Pressable accessibilityRole="button" disabled={busy} onPress={()=>void exportEnergy()} style={button}><Text style={{...cardStyles.body,color:colors.primary}}>Hent energidata · JSON</Text></Pressable>
-  <Pressable accessibilityRole="button" disabled={busy} onPress={()=>void preview()} style={button}><Text style={{...cardStyles.body,color:colors.error}}>Slet min konto</Text></Pressable>
-  {!visible&&error?<Text accessibilityRole="alert" style={cardStyles.note}>{error}</Text>:null}
-  {busy&&!visible?<ActivityIndicator color={colors.primary}/>:null}
+ // Two rows in the Konto list; the deletion flow keeps its own full screen with every safeguard.
+ return <>
+  <SettingsRow icon="save" title="Hent dine energidata" note={!visible&&error?error:busy&&!visible?'Gør filen klar…':'En fil med dine målinger. Del den med omtanke.'} noteTone={!visible&&error?'error':'muted'} busy={busy&&!visible} onPress={()=>void exportEnergy()}/>
+  <SettingsRow icon="trash-2" title="Slet min konto" note="Fjerner din konto og dine forbindelser" danger onPress={()=>void preview()}/>
   <AppModal visible={visible} onRequestClose={()=>{if(!busy)setVisible(false);}}>
    <ScrollView contentContainerStyle={{padding:24,paddingTop:56,gap:16,backgroundColor:colors.paper,flexGrow:1}} keyboardShouldPersistTaps="handled">
     <Text style={cardStyles.title}>{deleted?'Kontoen er slettet':'Slet din konto'}</Text>
@@ -73,5 +71,5 @@ export function AccountPrivacyControls(){
     <Pressable accessibilityRole="button" disabled={busy} onPress={()=>setVisible(false)} style={button}><Text style={cardStyles.body}>Annuller</Text></Pressable>
    </ScrollView>
   </AppModal>
- </View>;
+ </>;
 }

@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-10-30T08:42:56.572Z",
+  "source": "Current AppScreen rendered through React Native Web; browser screenshots, NOT iOS device/simulator captures",
+  "version": "1.0.147",
+  "syntheticDemoAccount": true,
+  "fictionalDisplayEmail": "demo@example.com",
+  "screenshotFixtureDashboardCards": [
+    "priceChart",
+    "usageChart",
+    "cheapest"
+  ],
+  "realAccountDataModified": false,
+  "errors": [],
+  "records": [
+    {
+      "file": "store/app-store-release/source-captures/iphone-01-overblik.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store-release/source-captures/iphone-02-elpriser.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store-release/source-captures/iphone-04-widgets.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store-release/source-captures/iphone-07-mit-hjem.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store-release/source-captures/iphone-03-forbrug.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store-release/source-captures/iphone-05-familie.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store-release/source-captures/iphone-06-dine-data.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store-release/source-captures/ipad-01-overblik.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "file": "store/app-store-release/source-captures/ipad-02-elpriser.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "file": "store/app-store-release/source-captures/ipad-04-widgets.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "file": "store/app-store-release/source-captures/ipad-07-mit-hjem.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "file": "store/app-store-release/source-captures/ipad-03-forbrug.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "file": "store/app-store-release/source-captures/ipad-05-familie.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "file": "store/app-store-release/source-captures/ipad-06-dine-data.png",
+      "width": 2064,
+      "height": 2752
+    }
+  ],
+  "nativeAppearanceVerified": false,
+  "uploaded": false
+}

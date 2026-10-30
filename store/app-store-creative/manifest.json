@@ -1,0 +1,35 @@
+{
+  "createdAt": "2026-10-30T11:14:18.432Z",
+  "appId": "6828168607",
+  "locale": "da",
+  "assets": [
+    {
+      "file": "store/app-store-creative/da/header-da.png",
+      "width": 3840,
+      "height": 1646,
+      "locale": "da",
+      "placementType": "PRODUCT_PAGE_HEADER_ASSET",
+      "placementGroup": "DEFAULT_PROFILE",
+      "bytes": 2768329,
+      "sha256": "5b7a5421cd604b552d6ccc61495c8c1308981bef4919a55f6cdbdbece00a9cfe"
+    },
+    {
+      "file": "store/app-store-creative/da/search-da.png",
+      "width": 3840,
+      "height": 2560,
+      "locale": "da",
+      "placementType": "APP_STORE_SEARCH_RESULTS_ASSET",
+      "placementGroup": "DEFAULT_PROFILE",
+      "bytes": 4697221,
+      "sha256": "09cec7a61b7127e04a529d637562cdb8731c53a8423710db9f523b18fcfbee71"
+    }
+  ],
+  "uploaded": true,
+  "placementMinimumOS": 27,
+  "design": "Matching the approved pastel/Fraunces campaign, original landing house, and actual app UI with synthetic consumption",
+  "noAdsConfigured": true,
+  "submittedForReview": false,
+  "placedInDraft": true,
+  "allAssetsProcessed": false,
+  "appleVerifiedAt": "2026-10-30T11:19:36.221Z"
+}

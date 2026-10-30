@@ -15,19 +15,21 @@ type Props = ReturnType<typeof useElectricityUsage> & { prices: PricePoint[]; gr
 
 export function ElectricityUsageCard(props: Props) {
   const { auth, connected } = props;
+  const hasSavedReadings = props.usage?.points.some(point => point.kwh != null) === true;
+  const demo = auth.session?.user.app_metadata?.demo_account === true;
   return (
     <View style={props.widget ? { padding: 0, backgroundColor: colors.white, borderRadius: 16 } : styles.card}>
       {!props.widget ? <View style={styles.heading}>
         <View style={styles.icon}><AppIcon name="zap" size={20} color={colors.primary} /></View>
         <View style={styles.headingCopy}>
-          <Text style={styles.title}>Dit faktiske elforbrug</Text>
-          <Text style={styles.subtitle}>Data fra Eloverblik</Text>
+          <Text style={styles.title}>{demo ? 'Demoforbrug' : 'Dit faktiske elforbrug'}</Text>
+          <Text style={styles.subtitle}>{demo ? 'Fiktive data til afprøvning' : 'Data fra Eloverblik'}</Text>
         </View>
       </View> : null}
       {!props.usage && !props.connectionError && !auth.authError && connected === null ? <LoadingState label="Henter dit elforbrug…" variant="chart" compact={props.widget} /> : null}
       {props.connectionError ? <View><Text accessibilityRole="alert" style={styles.error}>{props.connectionError}</Text><Pressable accessibilityRole="button" onPress={() => void props.connectionReady()} style={styles.secondaryButton}><Text style={styles.secondaryText}>Prøv igen</Text></Pressable></View> : null}
       {connected === false && !props.connectionError ? <EncryptedEnergyControls compact onConnected={props.connectionReady} /> : null}
-      {connected === true || (connected === null && !!props.usage) ? <>
+      {connected === true || hasSavedReadings ? <>
         {auth.households.length > 1 ? <View style={styles.actions}>{auth.households.map(household => <Pressable key={household.id} accessibilityRole="button" accessibilityState={{ selected: auth.householdId === household.id }} onPress={() => auth.setHouseholdId(household.id)} style={styles.secondaryButton}><Text style={styles.secondaryText}>{auth.householdId === household.id ? '✓ ' : ''}{household.name}</Text></Pressable>)}</View> : null}
         <ElectricityUsageChart {...props} />
       </> : null}

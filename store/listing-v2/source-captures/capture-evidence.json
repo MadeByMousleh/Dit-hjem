@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-29",
+  "appVersion": "1.0.142",
+  "nativeHomeVisuallyInspected": true,
+  "source": "Fresh current AppScreen export, React Native Web",
+  "nativePrivateScreenshotsExcluded": true,
+  "syntheticReviewAccount": true,
+  "credentialsSaved": false,
+  "viewports": [
+    [
+      390,
+      875
+    ],
+    [
+      960,
+      540
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "pageErrors": [],
+  "backend": "Production API via isolated local CORS bridge"
+}

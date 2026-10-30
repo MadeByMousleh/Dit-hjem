@@ -1,0 +1,140 @@
+{
+    "preparedAt":  "2026-10-29",
+    "packageName":  "dk.huslyg.app",
+    "version":  "1.0.136",
+    "androidVersionCode":  139,
+    "csv":  "store/google-play/huslyg-data-safety.csv",
+    "sha256":  "ded4f6aaab80fe4eb4143f978429d515393548bce98b14dcb72f8b2f7ecc6918",
+    "sourceTemplateSha256":  "f41e002a24133a0705e1d07a1d2add554068aed119469d8b9071ac7463b0283a",
+    "templateRows":  782,
+    "outputRows":  782,
+    "selectedDataTypes":  12,
+    "csvRoundtripVerified":  true,
+    "conditionalAnswersVerified":  true,
+    "classifications":  [
+                            {
+                                "shared":  false,
+                                "group":  "PERSONAL",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_ACCOUNT_MANAGEMENT"
+                                             ],
+                                "id":  "PSL_NAME",
+                                "required":  true
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "PERSONAL",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_ACCOUNT_MANAGEMENT",
+                                                 "PSL_FRAUD_PREVENTION_SECURITY"
+                                             ],
+                                "id":  "PSL_EMAIL",
+                                "required":  true
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "PERSONAL",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_ACCOUNT_MANAGEMENT",
+                                                 "PSL_FRAUD_PREVENTION_SECURITY"
+                                             ],
+                                "id":  "PSL_USER_ACCOUNT",
+                                "required":  true
+                            },
+                            {
+                                "shared":  true,
+                                "group":  "PERSONAL",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_ACCOUNT_MANAGEMENT",
+                                                 "PSL_PERSONALIZATION"
+                                             ],
+                                "id":  "PSL_ADDRESS",
+                                "required":  true
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "PERSONAL",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_PERSONALIZATION"
+                                             ],
+                                "id":  "PSL_OTHER_PERSONAL",
+                                "required":  false
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "FINANCIAL",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_PERSONALIZATION"
+                                             ],
+                                "id":  "PSL_OTHER",
+                                "required":  false
+                            },
+                            {
+                                "shared":  true,
+                                "group":  "LOCATION",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_PERSONALIZATION"
+                                             ],
+                                "id":  "PSL_PRECISE_LOCATION",
+                                "required":  true
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "PHOTOS_AND_VIDEOS",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY"
+                                             ],
+                                "id":  "PSL_PHOTOS",
+                                "required":  false
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "FILES_AND_DOCS",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY"
+                                             ],
+                                "id":  "PSL_FILES_AND_DOCS",
+                                "required":  false
+                            },
+                            {
+                                "shared":  true,
+                                "group":  "APP_ACTIVITY",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY"
+                                             ],
+                                "id":  "PSL_IN_APP_SEARCH_HISTORY",
+                                "required":  true
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "APP_PERFORMANCE",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_ANALYTICS",
+                                                 "PSL_FRAUD_PREVENTION_SECURITY"
+                                             ],
+                                "id":  "PSL_PERFORMANCE_DIAGNOSTICS",
+                                "required":  true
+                            },
+                            {
+                                "shared":  false,
+                                "group":  "IDENTIFIERS",
+                                "purposes":  [
+                                                 "PSL_APP_FUNCTIONALITY",
+                                                 "PSL_FRAUD_PREVENTION_SECURITY"
+                                             ],
+                                "id":  "PSL_DEVICE_ID",
+                                "required":  true
+                            }
+                        ],
+    "importedInPlayConsole":  false,
+    "submittedToGoogle":  false,
+    "evidence":  "docs/GOOGLE-PLAY-DATA-SAFETY.md"
+}

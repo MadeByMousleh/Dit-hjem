@@ -5,6 +5,11 @@ For the current development setup and remote-work handoff, start with
 [Environments](docs/ENVIRONMENTS.md). The older notes below describe earlier
 Strømblik behavior; the current public website is a static app landing page.
 
+For Android/iOS store builds, start with
+[the Huslyg store quickstart](docs/APP-STORE-QUICKSTART.md).
+The existing app is linked to `@mohammed.mousleh/huslyg`; `npm run store:check`
+shows the technical configuration and the remaining public-release checks.
+
 En dansk elpris-app til iPhone, iPad, Android-telefoner og Android-tablets. Appen viser den aktuelle og kommende samlede elpris i kr/kWh for N1/DK1, inklusive moms, elafgift og transporttariffer. Timegrafen kan bladre gennem op til syv dage og markerer fremtidige modelpriser som prognoser.
 
 Familieplanen finder det billigste sammenhængende tidsrum inden for 48 timer. Familien vælger apparatets energiklasse på den nye EU-skala A–G og en køretid fra 30 minutter til 4 timer; appen bruger et standardestimat for kombinationen. Hvert element kan tilpasses eller fjernes separat og gemmes lokalt på enheden. Elbiler bruger valgfri batterikapacitet, ladeeffekt og batteriniveau med 90% estimeret ladeeffektivitet.

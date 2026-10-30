@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-29",
+  "locale": "da-DK",
+  "limits": {
+    "googleTitle": {
+      "characters": 29,
+      "maximum": 30
+    },
+    "googleShortDescription": {
+      "characters": 72,
+      "maximum": 80
+    },
+    "appleName": {
+      "characters": 6,
+      "maximum": 30
+    },
+    "appleSubtitle": {
+      "characters": 29,
+      "maximum": 30
+    },
+    "applePromotionalText": {
+      "characters": 155,
+      "maximum": 170
+    },
+    "appleKeywords": {
+      "characters": 80,
+      "maximum": 100
+    },
+    "fullDescription": {
+      "characters": 2172,
+      "maximum": 4000
+    }
+  },
+  "allLimitsPass": true,
+  "uploaded": false
+}

@@ -5,7 +5,7 @@ const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODUL
 import {createPublicSiteServer} from './preview-public-site.mjs';
 import {publicPricePage} from '../src/services/public-price-page.mjs';
 const serverRequests=[];
-const servePricePage=(req,res)=>publicPricePage({query:Object.fromEntries(new URL(req.url,'http://localhost').searchParams)},{setHeader:(k,v)=>res.setHeader(k,v),status(code){res.statusCode=code;return this;},send(body){res.end(body);}},{getPrices:async query=>{const params=new URLSearchParams({operation:'prices',...query});const r=await fetch('https://huslyg.dk/api/grid/lookup?'+params,{signal:AbortSignal.timeout(25000)});serverRequests.push({query:params.toString(),status:r.status});if(!r.ok)throw Error('Live source unavailable');return r.json();}});
+const servePricePage=(req,res)=>publicPricePage({query:Object.fromEntries(new URL(req.url,'http://localhost').searchParams)},{setHeader:(k,v)=>res.setHeader(k,v),status(code){res.statusCode=code;return this;},send(body){res.end(body);}},{getForecast:async()=>null,getPrices:async query=>{const params=new URLSearchParams({operation:'prices',...query});const r=await fetch('https://huslyg.dk/api/grid/lookup?'+params,{signal:AbortSignal.timeout(25000)});serverRequests.push({query:params.toString(),status:r.status});if(!r.ok)throw Error('Live source unavailable');return r.json();}});
 const server=await createPublicSiteServer({servePricePage});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??undefined,headless:true,args:['--no-sandbox']});
 try{

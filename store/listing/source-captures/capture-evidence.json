@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-29",
+  "source": "Actual React Native Web build of AppScreen, isolated local export",
+  "backend": "Actual production API through local CORS bridge",
+  "account": "Isolated synthetic review household",
+  "credentialsSaved": false,
+  "physicalDevice": false,
+  "pageErrors": [],
+  "viewports": [
+    [
+      390,
+      740
+    ],
+    [
+      960,
+      540
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "deviceScaleFactor": 3
+}

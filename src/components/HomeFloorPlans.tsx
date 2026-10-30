@@ -1,5 +1,6 @@
 import {AppText as Text} from './AppText';
-import {cardStyles} from '../styles/cards';
+import {PageCard,pageCardStyles as p} from './PageCard';
+import {AppIcon} from './AppIcon';
 import {ConfirmDialog} from './ConfirmDialog';
 import {AppModal} from './AppModal';
 import {ZoomImage} from './ZoomImage';
@@ -55,16 +56,17 @@ export function HomeFloorPlans({householdId,addressId}:{householdId:string;addre
   finally{if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>{});setBusy(false);setOperation(null);setActiveDocument('');}
  }
  async function remove(document:PropertyDocument){setBusy(true);setOperation('delete');setError('');try{await propertyDocuments(householdId,addressId,'delete',{id:document.id,expectedRevision:document.revision});setDocuments(items=>items.filter(item=>item.id!==document.id));if(preview?.id===document.id)setPreview(null);setDeleting(null);}catch(e){setError(e instanceof Error?e.message:'Plantegningen kunne ikke slettes.');}finally{setBusy(false);setOperation(null);}}
- return <View style={s.card}><Text style={s.heading}>Plantegning</Text><Text style={s.note}>Gem dine plantegninger her, så din husstand har dem samlet. PDF, JPG eller PNG · højst 2 MB pr. fil.</Text>
-  <Text style={s.note}>Upload kun filer, du har ret til at dele med din husstand. Undgå unødvendige personoplysninger. Vi bruger dem til privat opbevaring og visning, ikke generel AI-træning. Spørgsmål eller indsigelser: info@huslyg.dk.</Text>
-  <Pressable accessibilityRole="button" disabled={busy||loading||!available} onPress={()=>void upload()} style={s.button}><Text style={s.action}>{busy?'Arbejder…':'Upload plantegning'}</Text></Pressable>
-  {loading?<LoadingState label="Henter plantegninger?"/>:null}
-  {!loading&&!error&&!documents.length?<Text style={s.note}>Du har endnu ikke gemt en plantegning.</Text>:null}
-  {documents.map(item=><View key={item.id} style={s.file}><Pressable accessibilityRole="button" disabled={busy} onPress={()=>void open(item)}><Text style={s.action}>{operation==='open'&&activeDocument===item.id?'?bner?':item.name}</Text><Text style={s.note}>{new Date(item.updated_at).toLocaleDateString('da-DK')} · {item.mime==='application/pdf'?'Åbn / hent PDF':'Vis billede'}</Text></Pressable>
+ return <PageCard testID="house-plans" icon="save" title="Plantegninger">
+  <Text style={p.secondary}>Gem husets tegninger her, så alle i husstanden kan finde dem. PDF, JPG eller PNG, højst 2{' '}MB.</Text>
+  {loading?<LoadingState label="Henter plantegninger" rows={1}/>:null}
+  {!loading&&!error&&!documents.length?<Text style={s.empty}>Ingen plantegninger endnu.</Text>:null}
+  {documents.map(item=><View key={item.id} style={s.file}><Pressable accessibilityRole="button" disabled={busy} onPress={()=>void open(item)} style={s.fileMain}><Text style={s.fileName} numberOfLines={1}>{operation==='open'&&activeDocument===item.id?'Åbner…':item.name}</Text><Text style={s.note}>{new Date(item.updated_at).toLocaleDateString('da-DK')}, {item.mime==='application/pdf'?'PDF':'billede'}</Text></Pressable>
    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>setDeleting(item.id)} style={{minHeight:48,justifyContent:'center'}}><Text style={[s.note,{color:colors.error}]}>Slet</Text></Pressable></View>)}
   <ConfirmDialog visible={!!deleting} title="Slet plantegning?" message={'Vil du slette '+(documents.find(d=>d.id===deleting)?.name??'plantegningen')+'?'} busy={busy} onCancel={()=>setDeleting(null)} onConfirm={()=>{const item=documents.find(d=>d.id===deleting);if(item)void remove(item);}}/>
   <AppModal visible={!!preview} onRequestClose={()=>setPreview(null)}><View style={{flex:1,backgroundColor:colors.paper,paddingTop:Math.max(insets.top,16),paddingBottom:Math.max(insets.bottom,16)}}><Pressable accessibilityRole="button" onPress={()=>setPreview(null)} style={{minHeight:48,alignItems:'flex-end',justifyContent:'center',paddingHorizontal:20}}><Text style={s.action}>Luk visning</Text></Pressable>{preview?<ZoomImage uri={`data:${preview.mime};base64,${preview.payload}`} label={preview.name}/>:null}<Text style={[s.note,{padding:20}]}>Brug to fingre for at zoome</Text></View></AppModal>
-  {error?<View><Text accessibilityRole="alert" style={s.note}>{error}</Text><Pressable disabled={busy} onPress={()=>setRevision(v=>v+1)}><Text style={s.action}>Prøv igen</Text></Pressable></View>:null}
- </View>;
+  {error?<View><Text accessibilityRole="alert" style={[s.note,{color:colors.error}]}>{error}</Text><Pressable disabled={busy} onPress={()=>setRevision(v=>v+1)} style={p.link}><Text style={p.linkText}>Prøv igen</Text></Pressable></View>:null}
+  <Pressable accessibilityRole="button" disabled={busy||loading||!available} onPress={()=>void upload()} style={[s.button,(busy||loading||!available)&&{opacity:.5}]}><AppIcon name="plus" size={18} color={colors.white}/><Text style={s.buttonText}>{operation==='upload'?'Gemmer…':'Tilføj plantegning'}</Text></Pressable>
+  <Text style={s.note}>Del kun filer, du må dele med husstanden. Vi gemmer dem privat og bruger dem ikke til AI-træning. Spørgsmål: info@huslyg.dk.</Text>
+ </PageCard>;
 }
-const s=StyleSheet.create({card:{...cardStyles.inset,gap:16},heading:cardStyles.title,note:cardStyles.note,action:{...cardStyles.body,fontFamily:'Nunito_600SemiBold',color:colors.primary},button:{padding:14,borderRadius:12,backgroundColor:colors.paper},file:{paddingVertical:12,gap:12,borderTopWidth:1,borderColor:colors.paper},row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:18},preview:{width:'100%',height:420}});
+const s=StyleSheet.create({note:{fontFamily:'Nunito_500Medium',fontSize:13,lineHeight:18,color:colors.muted},empty:{fontFamily:'Nunito_600SemiBold',fontSize:15,color:colors.ink},action:{fontFamily:'Nunito_700Bold',fontSize:14,color:colors.primary},button:{minHeight:48,borderRadius:24,backgroundColor:colors.primary,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},buttonText:{fontFamily:'Nunito_700Bold',fontSize:15,color:colors.white},file:{flexDirection:'row',alignItems:'center',gap:12,minHeight:56,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:colors.line},fileMain:{flex:1,minWidth:0,paddingVertical:8},fileName:{fontFamily:'Nunito_700Bold',fontSize:15,color:colors.ink}});

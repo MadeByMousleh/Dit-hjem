@@ -9,7 +9,7 @@ const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODUL
 let mode='success';const now=Date.parse('2026-10-28T10:00:00Z');
 const fixture=(supplierId,day)=>({supplier:{id:supplierId},points:Array.from({length:(midnight(nextDate(day))-midnight(day))/900000},(_,i)=>({startsAt:new Date(midnight(day)+i*900000).toISOString(),totalOrePerKwh:i>=8&&i<12?-20:120+i}))});
 const prices=async params=>{if(mode==='error')throw Error('Upstream unavailable');const body=fixture(params.supplierId,'2026-10-28');if(mode!=='missing')body.points.push(...fixture(params.supplierId,'2026-10-29').points);return body;};
-const servePricePage=(req,res)=>{const query=Object.fromEntries(new URL(req.url,'http://localhost').searchParams);const response={setHeader:(k,v)=>res.setHeader(k,v),status(code){res.statusCode=code;return this;},send(body){res.end(body);}};return publicPricePage({query},response,{getPrices:prices,now:()=>now});};
+const servePricePage=(req,res)=>{const query=Object.fromEntries(new URL(req.url,'http://localhost').searchParams);const response={setHeader:(k,v)=>res.setHeader(k,v),status(code){res.statusCode=code;return this;},send(body){res.end(body);}};return publicPricePage({query},response,{getForecast:async()=>null,getPrices:prices,now:()=>now});};
 const server=await createPublicSiteServer({servePricePage});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??undefined,args:['--no-sandbox'],headless:true});
 try{

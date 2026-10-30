@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-29",
+  "appVersion": "1.0.142",
+  "nativeHomeInspected": true,
+  "assetsVerified": 21,
+  "phone": 6,
+  "tablet7": 6,
+  "tablet10": 6,
+  "allUploadImagesRgbNoAlpha": true,
+  "filesScanned": 59,
+  "privateNativeScreenshotsExcluded": true,
+  "reviewPasswordAbsent": true,
+  "privateKeysAbsent": true,
+  "freshCapturePageErrors": 0,
+  "textLimitsPass": true,
+  "uploaded": false,
+  "iconUpdated": true,
+  "iconColors": {
+    "background": "#E8DFF4",
+    "foreground": "#453650",
+    "roof": "#746080"
+  },
+  "iconNativeResourcesVerified": 15,
+  "iconInstalledApkReadbackVerified": true,
+  "iconDesign": "Separated rounded filled roof and body with negative-space arched doorway"
+}

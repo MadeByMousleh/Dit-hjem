@@ -1,5 +1,7 @@
 # Privatliv i Huslyg – publiceringsudkast
 
+> 28. oktober 2026: Dette dokument er nu et historisk arbejdsudkast. Efter ejerens udtrykkelige anmodning er en ny version 1.0 skrevet og publiceret på [huslyg.dk/privatliv.html](https://huslyg.dk/privatliv.html). Den gældende tekst findes i `public/privatliv.html`; kildegrundlag, kontroller og fortsat åbne driftsforhold dokumenteres i [PRIVACY-POLICY-RELEASE.md](PRIVACY-POLICY-RELEASE.md). Udgivelsen afslutter ikke automatisk de øvrige juridiske eller tekniske kontrolpunkter nedenfor.
+
 > 27. oktober 2026 – aktiveret: Den godkendte Energinet-backend og webklient er nu i produktion. APK 1.0.126 bruger samme nye kilde, men er endnu ikke installeret; ældre APK-versioner kan fortsat kontakte Strømligning direkte. Ny trafik: app/web → Huslygs backend; backend → Energinet med serverens netværksoplysninger, uden private målinger eller adresser. Strømligning beholdes kun til sammenligning i den nye kildepakke. Nedenstående beskrivelser af direkte Strømligning-trafik er historik for den hidtidige version. Se [aktivering og evidens](ENERGINET-PRICE-MIGRATION.md).
 
 

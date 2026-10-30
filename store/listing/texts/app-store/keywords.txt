@@ -1,0 +1,1 @@
+elpriser,elforbrug,energi,bolig,varme,fjernvarme,affald,familie,forbrug,husstand

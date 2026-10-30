@@ -19,7 +19,14 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "store:login": "npx --yes eas-cli@27.1.0 login",
+    "store:setup": "npx --yes eas-cli@27.1.0 init",
+    "store:check": "node scripts/check-store-release.mjs",
+    "store:build": "node scripts/store-release.mjs build",
+    "store:submit": "node scripts/store-release.mjs submit",
+    "store:assets": "node scripts/build-store-assets.mjs",
+    "eas-build-pre-install": "node scripts/check-store-release.mjs --cloud"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",
@@ -39,6 +46,7 @@
     "@types/three": "^0.186.0",
     "astronomy-engine": "^2.1.19",
     "expo": "~54.0.0",
+    "expo-build-properties": "~1.0.10",
     "expo-crypto": "~15.0.9",
     "expo-document-picker": "~14.0.8",
     "expo-file-system": "~19.0.24",
@@ -50,7 +58,9 @@
     "expo-notifications": "~0.32.17",
     "expo-secure-store": "~15.0.8",
     "expo-sharing": "~14.0.8",
+    "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",
+    "expo-system-ui": "~6.0.9",
     "fflate": "0.8.3",
     "geotiff": "^3.0.5",
     "graphql": "^16.11.0",

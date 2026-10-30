@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-10-30T10:51:00.432Z",
+  "appId": "6828168607",
+  "version": "1.0.147",
+  "primaryLocale": "da",
+  "versionLocales": [
+    "da"
+  ],
+  "appInfoLocales": [
+    "da"
+  ],
+  "activeDanishScreenshots": 30,
+  "englishStoreLocalizationRemoved": true,
+  "englishFilesRetainedLocally": true,
+  "submittedForReview": false
+}

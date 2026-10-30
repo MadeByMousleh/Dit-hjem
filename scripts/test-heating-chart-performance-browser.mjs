@@ -19,7 +19,7 @@ const bundle=await build({stdin:{contents:entry,resolveDir:process.cwd(),loader:
 const server=createServer((req,res)=>{if(req.url==='/app.js'){res.setHeader('Content-Type','text/javascript');return res.end(bundle.outputFiles[0].text);}res.end('<html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;padding:16px"><div id="root"></div><script src="/app.js"></script></body></html>');});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{
  browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:390,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.abort());await page.goto(`http://127.0.0.1:${server.address().port}`);
- await page.getByText('Frem- og returtemperatur',{exact:true}).waitFor();await page.getByRole('button',{name:'Dag',exact:true}).first().click();await page.getByRole('button',{name:'Dag',exact:true}).last().click();await page.waitForTimeout(100);
+ await page.getByText('Temperatur',{exact:true}).waitFor();await page.getByRole('button',{name:'Dag',exact:true}).first().click();await page.getByRole('button',{name:'Dag',exact:true}).last().click();await page.waitForTimeout(100);
  const before=await page.evaluate(()=>({...paths}));
  for(const pattern of [/^2026-09-\d{2}: brugt /,/^2026-09-\d{2}: fremløb /]){
   const points=page.getByRole('button',{name:pattern});assert.equal(await points.count(),30);

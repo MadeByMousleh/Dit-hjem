@@ -4,17 +4,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useHouseholdSession } from './useHouseholdSession';
 import { WasteEvent } from '../waste';
 import { planWasteReminders } from '../services/waste-reminder-plan.mjs';
+import { wasteName } from '../utils/wasteAdvice';
 import {useNotificationOwner} from './useNotificationOwner';
 import {notificationBelongsTo, withNotificationSession} from '../services/notification-session';
 
 type Preference = { enabled: boolean; amount: number; unit: 'hours' | 'days' };
 const defaults: Preference = { enabled: false, amount: 1, unit: 'days' };
+const preferenceKey = (userId?: string, householdId?: string | null) => `stromblik.waste-reminder.v2.${userId}.${householdId}`;
+// Used by the intro, so its answer lands where this hook reads it.
+export async function saveWastePreference(userId: string, householdId: string, preference: Preference) { await AsyncStorage.setItem(preferenceKey(userId, householdId), JSON.stringify(preference)); }
 
 export function useWasteReminder(events: WasteEvent[]) {
   const owner = useNotificationOwner();
   const { session,householdId } = useHouseholdSession();
   const userId = session?.user.id;
-  const key = `stromblik.waste-reminder.v2.${userId}.${householdId}`;
+  const key = preferenceKey(userId, householdId);
   const [preference, setPreference] = useState(defaults);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState('');
@@ -67,13 +71,13 @@ export function useWasteReminder(events: WasteEvent[]) {
       for (const { event, date } of planWasteReminders(events, preference.amount, preference.unit)) {
         if (!valid()) break;
         const identifier = await notifications.scheduleNotificationAsync({
-          content: { title: 'Husk affaldet', body: `${event.title} tømmes ${new Date(`${event.date}T12:00:00`).toLocaleDateString('da-DK')}.`, sound:'default',data: { kind: 'waste-reminder', userId,householdId,tab:'waste' } },
+          content: { title: 'Husk affaldet', body: `${wasteName(event.title)} bliver hentet ${preference.unit === 'days' && preference.amount === 1 ? 'i morgen' : preference.unit === 'hours' ? 'i dag' : new Date(`${event.date}T12:00:00`).toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' })}. Sørg for at spanden er til at komme til.`, sound:'default',data: { kind: 'waste-reminder', userId,householdId,tab:'waste' } },
           trigger: { type: notifications.SchedulableTriggerInputTypes.DATE, date, channelId: 'waste' },
         });
         if (!valid()) { await notifications.cancelScheduledNotificationAsync(identifier); await notifications.dismissNotificationAsync(identifier); break; }
         count++;
       }
-      if (valid()) setStatus(count ? `${count} påmindelser planlagt på denne telefon.` : 'Ingen kommende tømninger at planlægge endnu.');
+      if (valid()) setStatus(count ? `${count} ${count === 1 ? 'påmindelse' : 'påmindelser'} planlagt på denne telefon.` : 'Ingen kommende tømninger at planlægge endnu.');
     }).catch(() => { if (version === generation.current) setStatus('Påmindelser kunne ikke planlægges. Prøv igen.'); });
     return () => { generation.current++; };
   }, [owner, ready, preference, events, userId,householdId]);

@@ -22,3 +22,14 @@ supabase/.branches/
 # Local experiment/runtime caches are not project source.
 __pycache__/
 *.py[cod]
+
+# Private store signing and submission credentials.
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+service-account*.json

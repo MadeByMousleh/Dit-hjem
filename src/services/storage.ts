@@ -21,6 +21,8 @@ export type StoredProfile = {
   gridSupplierId?: string;
   gridSupplierName?: string;
   gridSupplierOverrideId?: string;
+  // Last grid supplier found for addressId, kept in the account profile so prices can show at once.
+  resolvedGridSupplier?: { id: string; addressId: string; meterVerified: boolean; evidenceSource: string; checkedAt: string };
   name?: string;
   email?: string;
   address?: string;

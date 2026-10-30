@@ -1,6 +1,9 @@
 import { HugeiconsIcon, type HugeiconsProps } from '@hugeicons/react-native';
 import Activity01Icon from '@hugeicons/core-free-icons/Activity01Icon';
 import PlayIcon from '@hugeicons/core-free-icons/PlayIcon';
+import DishWasherIcon from '@hugeicons/core-free-icons/DishWasherIcon';
+import EvChargingIcon from '@hugeicons/core-free-icons/EvChargingIcon';
+import KettleIcon from '@hugeicons/core-free-icons/KettleIcon';
 import PauseIcon from '@hugeicons/core-free-icons/PauseIcon';
 import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
@@ -112,6 +115,9 @@ const icons = {
   'power': PowerServiceIcon,
   'droplet': WaterEnergyIcon,
   'bell': Notification03Icon,
+  'dishwasher': DishWasherIcon,
+  'ev-charging': EvChargingIcon,
+  'kettle': KettleIcon,
   'grid-outline': DashboardSquare01Icon,
   'grid': DashboardSquare01Icon,
   'home-outline': Home01Icon,

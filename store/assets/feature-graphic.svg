@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#F5F5F2"/>
+  <circle cx="870" cy="252" r="235" fill="#E0E8FB"/>
+  <circle cx="997" cy="465" r="140" fill="#DCEBE1"/>
+  <rect x="720" y="134" width="240" height="240" rx="54" fill="#4158D8"/>
+  <path d="M822 310h-36v-96l54-45 54 45v96h-36v-63h-36z" fill="none" stroke="white" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="72" y="168" font-family="Arial,sans-serif" font-size="64" font-weight="700" letter-spacing="-3" fill="#192944">huslyg.</text>
+  <text x="72" y="260" font-family="Arial,sans-serif" font-size="43" font-weight="700" letter-spacing="-1.5" fill="#192944">Dit hjem.</text>
+  <text x="72" y="316" font-family="Arial,sans-serif" font-size="43" font-weight="700" letter-spacing="-1.5" fill="#4158D8">Lidt mere overblik.</text>
+  <text x="74" y="386" font-family="Arial,sans-serif" font-size="21" fill="#52637B">Elpriser · Historisk elforbrug · Dit hjem</text>
+</svg>

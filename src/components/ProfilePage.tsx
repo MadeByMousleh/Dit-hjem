@@ -1,17 +1,13 @@
 import {PublisherInformation} from './PublisherInformation';
 import {AccountPrivacyControls} from './AccountPrivacyControls';
 import {AppText as Text} from './AppText';
-import {ActionButton} from './ActionButton';
 import {SettingSwitch} from './SettingSwitch';
-import {cardStyles} from '../styles/cards';
-import {AppModal as Modal} from './AppModal';
 import {HapticPressable as Pressable} from './HapticPressable';
 import { AppIcon } from './AppIcon';
 import { StatusBar } from 'expo-status-bar';
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ReactNode, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WasteReminderSetting } from './WasteReminderSetting';
 import type { AddressSuggestion } from '../addresses';
 import { useHouseholdSession } from '../hooks/useHouseholdSession';
 import { useRememberedScroll } from '../hooks/useRememberedScroll';
@@ -22,6 +18,9 @@ import type { HighPriceAlertStatus } from '../hooks/useHighPriceAlert';
 import type { ConsumptionBudgetAlertStatus } from '../hooks/useConsumptionBudgetAlert';
 import type { ChargingWindowAlertStatus } from '../hooks/useChargingWindowAlert';
 import type { ConsumptionBudgetUnit } from '../services/low-price-alert';
+import { BottomSheet, PrimaryButton, Segmented, SettingsGroup, SettingsRow, kit } from './SettingsKit';
+import { AddressSheet } from './AddressSheet';
+import { WasteReminderSheet, wasteReminderLabel } from './WasteReminderCard';
 
 type Props = {
   openBudgetOnMount?: boolean;
@@ -70,446 +69,212 @@ type Props = {
   navigation: ReactNode;
 };
 
+type Alert = 'low' | 'high' | 'budget' | 'charging' | 'summary';
+type Sheet = Alert | 'name' | 'address' | 'waste' | 'about' | null;
+const kr = (ore: number) => (ore / 100).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const hour = (value: number) => String(value).padStart(2, '0');
+const number = (value: number) => value.toLocaleString('da-DK');
+// A notification that can not be delivered says why, instead of its setting.
+function problem(status: string) {
+  if (status === 'error') return 'Tillad notifikationer i telefonens indstillinger';
+  if (status === 'unsupported') return 'Virker kun i mobilappen';
+  if (status === 'development-build-required') return 'Kræver en development build';
+  return null;
+}
+function initials(name: string, email: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length) return (words[0]![0]! + (words.length > 1 ? words[words.length - 1]![0]! : '')).toUpperCase();
+  return (email[0] ?? '?').toUpperCase();
+}
+
 export function ProfilePage(props: Props) {
   const auth = useHouseholdSession();
   const household = auth.households.find(item => item.id === auth.householdId);
   const scroll = useRememberedScroll('profile');
-  const addressInput = useRef<TextInput>(null);
-  const addressTop = useRef(0);
-  const accountTop = useRef(0);
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [sheet, setSheet] = useState<Sheet>(null);
   const [signingOut, setSigningOut] = useState(false);
-  const [updatingPriceAlert, setUpdatingPriceAlert] = useState(false);
-  const [editingAlert, setEditingAlert] = useState<'low' | 'high' | 'budget' | 'charging' | 'summary' | null>(null);
+  const [toggling, setToggling] = useState<Alert | null>(null);
+  const [savingAlert, setSavingAlert] = useState(false);
+  const [originalName, setOriginalName] = useState('');
   const [budgetUnit, setBudgetUnit] = useState<ConsumptionBudgetUnit>('kwh');
-  const [thresholdInput, setThresholdInput] = useState('');
-  const [chargingReadyByInput, setChargingReadyByInput] = useState('');
-  const [summaryHourInput, setSummaryHourInput] = useState('');
-  const [thresholdError, setThresholdError] = useState('');
-  useEffect(() => {
-    if (props.openBudgetOnMount) {
-      setBudgetUnit(props.consumptionBudgetUnit);
-      setThresholdInput(String(props.consumptionBudgetLimit).replace('.', ','));
-      setThresholdError('');
-      setEditingAlert('budget');
-    }
-  }, [props.openBudgetOnMount]);
+  const [amount, setAmount] = useState('');
+  const [readyBy, setReadyBy] = useState('');
+  const [duration, setDuration] = useState('4');
+  const [inputError, setInputError] = useState('');
+  const firstName = props.profileName.trim().split(/\s+/)[0];
+  const missingAddress = !props.address.trim();
 
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
+  const openAlert = (type: Alert) => {
+    setInputError('');
+    if (type === 'budget') { setBudgetUnit(props.consumptionBudgetUnit); setAmount(String(props.consumptionBudgetLimit)); }
+    else if (type === 'charging') { setDuration(String(props.chargingDurationHours)); setReadyBy(hour(props.chargingReadyByHour)); }
+    else if (type === 'summary') setReadyBy(hour(props.monthlyEnergySummaryHour));
+    else setAmount(kr(type === 'low' ? props.lowPriceAlertThresholdOre : props.highPriceAlertThresholdOre));
+    setSheet(type);
+  };
+  useEffect(() => { if (props.openBudgetOnMount) openAlert('budget'); }, [props.openBudgetOnMount]);
+  // The name sheet closes itself once the save is confirmed.
+  useEffect(() => { if (sheet === 'name' && props.profileSaved) setSheet(null); }, [props.profileSaved, sheet]);
 
-  const showField = (top: number) => {
-    // Wait for the resized viewport on Android / keyboard animation on iOS.
-    setTimeout(() => scroll.scrollRef.current?.scrollTo({ y: Math.max(0, top - 12), animated: true }), 250);
+  const closeName = () => { if (!props.profileSaved) props.setProfileName(originalName); setSheet(null); };
+  const toggle = async (type: Alert, enabled: boolean) => {
+    setToggling(type);
+    try {
+      if (type === 'low') await props.setLowPriceAlerts(enabled);
+      else if (type === 'high') await props.setHighPriceAlerts(enabled);
+      else if (type === 'budget') await props.setConsumptionBudgetAlerts(enabled);
+      else if (type === 'charging') await props.setChargingWindowAlerts(enabled);
+      else await props.setMonthlyEnergySummaryAlerts(enabled);
+    } finally { setToggling(null); }
   };
-
-  const lowPriceAlertText: Record<LowPriceAlertStatus, string> = {
-    off: 'Når elprisen falder markant.',
-    scheduled: 'Næste besked er planlagt.',
-    'no-window': 'Venter på næste prisvindue.',
-    'sample-prices': 'Henter aktuelle priser.',
-    unsupported: 'Kun i mobilappen.',
-    'development-build-required': 'Kræver en development build.',
-    error: 'Tillad notifikationer i Indstillinger.',
-  };
-  const highPriceAlertText: Record<HighPriceAlertStatus, string> = {
-    off: 'Når elprisen stiger markant.',
-    scheduled: 'Næste besked er planlagt.',
-    'no-rise': 'Ingen stor prisstigning lige nu.',
-    'sample-prices': 'Henter aktuelle priser.',
-    unsupported: 'Kun i mobilappen.',
-    'development-build-required': 'Kræver en development build.',
-    error: 'Tillad notifikationer i Indstillinger.',
-  };
-  const consumptionBudgetAlertText: Record<ConsumptionBudgetAlertStatus, string> = {
-    off: 'Sæt en månedlig grænse i kWh eller kr.',
-    watching: 'Vi følger dit forventede månedsforbrug.',
-    'no-data': 'Afventer komplette målerdata.',
-    'near-limit': 'Du nærmer dig din valgte grænse.',
-    sent: 'En forbrugsadvarsel er sendt denne måned.',
-    unsupported: 'Kun i mobilappen.',
-    'development-build-required': 'Kræver en development build.',
-    error: 'Tillad notifikationer i Indstillinger.',
-  };
-  const chargingWindowAlertText: Record<ChargingWindowAlertStatus, string> = {
-    off: 'Find det billigste tidsrum til din elbil.',
-    scheduled: 'Næste opladningsvindue er planlagt.',
-    'no-window': 'Afventer priser for dit opladningsvindue.',
-    'sample-prices': 'Henter aktuelle priser.',
-    unsupported: 'Kun i mobilappen.',
-    'development-build-required': 'Kræver en development build.',
-    error: 'Tillad notifikationer i Indstillinger.',
+  const saveAlert = async () => {
+    if (!sheet || sheet === 'name' || sheet === 'address' || sheet === 'waste' || sheet === 'about') return;
+    const value = Number(amount.trim().replace(/\./g, '').replace(',', '.'));
+    if (sheet === 'budget' && (!Number.isFinite(value) || value < 1 || value > 100000)) { setInputError(`Vælg en grænse mellem 1 og 100.000 ${budgetUnit === 'kwh' ? 'kWh' : 'kr'}.`); return; }
+    if ((sheet === 'low' || sheet === 'high') && (!Number.isFinite(value) || value < 0.25 || value > 20)) { setInputError('Vælg en pris mellem 0,25 og 20,00 kr/kWh.'); return; }
+    const ready = Number(readyBy.trim());
+    if ((sheet === 'charging' || sheet === 'summary') && (!/^\d{1,2}$/.test(readyBy.trim()) || ready < 0 || ready > 23)) { setInputError('Vælg et klokkeslæt fra 00 til 23.'); return; }
+    setSavingAlert(true);
+    try {
+      if (sheet === 'budget') await props.setConsumptionBudget(budgetUnit, Math.round(value));
+      else if (sheet === 'low') await props.setLowPriceAlertThresholdOre(Math.round(value * 100));
+      else if (sheet === 'high') await props.setHighPriceAlertThresholdOre(Math.round(value * 100));
+      else if (sheet === 'charging') await props.setChargingWindow(Number(duration), ready);
+      else await props.setMonthlyEnergySummary(props.monthlyEnergySummaryAlerts, ready);
+      setSheet(null);
+    } finally { setSavingAlert(false); }
   };
 
-  const changeLowPriceAlerts = async (enabled: boolean) => {
-    setUpdatingPriceAlert(true);
-    try { await props.setLowPriceAlerts(enabled); }
-    finally { setUpdatingPriceAlert(false); }
+  const alertRow = (type: Alert, first: boolean, icon: Parameters<typeof SettingsRow>[0]['icon'], title: string, enabled: boolean, status: string, value: string, extra?: string | null) => {
+    const issue = enabled ? problem(status) : null;
+    return <SettingsRow key={type} first={first} icon={icon} title={title} note={issue ?? (enabled ? extra ?? value : 'Slået fra')} noteTone={issue ? 'error' : extra && enabled ? 'ink' : 'muted'}
+      accessibilityLabel={`${title}. ${issue ?? (enabled ? value : 'Slået fra')}. Tryk for at ændre.`} onPress={() => openAlert(type)}
+      right={<Pressable accessibilityRole="switch" accessibilityLabel={`${title} til eller fra`} accessibilityState={{ checked: enabled, disabled: toggling !== null }} disabled={toggling !== null} onPress={() => void toggle(type, !enabled)} style={s.switch}>
+        <SettingSwitch checked={enabled} busy={toggling === type} />
+      </Pressable>} />;
   };
 
-  const changeHighPriceAlerts = async (enabled: boolean) => {
-    setUpdatingPriceAlert(true);
-    try { await props.setHighPriceAlerts(enabled); }
-    finally { setUpdatingPriceAlert(false); }
-  };
-  const changeConsumptionBudgetAlerts = async (enabled: boolean) => {
-    setUpdatingPriceAlert(true);
-    try { await props.setConsumptionBudgetAlerts(enabled); }
-    finally { setUpdatingPriceAlert(false); }
-  };
-  const changeChargingWindowAlerts = async (enabled: boolean) => {
-    setUpdatingPriceAlert(true);
-    try { await props.setChargingWindowAlerts(enabled); }
-    finally { setUpdatingPriceAlert(false); }
-  };
-  const changeMonthlyEnergySummaryAlerts = async (enabled: boolean) => {
-    setUpdatingPriceAlert(true);
-    try { await props.setMonthlyEnergySummaryAlerts(enabled); }
-    finally { setUpdatingPriceAlert(false); }
-  };
-
-  const openPriceAlertSettings = (type: 'low' | 'high' | 'budget' | 'charging' | 'summary') => {
-    if (type === 'budget') {
-      setBudgetUnit(props.consumptionBudgetUnit);
-      setThresholdInput(String(props.consumptionBudgetLimit).replace('.', ','));
-      setThresholdError('');
-      setEditingAlert(type);
-      return;
-    }
-    if (type === 'charging') {
-      setThresholdInput(String(props.chargingDurationHours));
-      setChargingReadyByInput(String(props.chargingReadyByHour).padStart(2, '0'));
-      setThresholdError('');
-      setEditingAlert(type);
-      return;
-    }
-    if (type === 'summary') {
-      setSummaryHourInput(String(props.monthlyEnergySummaryHour).padStart(2, '0'));
-      setThresholdError('');
-      setEditingAlert(type);
-      return;
-    }
-    const ore = type === 'low' ? props.lowPriceAlertThresholdOre : props.highPriceAlertThresholdOre;
-    setThresholdInput((ore / 100).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-    setThresholdError('');
-    setEditingAlert(type);
-  };
-
-  const savePriceAlertSettings = async () => {
-    if (!editingAlert) return;
-    const krPerKwh = Number(thresholdInput.trim().replace(',', '.'));
-    if (editingAlert === 'budget') {
-      if (!Number.isFinite(krPerKwh) || krPerKwh < 1 || krPerKwh > 100000) {
-        setThresholdError(`Vælg en grænse mellem 1 og 100.000 ${budgetUnit === 'kwh' ? 'kWh' : 'kr.'}.`);
-        return;
-      }
-      await props.setConsumptionBudget(budgetUnit, Math.round(krPerKwh));
-    } else if (editingAlert === 'summary') {
-      const hour = Number(summaryHourInput.trim());
-      if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
-        setThresholdError('Vælg et tidspunkt fra 00 til 23.');
-        return;
-      }
-      await props.setMonthlyEnergySummary(props.monthlyEnergySummaryAlerts, hour);
-    } else if (editingAlert === 'charging') {
-      const readyByHour = Number(chargingReadyByInput.trim());
-      if (!Number.isInteger(krPerKwh) || krPerKwh < 1 || krPerKwh > 6) {
-        setThresholdError('Vælg en ladetid fra 1 til 6 timer.');
-        return;
-      }
-      if (!Number.isInteger(readyByHour) || readyByHour < 0 || readyByHour > 23) {
-        setThresholdError('Vælg et tidspunkt fra 00 til 23.');
-        return;
-      }
-      await props.setChargingWindow(krPerKwh, readyByHour);
-    } else if (!Number.isFinite(krPerKwh) || krPerKwh < 0.25 || krPerKwh > 20) {
-      setThresholdError('Vælg en pris mellem 0,25 og 20,00 kr./kWh.');
-      return;
-    } else if (editingAlert === 'low') await props.setLowPriceAlertThresholdOre(Math.round(krPerKwh * 100));
-    else await props.setHighPriceAlertThresholdOre(Math.round(krPerKwh * 100));
-    setEditingAlert(null);
-  };
+  const alertTitle: Record<Alert, string> = { low: 'Billig strøm', high: 'Dyr strøm', budget: 'Forbrugsgrænse', charging: 'Opladning af elbil', summary: 'Månedsoverblik' };
+  const alertIcon = { low: 'zap', high: 'trending-up', budget: 'bar-chart-2', charging: 'battery-charging', summary: 'calendar' } as const;
+  const isAlert = sheet === 'low' || sheet === 'high' || sheet === 'budget' || sheet === 'charging' || sheet === 'summary';
 
   return <SafeAreaView style={s.page} edges={['top']}>
     <StatusBar style="dark" />
-    <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView ref={scroll.scrollRef} onLayout={scroll.onLayout} onContentSizeChange={scroll.onContentSizeChange} onScroll={scroll.onScroll}
-        scrollEventThrottle={100} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.scroll}>
-        <View style={s.content}>
-          <View style={s.pageHeading}>
-            <Text style={s.title}>Profil</Text>
-            <Pressable accessibilityRole="button" disabled={signingOut} style={[s.signOutButton, signingOut && s.disabled]}
-              onPress={async () => { setSigningOut(true); try { await auth.signOut(); } finally { setSigningOut(false); } }}>
-              {signingOut ? <ActivityIndicator size="small" color={colors.primary} /> : <AppIcon name="log-out" size={18} color={colors.primary} />}
-              <Text style={s.signOutText}>{signingOut ? 'Logger ud…' : 'Log ud'}</Text>
-            </Pressable>
+    <ScrollView ref={scroll.scrollRef} onLayout={scroll.onLayout} onContentSizeChange={scroll.onContentSizeChange} onScroll={scroll.onScroll}
+      scrollEventThrottle={100} contentContainerStyle={s.scroll}>
+      <View style={s.content}>
+        <Text accessibilityRole="header" style={s.title}>Profil</Text>
+        <View style={s.hello}>
+          <View style={s.avatar}><Text style={s.avatarText}>{initials(props.profileName, props.profileEmail)}</Text></View>
+          <View style={s.helloCopy}>
+            <Text style={s.helloName} numberOfLines={1}>{firstName ? `Hej, ${firstName}` : 'Hej'}</Text>
+            <Text style={s.helloMeta} numberOfLines={1}>{household?.name || 'Mit hjem'}</Text>
           </View>
-          {auth.authError ? <Text accessibilityRole="alert" style={s.error}>{auth.authError}</Text> : null}
+        </View>
+        {auth.authError ? <Text accessibilityRole="alert" style={[kit.error, s.topError]}>{auth.authError}</Text> : null}
 
-          <View style={s.hero}>
-            <View style={s.heroIcon}><AppIcon name="home" size={25} color={colors.white} /></View>
-            <View style={s.heroCopy}>
-              <Text style={s.heroLabel}>DIN HUSSTAND</Text>
-              <Text style={s.heroTitle} numberOfLines={2}>{household?.name || 'Mit hjem'}</Text>
-              <Text style={s.heroMeta} numberOfLines={1}>{props.profileEmail || 'Logget ind'}</Text>
-            </View>
-            
-          </View>
+        {missingAddress ? <Pressable accessibilityRole="button" onPress={() => setSheet('address')} style={s.nudge}>
+          <View style={s.nudgeIcon}><AppIcon name="map-pin" size={20} color={colors.white} /></View>
+          <View style={s.helloCopy}><Text style={s.nudgeTitle}>Tilføj din adresse</Text><Text style={s.nudgeText}>Så finder vi dit netselskab og hvornår skraldet bliver hentet.</Text></View>
+          <AppIcon name="chevron-right" size={20} color={colors.primary} />
+        </Pressable> : null}
 
-          <View onLayout={event => { addressTop.current = event.nativeEvent.layout.y; }} style={s.card}>
-            <View style={s.cardHeading}>
-              <View style={s.cardIcon}><AppIcon name="map-pin" size={20} color={colors.primary} /></View>
-              <View style={s.cardHeadingCopy}><Text style={s.step}>01 · DIN ADRESSE</Text><Text style={s.cardTitle}>Hvor bor du?</Text></View>
-            </View>
-            <Text style={s.description}>Søg efter adressen, og vælg den fra listen for at finde det rigtige netselskab.</Text>
-            <Text style={s.fieldLabel}>ADRESSE</Text>
-            <View style={s.searchField}>
-              <AppIcon name="search" size={18} color={colors.muted} />
-              <TextInput ref={addressInput} accessibilityLabel="Søg efter adresse" autoComplete="street-address" autoCorrect={false}
-                placeholder="Vejnavn og husnummer" placeholderTextColor={colors.muted} value={props.address} onChangeText={props.setAddress}
-                onFocus={() => { setKeyboardVisible(true); showField(addressTop.current); }} onBlur={() => { if (Platform.OS === 'web') setKeyboardVisible(false); }}
-                returnKeyType="search" style={s.addressInput} />
-              {props.address ? <Pressable accessibilityRole="button" accessibilityLabel="Ryd adresse" onPress={() => { props.setAddress(''); addressInput.current?.focus(); }} hitSlop={10} style={s.clear}>
-                <AppIcon name="x" size={17} color={colors.muted} />
-              </Pressable> : null}
-            </View>
-            {props.addressSuggestions.length ? <View style={s.suggestions}>
-              {props.addressSuggestions.map(suggestion => <Pressable key={suggestion.id} accessibilityRole="button" accessibilityLabel={`Vælg ${suggestion.text}`}
-                onPress={() => { Keyboard.dismiss(); void props.chooseAddress(suggestion); }} style={s.suggestion}>
-                <AppIcon name="map-pin" size={16} color={colors.primary} />
-                <Text style={s.suggestionText}>{suggestion.text}</Text>
-                <AppIcon name="chevron-right" size={17} color={colors.muted} />
-              </Pressable>)}
-            </View> : null}
-            {!!props.address && !props.addressSelected && !props.addressSuggestions.length ? <Text style={s.hint}>Vælg en adresse fra listen for at gemme den.</Text> : null}
-            {props.addressError ? <Text accessibilityRole="alert" style={s.error}>{props.addressError}</Text> : null}
-            {props.addressSelected ? <View style={s.supplier}>
-              <View style={s.supplierIcon}>{props.addressLookupLoading ? <ActivityIndicator size="small" color={colors.primary} /> : <AppIcon name="check" size={17} color={colors.primary} />}</View>
-              <View style={s.supplierCopy}><Text style={s.supplierLabel}>{props.addressLookupLoading ? 'FINDER NETSELSKAB' : 'ADRESSE VALGT · NETSELSKAB'}</Text>
-                <Text style={s.supplierName}>{props.addressLookupLoading ? 'Et øjeblik…' : props.selectedSupplier.name}</Text></View>
-            </View> : null}
-          </View>
+        <SettingsGroup title="Dig">
+          <SettingsRow first icon="user" title="Navn" note={props.profileName.trim() || 'Tilføj dit navn'} onPress={() => { setOriginalName(props.profileName); setSheet('name'); }} />
+          <SettingsRow icon="mail" title="E-mail" note={props.profileEmail || 'Ingen e-mail'} />
+        </SettingsGroup>
 
-          <View onLayout={event => { accountTop.current = event.nativeEvent.layout.y; }} style={s.card}>
-            <View style={s.cardHeading}>
-              <View style={s.cardIcon}><AppIcon name="user" size={20} color={colors.primary} /></View>
-              <View style={s.cardHeadingCopy}><Text style={s.step}>02 · DINE OPLYSNINGER</Text><Text style={s.cardTitle}>Om dig</Text></View>
-            </View>
-            <Text style={s.fieldLabel}>NAVN</Text>
-            <TextInput accessibilityLabel="Navn" autoComplete="name" placeholder="Dit navn" placeholderTextColor={colors.muted}
-              value={props.profileName} onChangeText={props.setProfileName} onFocus={() => { setKeyboardVisible(true); showField(accountTop.current); }}
-              onBlur={() => { if (Platform.OS === 'web') setKeyboardVisible(false); }} returnKeyType="done"
-              style={s.textField} />
-            <Text style={s.fieldLabel}>KONTOENS E-MAIL</Text>
-            <View style={s.readonlyField}><AppIcon name="mail" size={17} color={colors.muted} /><Text selectable style={s.email}>{props.profileEmail || 'Ingen e-mail tilgængelig'}</Text></View>
-            <Text style={s.helper}>E-mailen kommer fra din login-konto og kan ikke ændres her.</Text>
-            {props.profileError ? <Text accessibilityRole="alert" style={s.error}>{props.profileError}</Text> : null}
-            <ActionButton label="Gem oplysninger" busy={props.profileSaving} saved={props.profileSaved} onPress={()=>void props.saveProfile()} style={{marginTop:20}}/>
-          </View>
+        <SettingsGroup title="Dit hjem">
+          <SettingsRow first icon="map-pin" title="Adresse" note={props.address.trim() || 'Ikke valgt endnu'} noteTone={props.address.trim() ? 'muted' : 'error'} onPress={() => setSheet('address')} />
+          <SettingsRow icon="zap" title="Netselskab" note={props.addressLookupLoading ? 'Finder dit netselskab…' : props.address.trim() ? props.selectedSupplier.name : 'Findes ud fra din adresse'} />
+          {props.addressError ? <Text accessibilityRole="alert" style={[kit.error, s.groupError]}>{props.addressError}</Text> : null}
+        </SettingsGroup>
 
-          <PublisherInformation />
+        <SettingsGroup title="Påmindelser">
+          <SettingsRow first icon="trash-2" title="Affald" note={wasteReminderLabel(props.wasteReminder.preference)} onPress={() => setSheet('waste')} />
+          {alertRow('low', false, 'zap', 'Billig strøm', props.lowPriceAlerts, props.lowPriceAlertStatus, `Under ${kr(props.lowPriceAlertThresholdOre)} kr/kWh`)}
+          {alertRow('high', false, 'trending-up', 'Dyr strøm', props.highPriceAlerts, props.highPriceAlertStatus, `Over ${kr(props.highPriceAlertThresholdOre)} kr/kWh`)}
+          {alertRow('charging', false, 'battery-charging', 'Opladning af elbil', props.chargingWindowAlerts, props.chargingWindowAlertStatus, `${props.chargingDurationHours} timer, klar kl. ${hour(props.chargingReadyByHour)}`)}
+          {alertRow('budget', false, 'bar-chart-2', 'Forbrugsgrænse', props.consumptionBudgetAlerts, props.consumptionBudgetAlertStatus, `${number(props.consumptionBudgetLimit)} ${props.consumptionBudgetUnit === 'kwh' ? 'kWh' : 'kr'} om måneden`,
+            props.consumptionBudgetAlertStatus === 'near-limit' ? 'Du nærmer dig din grænse' : props.consumptionBudgetAlertStatus === 'sent' ? 'Du har fået besked denne måned' : null)}
+          {alertRow('summary', false, 'calendar', 'Månedsoverblik', props.monthlyEnergySummaryAlerts, 'off', `Kl. ${hour(props.monthlyEnergySummaryHour)}, én gang om måneden`)}
+        </SettingsGroup>
+
+        <SettingsGroup title="Konto">
+          <SettingsRow first icon="home" title="Om Huslyg" note="Udgiver, kontakt og licenser" onPress={() => setSheet('about')} />
           <AccountPrivacyControls />
-          <View style={s.settingsSection}>
-            <Text style={s.settingsLabel}>NOTIFIKATIONER</Text>
-            <WasteReminderSetting reminder={props.wasteReminder} styles={s} />
-            <View style={s.settingGap} />
-            <View style={[s.settingRow, updatingPriceAlert && s.settingRowDisabled]}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Indstil billig strøm" onPress={() => openPriceAlertSettings('low')} style={s.settingInfo}>
-                <View style={s.settingIcon}><AppIcon name="zap" size={17} color={colors.primary} /></View>
-                <View style={s.settingCopy}>
-                  <Text style={s.settingTitle}>Billig strøm</Text>
-                  <Text style={s.settingText}>{lowPriceAlertText[props.lowPriceAlertStatus]}</Text>
-                </View>
-                <AppIcon name="chevron-right" size={18} color={colors.muted} />
-              </Pressable>
-              <Pressable accessibilityRole="switch" accessibilityLabel="Giv besked ved billig strøm" accessibilityState={{ checked: props.lowPriceAlerts }}
-                disabled={updatingPriceAlert} onPress={() => void changeLowPriceAlerts(!props.lowPriceAlerts)} style={s.switchHitArea}>
-              <SettingSwitch checked={props.lowPriceAlerts} busy={updatingPriceAlert}/>
-              </Pressable>
-            </View>
-            <View style={s.settingGap} />
-            <View style={[s.settingRow, updatingPriceAlert && s.settingRowDisabled]}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Indstil månedlig energioversigt" onPress={() => openPriceAlertSettings('summary')} style={s.settingInfo}>
-                <View style={s.settingIcon}><AppIcon name="calendar" size={17} color={colors.primary} /></View>
-                <View style={s.settingCopy}>
-                  <Text style={s.settingTitle}>Månedlig energioversigt</Text>
-                  <Text style={s.settingText}>Et samlet overblik én gang om måneden.</Text>
-                </View>
-                <AppIcon name="chevron-right" size={18} color={colors.muted} />
-              </Pressable>
-              <Pressable accessibilityRole="switch" accessibilityLabel="Giv besked med månedlig energioversigt" accessibilityState={{ checked: props.monthlyEnergySummaryAlerts }}
-                disabled={updatingPriceAlert} onPress={() => void changeMonthlyEnergySummaryAlerts(!props.monthlyEnergySummaryAlerts)} style={s.switchHitArea}>
-                <SettingSwitch checked={props.monthlyEnergySummaryAlerts} busy={updatingPriceAlert}/>
-              </Pressable>
-            </View>
-            <View style={s.settingGap} />
-            <View style={[s.settingRow, updatingPriceAlert && s.settingRowDisabled]}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Indstil billigste opladning" onPress={() => openPriceAlertSettings('charging')} style={s.settingInfo}>
-                <View style={s.settingIcon}><AppIcon name="battery-charging" size={17} color={colors.primary} /></View>
-                <View style={s.settingCopy}>
-                  <Text style={s.settingTitle}>Billigste opladning</Text>
-                  <Text style={s.settingText}>{chargingWindowAlertText[props.chargingWindowAlertStatus]}</Text>
-                </View>
-                <AppIcon name="chevron-right" size={18} color={colors.muted} />
-              </Pressable>
-              <Pressable accessibilityRole="switch" accessibilityLabel="Giv besked om billigste opladning" accessibilityState={{ checked: props.chargingWindowAlerts }}
-                disabled={updatingPriceAlert} onPress={() => void changeChargingWindowAlerts(!props.chargingWindowAlerts)} style={s.switchHitArea}>
-                <SettingSwitch checked={props.chargingWindowAlerts} busy={updatingPriceAlert}/>
-              </Pressable>
-            </View>
-            <View style={s.settingGap} />
-            <View style={[s.settingRow, updatingPriceAlert && s.settingRowDisabled]}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Indstil forbrugsgrænse" onPress={() => openPriceAlertSettings('budget')} style={s.settingInfo}>
-                <View style={s.settingIcon}><AppIcon name="bar-chart-2" size={17} color={colors.primary} /></View>
-                <View style={s.settingCopy}>
-                  <Text style={s.settingTitle}>Forbrugsgrænse</Text>
-                  <Text style={s.settingText}>{consumptionBudgetAlertText[props.consumptionBudgetAlertStatus]}</Text>
-                </View>
-                <AppIcon name="chevron-right" size={18} color={colors.muted} />
-              </Pressable>
-              <Pressable accessibilityRole="switch" accessibilityLabel="Giv besked om forbrugsgrænse" accessibilityState={{ checked: props.consumptionBudgetAlerts }}
-                disabled={updatingPriceAlert} onPress={() => void changeConsumptionBudgetAlerts(!props.consumptionBudgetAlerts)} style={s.switchHitArea}>
-                <SettingSwitch checked={props.consumptionBudgetAlerts} busy={updatingPriceAlert}/>
-              </Pressable>
-            </View>
-            <View style={s.settingGap} />
-            <View style={[s.settingRow, updatingPriceAlert && s.settingRowDisabled]}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Indstil høj elpris" onPress={() => openPriceAlertSettings('high')} style={s.settingInfo}>
-                <View style={s.settingIcon}><AppIcon name="trending-up" size={17} color={colors.primary} /></View>
-                <View style={s.settingCopy}>
-                  <Text style={s.settingTitle}>Høj elpris</Text>
-                  <Text style={s.settingText}>{highPriceAlertText[props.highPriceAlertStatus]}</Text>
-                </View>
-                <AppIcon name="chevron-right" size={18} color={colors.muted} />
-              </Pressable>
-              <Pressable accessibilityRole="switch" accessibilityLabel="Giv besked før høj elpris" accessibilityState={{ checked: props.highPriceAlerts }}
-                disabled={updatingPriceAlert} onPress={() => void changeHighPriceAlerts(!props.highPriceAlerts)} style={s.switchHitArea}>
-              <SettingSwitch checked={props.highPriceAlerts} busy={updatingPriceAlert}/>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
-    <Modal visible={editingAlert !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setEditingAlert(null)}>
-      <SafeAreaView style={s.editorPage} edges={['top','bottom']}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':'height'}>
-        <View style={s.editorHeader}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Luk" onPress={() => setEditingAlert(null)} style={s.editorClose}><AppIcon name="x" size={20} color={colors.ink} /></Pressable>
-          <Text style={s.editorHeaderTitle}>Notifikation</Text>
-          <View style={s.editorHeaderSpacer} />
-        </View>
-        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={s.editorContent}>
-          <View style={s.editorIcon}><AppIcon name={editingAlert === 'low' ? 'zap' : editingAlert === 'high' ? 'trending-up' : editingAlert === 'charging' ? 'battery-charging' : editingAlert === 'summary' ? 'calendar' : 'bar-chart-2'} size={23} color={colors.primary} /></View>
-          <Text style={s.editorTitle}>{editingAlert === 'low' ? 'Hvornår er strøm billig?' : editingAlert === 'high' ? 'Hvornår er strøm dyr?' : editingAlert === 'charging' ? 'Planlæg opladning' : editingAlert === 'summary' ? 'Månedlig energioversigt' : 'Vælg din forbrugsgrænse'}</Text>
-          <Text style={s.editorDescription}>{editingAlert === 'low' ? 'Vi giver besked, når prisen er under din grænse.' : editingAlert === 'high' ? 'Vi giver besked før prisen stiger over din grænse.' : editingAlert === 'charging' ? 'Virker for alle elbiler. Vi finder det billigste sammenhængende tidsrum, så bilen er klar til dit valgte tidspunkt.' : editingAlert === 'summary' ? 'Vi sender et roligt overblik over den afsluttede måned, når leveringen er klar.' : 'Vi vurderer dit forventede forbrug for hele måneden.'}</Text>
-          {editingAlert === 'budget' ? <View style={s.budgetChoices}>
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: budgetUnit === 'kwh' }} onPress={() => setBudgetUnit('kwh')} style={[s.budgetChoice, budgetUnit === 'kwh' && s.budgetChoiceSelected]}><Text style={[s.budgetChoiceText, budgetUnit === 'kwh' && s.budgetChoiceTextSelected]}>kWh</Text></Pressable>
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: budgetUnit === 'dkk' }} onPress={() => setBudgetUnit('dkk')} style={[s.budgetChoice, budgetUnit === 'dkk' && s.budgetChoiceSelected]}><Text style={[s.budgetChoiceText, budgetUnit === 'dkk' && s.budgetChoiceTextSelected]}>Kr.</Text></Pressable>
-          </View> : null}
-          {editingAlert !== 'summary' ? <><Text style={s.editorLabel}>{editingAlert === 'budget' ? 'MÅNEDLIG GRÆNSE' : editingAlert === 'charging' ? 'LADETID' : 'DIN PRISGRÆNSE'}</Text>
-            <View style={s.thresholdField}>
-              <TextInput accessibilityLabel={editingAlert === 'budget' ? 'Månedlig forbrugsgrænse' : editingAlert === 'charging' ? 'Ladetid i timer' : 'Prisgrænse i kr. pr. kWh'} value={thresholdInput} onChangeText={(value) => { setThresholdInput(value); setThresholdError(''); }} keyboardType="decimal-pad" selectTextOnFocus style={s.thresholdInput} />
-              <Text style={s.thresholdUnit}>{editingAlert === 'budget' ? (budgetUnit === 'kwh' ? 'kWh' : 'kr.') : editingAlert === 'charging' ? 'timer' : 'kr./kWh'}</Text>
-            </View></> : null}
-          {editingAlert === 'charging' ? <><Text style={s.editorLabel}>BILEN SKAL VÆRE KLAR SENEST</Text><View style={s.thresholdField}>
-            <TextInput accessibilityLabel="Bilen skal være klar senest" value={chargingReadyByInput} onChangeText={(value) => { setChargingReadyByInput(value); setThresholdError(''); }} keyboardType="number-pad" selectTextOnFocus style={s.thresholdInput} />
-            <Text style={s.thresholdUnit}>kl.</Text>
-          </View></> : null}
-          {editingAlert === 'summary' ? <><Text style={s.editorLabel}>ØNSKET TIDSPUNKT</Text><View style={s.thresholdField}>
-            <TextInput accessibilityLabel="Tidspunkt for månedlig energioversigt" value={summaryHourInput} onChangeText={(value) => { setSummaryHourInput(value); setThresholdError(''); }} keyboardType="number-pad" selectTextOnFocus style={s.thresholdInput} />
-            <Text style={s.thresholdUnit}>kl.</Text>
-          </View></> : null}
-          {thresholdError ? <Text accessibilityRole="alert" style={s.error}>{thresholdError}</Text> : null}
-          <Text style={s.editorHint}>{editingAlert === 'low' ? 'Standard er 1,50 kr./kWh.' : editingAlert === 'high' ? 'Standard er 2,50 kr./kWh.' : editingAlert === 'charging' ? 'Vælg fra 1 til 6 timer. Du behøver ikke at forbinde bilen til appen.' : editingAlert === 'summary' ? 'Vælg et tidspunkt fra 00 til 23. Oversigten kan først sendes, når baggrundslevering er implementeret.' : budgetUnit === 'kwh' ? 'Eksempel: 400 kWh om måneden.' : 'Prisen er et estimat baseret på de aktuelle elpriser.'}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void savePriceAlertSettings()} style={s.editorSave}><Text style={s.editorSaveText}>{editingAlert === 'budget' ? 'Gem forbrugsgrænse' : editingAlert === 'charging' ? 'Gem opladningsvindue' : editingAlert === 'summary' ? 'Gem tidspunkt' : 'Gem prisgrænse'}</Text></Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView></SafeAreaView>
-    </Modal>
-    {!keyboardVisible ? props.navigation : null}
+          <SettingsRow icon="log-out" title={signingOut ? 'Logger ud…' : 'Log ud'} busy={signingOut}
+            onPress={async () => { setSigningOut(true); try { await auth.signOut(); } finally { setSigningOut(false); } }} />
+        </SettingsGroup>
+      </View>
+    </ScrollView>
+
+    <BottomSheet visible={sheet === 'name'} icon="user" title="Dit navn" onClose={closeName}>
+      <Text style={kit.hint}>Vi bruger dit fornavn, når vi siger hej.</Text>
+      <View style={kit.inputBox}><TextInput autoFocus accessibilityLabel="Navn" autoComplete="name" textContentType="name" placeholder="Fornavn og efternavn" placeholderTextColor={colors.muted}
+        value={props.profileName} onChangeText={props.setProfileName} returnKeyType="done" onSubmitEditing={() => void props.saveProfile()} style={kit.input} /></View>
+      {props.profileError ? <Text accessibilityRole="alert" style={kit.error}>{props.profileError}</Text> : null}
+      <PrimaryButton label="Gem navn" busy={props.profileSaving} disabled={!props.profileName.trim()} onPress={() => void props.saveProfile()} />
+    </BottomSheet>
+
+    <AddressSheet visible={sheet === 'address'} current={props.address} onChoose={props.chooseAddress} onClose={() => setSheet(null)} />
+    <WasteReminderSheet reminder={props.wasteReminder} visible={sheet === 'waste'} onClose={() => setSheet(null)} />
+
+    <BottomSheet visible={sheet === 'about'} icon="home" title="Om Huslyg" onClose={() => setSheet(null)}>
+      <PublisherInformation embedded />
+      <Text style={kit.hint}>Vil du have en fuld kopi af alt, vi har om dig, også din profil, så skriv til info@huslyg.dk.</Text>
+    </BottomSheet>
+
+    <BottomSheet visible={isAlert} icon={isAlert ? alertIcon[sheet] : 'bell'} title={isAlert ? alertTitle[sheet] : ''} onClose={() => setSheet(null)}>
+      {sheet === 'low' || sheet === 'high' ? <View style={kit.field}>
+        <Text style={kit.label}>{sheet === 'low' ? 'Giv besked, når prisen er under' : 'Giv besked, før prisen går over'}</Text>
+        <View style={kit.inputBox}><TextInput accessibilityLabel="Pris i kroner per kilowatttime" value={amount} onChangeText={value => { setAmount(value); setInputError(''); }} keyboardType="decimal-pad" selectTextOnFocus style={[kit.input, kit.bigInput]} /><Text style={kit.inputUnit}>kr/kWh</Text></View>
+        <Text style={kit.hint}>{sheet === 'low' ? 'Standard er 1,50 kr/kWh. Prisen er den du betaler, med net og afgifter.' : 'Standard er 2,50 kr/kWh. Prisen er den du betaler, med net og afgifter.'}</Text>
+      </View> : null}
+
+      {sheet === 'budget' ? <>
+        <View style={kit.field}><Text style={kit.label}>Mål i</Text>
+          <Segmented label="Mål i" value={budgetUnit} onChange={setBudgetUnit} options={[{ value: 'kwh', label: 'kWh' }, { value: 'dkk', label: 'Kroner' }]} /></View>
+        <View style={kit.field}><Text style={kit.label}>Højst om måneden</Text>
+          <View style={kit.inputBox}><TextInput accessibilityLabel="Månedlig grænse" value={amount} onChangeText={value => { setAmount(value); setInputError(''); }} keyboardType="number-pad" selectTextOnFocus style={[kit.input, kit.bigInput]} /><Text style={kit.inputUnit}>{budgetUnit === 'kwh' ? 'kWh' : 'kr'}</Text></View>
+          <Text style={kit.hint}>{budgetUnit === 'kwh' ? 'Vi siger til, hvis måneden ser ud til at ende over grænsen.' : 'Kroner er et skøn ud fra de aktuelle elpriser.'}</Text></View>
+      </> : null}
+
+      {sheet === 'charging' ? <>
+        <View style={kit.field}><Text style={kit.label}>Hvor mange timer skal bilen lade?</Text>
+          <Segmented label="Timer" value={duration} onChange={setDuration} options={['1', '2', '3', '4', '5', '6'].map(value => ({ value, label: value }))} /></View>
+        <View style={kit.field}><Text style={kit.label}>Bilen skal være klar kl.</Text>
+          <View style={kit.inputBox}><TextInput accessibilityLabel="Bilen skal være klar klokken" value={readyBy} onChangeText={value => { setReadyBy(value); setInputError(''); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[kit.input, kit.bigInput]} /><Text style={kit.inputUnit}>:00</Text></View>
+          <Text style={kit.hint}>Vi finder de billigste timer i træk før det tidspunkt. Bilen behøver ikke være forbundet til appen.</Text></View>
+      </> : null}
+
+      {sheet === 'summary' ? <View style={kit.field}><Text style={kit.label}>Send overblikket kl.</Text>
+        <View style={kit.inputBox}><TextInput accessibilityLabel="Klokkeslæt for månedsoverblik" value={readyBy} onChangeText={value => { setReadyBy(value); setInputError(''); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[kit.input, kit.bigInput]} /><Text style={kit.inputUnit}>:00</Text></View>
+        <Text style={kit.hint}>Bemærk: overblikket bliver ikke sendt endnu. Det kommer i en senere version.</Text></View> : null}
+
+      {inputError ? <Text accessibilityRole="alert" style={kit.error}>{inputError}</Text> : null}
+      <PrimaryButton label="Gem" busy={savingAlert} onPress={() => void saveAlert()} />
+    </BottomSheet>
+    {props.navigation}
   </SafeAreaView>;
 }
 
 const s = StyleSheet.create({
-  pageHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
-  signOutButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.white },
-  signOutText: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.primary },
-  flex: { flex: 1 },
   page: { flex: 1, backgroundColor: colors.paper },
   scroll: { flexGrow: 1, paddingBottom: 28 },
-  content: {width:'100%',maxWidth:760,alignSelf:'center',paddingHorizontal:20,paddingTop:16},
-  title: {fontFamily:'Nunito_600SemiBold',fontSize:30,lineHeight:36,color:colors.ink,marginBottom:16},
-  hero: { minHeight: 108, backgroundColor: colors.white, borderRadius: 24, padding:20, flexDirection: 'row', alignItems: 'center', gap: 14, overflow: 'hidden', marginBottom:16 },
-  heroIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center', zIndex: 1 },
-  heroCopy: { flex: 1, zIndex: 1 },
-  heroLabel: { fontFamily: 'Nunito_700Bold', fontSize:12, letterSpacing: 0.9, color: colors.muted },
-  heroTitle: { fontFamily: 'Nunito_700Bold', fontSize: 19, letterSpacing: -0.3, color: colors.ink, marginTop: 3 },
-  heroMeta: { fontFamily: 'Nunito_400Regular', fontSize:12, color: colors.muted, marginTop: 3 },
-  heroCircle: { position: 'absolute', width: 160, height: 160, borderRadius: 80, right: -50, top: -40, backgroundColor: colors.primaryPressed, opacity: 0.45 },
-  card: cardStyles.card,
-  cardHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  cardHeadingCopy: { flex: 1 },
-  cardIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  step: { fontFamily: 'Nunito_700Bold', fontSize:12, letterSpacing: 0.7, color: colors.primary },
-  cardTitle: cardStyles.title,
-  description: { fontFamily: 'Nunito_400Regular', fontSize: 13, lineHeight: 19, color: colors.muted, marginTop: 14 },
-  fieldLabel: { fontFamily: 'Nunito_700Bold', fontSize:12, letterSpacing: 0.6, color: colors.muted, marginTop: 18, marginBottom: 8 },
-  searchField: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 15, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, paddingHorizontal: 14 },
-  addressInput: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 9, fontFamily: 'Nunito_500Medium', fontSize: 15, color: colors.ink },
-  clear: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
-  suggestions: { marginTop: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 15, overflow: 'hidden' },
-  suggestion: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.white, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  suggestionText: { flex: 1, fontFamily: 'Nunito_500Medium', fontSize: 13, lineHeight: 18, color: colors.ink },
-  hint: { fontFamily: 'Nunito_400Regular', fontSize:12, color: colors.muted, marginTop: 9 },
-  error: { fontFamily: 'Nunito_500Medium', fontSize: 12, lineHeight: 18, color: colors.coral, marginTop: 10 },
-  supplier: { marginTop: 15, borderRadius: 16, backgroundColor: colors.primarySoft, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  supplierIcon: { width: 32, height: 32, borderRadius: 11, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  supplierCopy: { flex: 1 },
-  supplierLabel: { fontFamily: 'Nunito_700Bold', fontSize:12, letterSpacing: 0.6, color: colors.primaryPressed },
-  supplierName: { fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.ink, marginTop: 3 },
-  textField: { minHeight: 52, borderRadius: 15, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, paddingHorizontal: 14, fontFamily: 'Nunito_500Medium', fontSize: 15, color: colors.ink },
-  readonlyField: { minHeight: 52, borderRadius: 15, backgroundColor: colors.paper, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
-  email: { flex: 1, fontFamily: 'Nunito_500Medium', fontSize: 14, color: colors.ink },
-  helper: { fontFamily: 'Nunito_400Regular', fontSize:12, lineHeight:18, color: colors.muted, marginTop: 7 },
-  settingsSection: { marginBottom: 18 },
-  settingsLabel: { fontFamily: 'Nunito_700Bold', fontSize:12, letterSpacing: 0.8, color: colors.muted, marginLeft: 4, marginBottom: 8 },
-  settingRow: { minHeight: 82, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, backgroundColor: colors.white, paddingHorizontal: 16, paddingVertical: 14 },
-  settingRowDisabled: { opacity: 0.72 },
-  settingGap: { height: 10 },
-  settingInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 0 },
-  switchHitArea: { paddingVertical: 8, paddingLeft: 4 },
-  settingIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  settingCopy: { flex: 1, minWidth: 0 },
-  settingTitle: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.ink },
-  settingText: { fontFamily: 'Nunito_400Regular', fontSize:12, lineHeight:18, color: colors.muted, marginTop: 2 },
-  settingSwitch: { width: 52, height: 32, padding: 3, borderRadius: 16, justifyContent: 'center', backgroundColor: colors.line },
-  settingSwitchOn: { backgroundColor: colors.primary },
-  settingSwitchThumb: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
-  settingSwitchThumbOn: { alignSelf: 'flex-end' },
-  editorPage: { flex: 1, backgroundColor: colors.paper },
-  editorHeader: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, backgroundColor: colors.white },
-  editorClose: { width:48, height:48, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
-  editorHeaderTitle: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.ink },
-  editorHeaderSpacer: { width: 36 },
-  editorContent: { flex: 1, paddingHorizontal: 24, paddingTop: 42 },
-  editorIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  editorTitle: { fontFamily: 'Nunito_700Bold', fontSize: 27, lineHeight: 33, letterSpacing: -0.7, color: colors.ink, marginTop: 18 },
-  editorDescription: { fontFamily: 'Nunito_400Regular', fontSize: 15, lineHeight: 22, color: colors.muted, marginTop: 8 },
-  budgetChoices: { flexDirection: 'row', gap: 8, marginTop: 22 },
-  budgetChoice: { minWidth: 80, minHeight: 42, paddingHorizontal: 16, borderRadius: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.white },
-  budgetChoiceSelected: { backgroundColor: colors.primary },
-  budgetChoiceText: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.muted },
-  budgetChoiceTextSelected: { color: colors.white },
-  editorLabel: { fontFamily: 'Nunito_700Bold', fontSize:12, letterSpacing: 0.8, color: colors.muted, marginTop: 32, marginBottom: 8 },
-  thresholdField: { minHeight: 58, flexDirection: 'row', alignItems: 'center', borderRadius: 16, backgroundColor: colors.white, paddingHorizontal: 16 },
-  thresholdInput: { flex: 1, minHeight: 54, fontFamily: 'Nunito_700Bold', fontSize: 21, color: colors.ink },
-  thresholdUnit: { fontFamily: 'Nunito_500Medium', fontSize: 14, color: colors.muted },
-  editorHint: { fontFamily: 'Nunito_400Regular', fontSize: 12, lineHeight: 18, color: colors.muted, marginTop: 9 },
-  editorSave: { minHeight: 54, borderRadius: 17, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: 28 },
-  editorSaveText: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.white },
-  saveButton: { minHeight: 52, borderRadius: 16, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, marginTop: 20 },
-  saveText: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.white },
-  disabled: { opacity: 0.6 },
+  content: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 16 },
+  title: { fontFamily: 'Nunito_600SemiBold', fontSize: 30, lineHeight: 38, color: colors.ink },
+  hello: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12, marginBottom: 24 },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: 'Nunito_700Bold', fontSize: 20, color: colors.primary },
+  helloCopy: { flex: 1, minWidth: 0 },
+  helloName: { fontFamily: 'Nunito_700Bold', fontSize: 22, lineHeight: 28, color: colors.ink },
+  helloMeta: { fontFamily: 'Nunito_600SemiBold', fontSize: 15, lineHeight: 20, color: colors.muted },
+  topError: { marginBottom: 16 },
+  nudge: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySoft, borderRadius: 24, padding: 16, marginBottom: 20 },
+  nudgeIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  nudgeTitle: { fontFamily: 'Nunito_700Bold', fontSize: 16, lineHeight: 22, color: colors.ink },
+  nudgeText: { fontFamily: 'Nunito_500Medium', fontSize: 14, lineHeight: 19, color: colors.ink },
+  groupError: { paddingHorizontal: 16, paddingBottom: 14 },
+  switch: { minHeight: 48, justifyContent: 'center', paddingLeft: 4 },
 });

@@ -1,6 +1,6 @@
 import {AppText as Text} from './AppText';
 import {LoadingState} from './LoadingState';
-import {cardStyles} from '../styles/cards';
+import {PageCard,pageCardStyles as p} from './PageCard';
 import {readHomeDetail,saveHomeDetail} from '../services/home-overview-cache';
 import {HapticPressable as Pressable} from './HapticPressable';
 import {useEffect,useState} from 'react';
@@ -22,12 +22,18 @@ export function HomeRoofDetails({addressId}:{addressId:string}){
    if(active){setRoofs(result);if(result.length&&result.every(r=>r.estimate))void saveHomeDetail('roof-v1:'+addressId,result);}
   })().catch(e=>{if(active)setError(e instanceof Error?e.message:'Tagoplysninger kunne ikke hentes.');}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};
  },[addressId,revision]);
- return <View style={s.card}><Text style={s.heading}>Taget</Text><Text style={s.note}>Tagmateriale, cirka-areal og hældning på boligens tag.</Text>
-  {loading?<LoadingState label="Henter tagoplysninger..." rows={3}/>:null}
-  {!loading&&!error&&!roofs.length?<Text style={s.note}>Vi kunne ikke finde et sikkert match til boligens tag.</Text>:null}
-  {roofs.map((roof,i)=><View key={roof.id} style={s.details}>{roofs.length>1?<Text style={s.heading}>Bygning {i+1}</Text>:null}<Text style={s.note}>Tagmateriale</Text><Text style={s.value}>{roof.material}</Text><Text style={s.note}>Tagareal</Text><Text style={s.value}>{roof.estimate?`Ca. ${Math.round(roof.estimate.area/5)*5} m²`:'Kan ikke beregnes sikkert endnu'}</Text><Text style={s.note}>Taghældning</Text><Text style={s.value}>{roof.estimate?.slopeDegrees==null?'Kan ikke beregnes sikkert endnu':roof.estimate.slopeDegrees<5?'Under 5°':`Ca. ${Math.round(roof.estimate.slopeDegrees/5)*5}°`}</Text>{roof.estimate?.slopeDegrees!=null?<Text style={s.note}>Gennemsnit for tagfladerne.</Text>:null}</View>)}
-  {error?<Text accessibilityRole="alert" style={s.note}>{error}</Text>:null}
-  {!loading?<Pressable accessibilityRole="button" onPress={()=>setRevision(v=>v+1)}><Text style={s.action}>Hent tagoplysninger igen</Text></Pressable>:null}
- </View>;
+ const area=(roof:Roof)=>roof.estimate?`ca. ${Math.round(roof.estimate.area/5)*5} m²`:'–';
+ const slope=(roof:Roof)=>roof.estimate?.slopeDegrees==null?'–':roof.estimate.slopeDegrees<5?'Fladt':`ca. ${Math.round(roof.estimate.slopeDegrees/5)*5}°`;
+ return <PageCard testID="house-roof" icon="home" title="Taget">
+  {loading?<LoadingState label="Henter tagoplysninger" rows={2}/>:null}
+  {!loading&&!error&&!roofs.length?<Text style={p.secondary}>Vi kunne ikke finde et sikkert match til boligens tag.</Text>:null}
+  {roofs.map((roof,i)=><View key={roof.id} style={s.roof}>{roofs.length>1?<Text style={s.building}>Bygning {i+1}</Text>:null}
+   <View style={s.tiles}>{[[area(roof),'Areal'],[slope(roof),'Hældning']].map(([value,label])=><View key={label} style={s.tile}><Text style={s.value}>{value}</Text><Text style={s.label}>{label}</Text></View>)}</View>
+   <View style={s.row}><Text style={s.rowLabel}>Materiale</Text><Text style={s.rowValue}>{roof.material}</Text></View>
+  </View>)}
+  {!loading&&roofs.some(r=>!r.estimate)?<Text style={p.secondary}>En streg betyder, at vi ikke kan beregne det sikkert endnu.</Text>:null}
+  {error?<Text accessibilityRole="alert" style={p.secondary}>{error}</Text>:null}
+  {!loading&&(error||!roofs.length)?<Pressable accessibilityRole="button" onPress={()=>setRevision(v=>v+1)} style={p.link}><Text style={p.linkText}>Prøv igen</Text></Pressable>:null}
+ </PageCard>;
 }
-const s=StyleSheet.create({card:{...cardStyles.inset,gap:16},details:{gap:16},heading:cardStyles.title,value:{...cardStyles.metric,fontSize:24,lineHeight:32},note:cardStyles.note,action:{fontFamily:'Nunito_700Bold',fontSize:14,color:colors.primary}});
+const s=StyleSheet.create({roof:{gap:8},building:{fontFamily:'Nunito_700Bold',fontSize:15,color:colors.ink},tiles:{flexDirection:'row',gap:8},tile:{flex:1,minWidth:0,backgroundColor:colors.paper,borderRadius:18,padding:14,gap:2},value:{fontFamily:'Nunito_700Bold',fontSize:24,lineHeight:30,color:colors.ink,fontVariant:['tabular-nums']},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:16,minHeight:44,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:colors.line},rowLabel:{fontFamily:'Nunito_600SemiBold',fontSize:15,color:colors.muted},rowValue:{fontFamily:'Nunito_700Bold',fontSize:15,color:colors.ink,flexShrink:1,textAlign:'right'},label:{fontFamily:'Nunito_600SemiBold',fontSize:13,lineHeight:18,color:colors.muted}});

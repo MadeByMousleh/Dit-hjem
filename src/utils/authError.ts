@@ -22,3 +22,10 @@ export function authErrorMessage(error: { code?: string; status?: number }, veri
     ? 'Oprettelsesmailen kunne ikke sendes. Prøv igen senere eller kontakt administratoren.'
     : 'Login-mailen kunne ikke sendes. Kontrollér e-mailen eller vælg Opret konto.';
 }
+
+export function passwordAuthErrorMessage(error: { code?: string; status?: number }): string {
+  if (error.status === 429 || error.code === 'over_request_rate_limit') return 'For mange loginforsøg. Vent lidt, før du prøver igen.';
+  if (error.code === 'email_not_confirmed') return 'E-mailadressen skal bekræftes, før kontoen kan bruges.';
+  if (error.status !== undefined && error.status >= 500) return 'Login-tjenesten er midlertidigt utilgængelig. Prøv igen senere.';
+  return 'E-mail eller adgangskode er forkert.';
+}

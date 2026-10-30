@@ -1,5 +1,38 @@
 # Account onboarding
 
+## Illustration refresh (2026-10-30, local)
+
+`IntroArt` now uses the public landing page's filled isometric style. Welcome and completion reuse the actual house artwork from `public/landing/house.svg`, embedded in `assets/illustrations/intro-house.ts`; electricity and heating have matching meter/radiator scenes in `intro-energy.ts`. Native SVG rendering is offline. A short native-driver entrance replaces per-path drawing; reduced motion shows the finished illustration, and the existing intro transitions remain.
+
+TypeScript and complete synthetic React Native Web walkthroughs at 390/320 px passed, including completion and reduced-motion/motion previews. No browser errors or horizontal overflow. Gallery: `.tmp/intro-art-refresh/preview.html`; all nine pages: `.tmp/intro-art-refresh/all-pages.png`; four artwork pages: `.tmp/intro-art-refresh/illustrations.png`. These are browser captures with synthetic data, not phone screenshots. No APK/iOS rebuild, store upload or public deployment for this artwork change; the previously uploaded iOS 1.0.147/build142 does not include it.
+
+## Version 3 (2026-10-30, local)
+
+`src/screens/AccountSetup.tsx` was rebuilt in the Huslyg design (see `.claude/skills/huslyg-design`).
+Existing users with `onboarding_version` 2 see it once; finishing writes version 3.
+
+1. Welcome: floating house, three benefits, "Kom i gang".
+2. Name (required): live greeting preview.
+3. Address (required): search, then a reveal card with the south aerial photo (marker only when the
+   server returns one), the BBR sentence (`summaryFromBbr`) and the grid company. Saved with `saveSetupProfile`.
+4. Price (required): today's real prices for the address' grid company as 24 bars coloured live by the
+   user's limits, two 10-øre steppers, and counts of cheap and expensive hours. Starting point is the
+   cheapest and dearest third of today (`src/utils/onboardingPrices.ts`); limits already chosen on the
+   dashboard win. Without prices a scale and the defaults are shown.
+5. Electric car (required yes/no): charge hours 1-6 and ready-by hour.
+6. Reminders: cheap power, expensive power, waste (day before), charging. Notification permission is
+   asked when continuing, only if any is on.
+7. Eloverblik (optional, MitID) and 8. Sønderborg Varme (optional, only for municipality 0540 with
+   district heating or unknown heating). Both say "Gør det senere".
+9. Done: animated check and a summary.
+
+On finish the answers are written where the app reads them: profile price-alert thresholds and flags,
+charging window, waste reminder (`saveWastePreference`) and the price card limits
+(`priceChart.priceLimits`). Tests: `scripts/test-onboarding-prices.mjs`. Screens:
+`node scripts/preview-onboarding-browser.mjs <playwright-index.mjs> .tmp/onboarding-preview [photo.png]`.
+
+## Version 2 (history)
+
 Local implementation, 2026-10-13. Not deployed or included in a new APK yet.
 
 ## Flow

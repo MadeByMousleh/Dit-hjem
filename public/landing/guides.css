@@ -9,3 +9,58 @@
 .price-fine,.source-note{font-size:14px!important;line-height:1.8!important}.price-controls label,.price-stat span,.price-stat small,.price-status,.price-legend,.price-table-wrap summary{font-size:14px}.price-axis{font-size:12px}.price-table{font-size:15px}
 .product-facts{margin:24px 0 0;border-top:1px solid var(--line)}.product-facts>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}.product-facts dt{font-weight:700;font-size:16px;line-height:1.7}.product-facts dd{margin:0;font-size:16px;line-height:1.8;color:var(--muted)}
 @media(max-width:580px){.product-facts>div{grid-template-columns:1fr;gap:5px}.price-summary{grid-template-columns:1fr}.price-stat strong{font-size:34px}.price-stat small{display:inline}.price-table{font-size:14px}}
+
+/* One shared price bubble follows mouse, touch and keyboard selection. */
+.price-chart-help{font-size:13px;color:var(--muted);margin:28px 0 0;line-height:1.7}
+.price-chart-wrap{position:relative;padding-top:100px;margin-top:8px}
+.price-chart{height:240px;margin-top:0;gap:5px;border-bottom:1px solid #D5DDEA;background:linear-gradient(to bottom,transparent calc(var(--zero) - 1px),#8292AF var(--zero),transparent calc(var(--zero) + 1px)),repeating-linear-gradient(to bottom,#E8EDF5 0 1px,transparent 1px 25%);border-radius:6px 6px 0 0;cursor:crosshair;outline-offset:7px;isolation:isolate}
+.price-chart:focus-visible{outline:3px solid var(--blue)}
+.price-bar:before{content:'';position:absolute;inset:0 -1px;background:#4762A5;border-radius:5px;opacity:0;transition:opacity .16s ease}
+.price-bar i{background:linear-gradient(180deg,#738FD2,#A6B8E9);border-radius:4px 4px 1px 1px;min-height:2px;box-shadow:inset 0 1px 0 #FFFFFF60;transition:opacity .16s ease,filter .16s ease,transform .16s ease;transform-origin:center}
+.price-bar[data-negative=true] i{background:linear-gradient(180deg,#D9B879,#B88B4C);border-radius:1px 1px 4px 4px}
+.price-chart.has-selection .price-bar:not(.is-selected) i{opacity:.5}
+.price-bar.is-selected{z-index:1}
+.price-bar.is-selected:before{opacity:.1}
+.price-bar.is-selected i{filter:brightness(.8) saturate(1.3);transform:scaleX(1.16)}
+.price-tooltip{position:absolute;z-index:3;pointer-events:none;width:190px;max-width:100%;padding:13px 16px;background:#192944;color:#fff;border:1px solid #FFFFFF20;border-radius:15px;box-shadow:0 12px 30px #19294424;animation:price-tooltip-in .16s ease-out}
+.price-tooltip[hidden]{display:none}
+.price-tooltip:after{content:'';position:absolute;top:100%;left:var(--tooltip-arrow,50%);transform:translateX(-50%);border:7px solid transparent;border-top-color:#192944}
+.price-tooltip>span{display:block;font-size:11px;line-height:1.6;color:#D0DBF1}
+.price-tooltip>span:nth-child(2){font-size:12px;color:#fff}
+.price-tooltip strong{display:block;margin-top:7px;font-size:25px;letter-spacing:-.035em;line-height:1.2;white-space:nowrap}
+.price-tooltip small{font-size:12px;font-weight:400;letter-spacing:0;color:#D0DBF1}
+@keyframes price-tooltip-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:780px){.price-chart{gap:3px;height:210px}.price-bar i{border-radius:2px 2px 0 0}.price-tooltip{width:178px}.price-chart-help{font-size:12px}}
+
+.price-days{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:0;background:none;width:100%;margin-top:9px}
+.price-days button{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:90px;min-width:0;padding:12px 6px;border:1px solid var(--line);background:var(--cream);font:inherit;font-size:14px;font-weight:700;transition:background .18s,border-color .18s,transform .18s}
+.price-days button:hover{border-color:var(--blue);transform:translateY(-2px)}
+.price-days button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.price-days button>span:nth-child(2){font-size:12px;font-weight:400}
+.price-days button small{font-size:10px;font-weight:400;color:var(--muted)}
+.price-days button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 5px 14px #304B8A20}
+.price-days button[aria-pressed=true] small{color:#E2E9FC}
+.price-days button[data-kind=Prognose]:not([aria-pressed=true]) small{color:#8C611D}
+.price-kind{display:inline-block;padding:6px 10px;border-radius:8px;background:#EDF0F7;color:var(--blue);font-size:12px;font-weight:700;margin:24px 0 0}
+.price-kind+.price-date{margin-top:12px}
+.price-forecast-status{font-size:13px;color:var(--muted);margin:16px 0 0;line-height:1.7}
+.price-forecast-status:empty{display:none}
+.price-forecast-info{font-size:13px;color:var(--muted);line-height:1.8;margin-top:24px;padding:16px 0;border-top:1px solid var(--line)}
+.price-forecast-info summary{font-weight:700;color:var(--blue);cursor:pointer}
+.price-forecast-info a{text-decoration:underline;text-underline-offset:3px;color:var(--blue)}
+.price-bar{--bar-color:#4C9E72}
+.price-bar[data-level=low]{--bar-color:#4C9E72}
+.price-bar[data-level=medium]{--bar-color:#D9953E}
+.price-bar[data-level=high]{--bar-color:#CE625C}
+.price-bar[data-level=negative]{--bar-color:#B88B4C}
+.price-bar i,.price-bar[data-negative=true] i{background:linear-gradient(180deg,var(--bar-color),color-mix(in srgb,var(--bar-color) 65%,white))}
+.price-bar[data-forecast=true] i{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--bar-color) 4px 6px),color-mix(in srgb,var(--bar-color) 14%,white);border:1px solid var(--bar-color);box-shadow:none}
+.price-legend span[data-level=low]:before{background:#4C9E72}
+.price-legend span[data-level=medium]:before{background:#D9953E}
+.price-legend span[data-level=high]:before{background:#CE625C}
+.price-legend span[data-level=negative]:before{background:#B88B4C}
+.price-legend span[data-forecast=true]:before{background:repeating-linear-gradient(135deg,white 0 2px,#7885A1 2px 3px);border:1px solid #7885A1}
+.price-tooltip>[data-tooltip-kind]{font-size:10px;letter-spacing:.02em;color:#F4D49C;margin-bottom:4px}
+.price-tooltip>[data-tooltip-time]{color:white;font-size:12px}
+@media(max-width:780px){.price-days{gap:5px}.price-days button{font-size:12px;padding:10px 3px}.price-days button small{font-size:9px}}
+@media(max-width:580px){.price-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.price-days button{min-height:83px;font-size:12px}.price-days button small{font-size:9px}.price-legend{gap:10px 14px;font-size:12px}}

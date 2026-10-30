@@ -7,7 +7,7 @@ import { createContext, createElement, ReactNode, useContext, useEffect, useRef,
 import { AppState, Platform } from 'react-native';
 import { Session } from '@supabase/supabase-js';
 import { getSupabase } from '../services/supabase';
-import { authErrorMessage } from '../utils/authError';
+import { authErrorMessage, passwordAuthErrorMessage } from '../utils/authError';
 type Household = { id: string; name: string;home_profile?:Record<string,unknown> };
 function useSessionState() {
   const [session, setSession] = useState<Session | null>(null);
@@ -17,7 +17,17 @@ function useSessionState() {
   const [pendingInvitations,setPendingInvitations]=useState<{householdId:string;name:string}[]>([]);
   const skippedInvitations=useRef(false);
   const pendingHome=useRef('');
-  async function setHouseholdId(id:string){const client=await getSupabase();const role=await client.from('household_members').select('family_role').eq('household_id',id).eq('user_id',activeUser.current).maybeSingle();const member=role.data?.family_role==='member';setFamilyMember(member);const home=households.find(h=>h.id===id);if(activeUser.current){bindSharedHome(activeUser.current,member?(home?.home_profile??{}):null);await AsyncStorage.setItem('stromblik.active-home.'+activeUser.current,id);}changeHouseholdId(id);}
+  async function setHouseholdId(id:string){
+    const actor=activeUser.current;
+    if(!id){setFamilyMember(false);if(actor)bindSharedHome(actor,null);changeHouseholdId('');return;}
+    if(!actor)return;
+    const client=await getSupabase();
+    const role=await client.from('household_members').select('family_role').eq('household_id',id).eq('user_id',actor).maybeSingle();
+    if(activeUser.current!==actor)return;
+    const member=role.data?.family_role==='member';setFamilyMember(member);const home=households.find(h=>h.id===id);
+    bindSharedHome(actor,member?(home?.home_profile??{}):null);await AsyncStorage.setItem('stromblik.active-home.'+actor,id);
+    if(activeUser.current===actor)changeHouseholdId(id);
+  }
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(true);
   const [initializing, setInitializing] = useState(true);
@@ -26,6 +36,7 @@ function useSessionState() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
+  const passwordInFlight = useRef(false);
   const activeUser = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (initializing) return;
@@ -103,6 +114,21 @@ function useSessionState() {
     } catch (error) { setAuthError(error instanceof Error ? error.message : 'Login mislykkedes.'); }
     finally { setAuthLoading(false); }
   }
+  async function authenticateWithPassword(password: string): Promise<boolean> {
+    if (authLoading || passwordInFlight.current) return false;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setAuthError('Indtast en gyldig e-mail.'); return false; }
+    if (!password) { setAuthError('Indtast din adgangskode.'); return false; }
+    passwordInFlight.current = true;
+    setAuthLoading(true); setAuthError('');
+    try {
+      const client = await getSupabase();
+      const result = await client.auth.signInWithPassword({email: email.trim(), password});
+      if (result.error) { setAuthError(passwordAuthErrorMessage(result.error)); return false; }
+      if (!result.data.session) { setAuthError('Login kunne ikke gennemføres. Prøv igen.'); return false; }
+      return true;
+    } catch { setAuthError('Forbindelsen til login-tjenesten mislykkedes. Prøv igen.'); return false; }
+    finally { passwordInFlight.current = false; setAuthLoading(false); }
+  }
   async function signOut() {
     setAuthError('');
     try {
@@ -113,7 +139,7 @@ function useSessionState() {
       setSession(null); setHouseholds([]); setHouseholdId(''); setCode(''); setCodeSent(false);
     } catch { setAuthError('Kunne ikke logge ud. Prøv igen.'); }
   }
-  return { session, households, householdId,familyMember,pendingInvitations,acceptInvitation,skipInvitations, setHouseholdId, authError, authLoading, initializing, retry: () => { setAuthError(''); setReload(value => value + 1); }, email, setEmail, code, setCode, codeSent, setCodeSent, authenticate, signOut };
+  return { session, households, householdId,familyMember,pendingInvitations,acceptInvitation,skipInvitations, setHouseholdId, authError, authLoading, initializing, retry: () => { setAuthError(''); setReload(value => value + 1); }, email, setEmail, code, setCode, codeSent, setCodeSent, authenticate, authenticateWithPassword, signOut };
 }
 
 const SessionContext = createContext<ReturnType<typeof useSessionState> | null>(null);

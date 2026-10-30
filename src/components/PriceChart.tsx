@@ -6,7 +6,7 @@ import {PriceModeFields,priceModeNote,type PriceDisplayMode} from './PriceModeFi
 import {NegativePriceBar,NegativePriceSpark,negativePriceGold,GoldMotionProvider} from './NegativePriceBar';
 import{ForecastPriceBar}from'./ForecastPriceBar';
 import {HapticPressable as Pressable} from './HapticPressable';
-import {defaultPriceLimits,type PriceLimits} from '../utils/priceLimits';
+import {defaultPriceLimits,priceLevel,type PriceLimits} from '../utils/priceLimits';
 import { AppIcon } from './AppIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, PanResponder, ScrollView, View } from "react-native";
@@ -21,7 +21,7 @@ import { tickSelection } from '../utils/barScrub';
 export const spotPriceCardStyle = {...cardStyles.card,gap:0};
 export const spotPriceTitleStyle = {...cardStyles.title,marginBottom:16};
 
-export function PriceChart({ points, now, onScrubChange, compact = false, minimal = false, priceLimits = defaultPriceLimits, priceMode="total", onPriceModeChange, gridSupplier }: { points: PricePoint[]; now: number; gridSupplier?: GridSupplier; onScrubChange?: (isScrubbing: boolean) => void; compact?: boolean; minimal?: boolean; priceLimits?: PriceLimits;priceMode?:PriceDisplayMode;onPriceModeChange?:(mode:PriceDisplayMode)=>Promise<boolean>|void }) {
+export function PriceChart({ points, now, onScrubChange, compact = false, minimal = false, glance = false, priceLimits = defaultPriceLimits, priceMode="total", onPriceModeChange, gridSupplier }: { points: PricePoint[]; now: number; gridSupplier?: GridSupplier; onScrubChange?: (isScrubbing: boolean) => void; compact?: boolean; minimal?: boolean; glance?: boolean; priceLimits?: PriceLimits;priceMode?:PriceDisplayMode;onPriceModeChange?:(mode:PriceDisplayMode)=>Promise<boolean>|void }) {
   const [settingsOpen,setSettingsOpen]=useState(false),[modeError,setModeError]=useState('');
   const [forecastInfoOpen,setForecastInfoOpen]=useState(false);
   const forecastKey=gridSupplier?.id?gridSupplier.area+':'+gridSupplier.id:'';
@@ -92,6 +92,11 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
   const priceRange = Math.max(.001,maxPrice-minPrice), plotHeight=compact?48:94, zeroY=30+maxPrice/priceRange*plotHeight;
   const selectedDayDate = selected?.startsAt ?? new Date(`${selectedDay}T12:00:00`);
   const isForecastDay = hourly.some(item=>item.forecast);
+  // Dashboard glance: relative day names, the chosen hour in words, and a level pill.
+  const tomorrowKey = availableDays[availableDays.indexOf(todayKey)+1];
+  const dayTitle = selectedDay===todayKey ? 'I dag' : selectedDay===tomorrowKey && selectedDayIndex===1 ? 'I morgen' : (()=>{const text=dkDay.format(selectedDayDate);return text[0]!.toUpperCase()+text.slice(1);})();
+  const selectedIsNow = !!selected && selected.startsAt.getTime() <= now && selected.endsAt.getTime() > now;
+  const selectedLevel = selected ? priceLevel(selected.price, priceLimits) : undefined;
 
   const changeDay = (nextIndex: number) => {
     const safeIndex = Math.max(0, Math.min(nextIndex, availableDays.length - 1));
@@ -240,8 +245,8 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
           <AppIcon name="chevron-left" size={20} color={colors.ink} />
         </Pressable>
         <View style={styles.dayNavigatorTitle}>
-          <Text style={styles.dayNavigatorDate}>{dkDay.format(selectedDayDate)}</Text>
-          <Text style={styles.dayNavigatorMeta}>{isForecastDay ? (hourly.some(item=>item.provisional)?"Prognose · under indkøring":"Prognose") : selectedDayIndex === 0 ? "I dag" : "Offentliggjort"} · {selectedDayIndex + 1} af {availableDays.length}</Text>
+          <Text style={[styles.dayNavigatorDate, glance && glanceStyles.dayTitle]}>{glance ? dayTitle : dkDay.format(selectedDayDate)}</Text>
+          {glance ? (isForecastDay ? <View style={glanceStyles.forecastPill}><Text style={glanceStyles.forecastText}>Prognose</Text></View> : null) : <Text style={styles.dayNavigatorMeta}>{isForecastDay ? (hourly.some(item=>item.provisional)?"Prognose · under indkøring":"Prognose") : selectedDayIndex === 0 ? "I dag" : "Offentliggjort"} · {selectedDayIndex + 1} af {availableDays.length}</Text>}
         </View>
         <Pressable
           accessibilityLabel="Næste dag"
@@ -252,6 +257,17 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
           <AppIcon name="chevron-right" size={20} color={colors.ink} />
         </Pressable>
       </View>
+      {glance ? <View style={glanceStyles.header}>
+        <View style={{ flexShrink: 1 }}>
+          <View style={glanceStyles.valueRow}>
+            {selected?.forecast ? <Text style={glanceStyles.unit}>ca.</Text> : null}
+            <AnimatedMetric fast={isSliding||barScrub.isScrubbing} style={glanceStyles.value} value={selected ? formatPrice(selected.price, 2) : "—"}/>
+            <Text style={glanceStyles.unit}>kr/kWh</Text>
+          </View>
+          <Text style={glanceStyles.when}>{selected ? (selectedIsNow ? 'Lige nu' : `Kl. ${dkTime.format(selected.startsAt)}`) + (selectedIndex === cheapestBarIndex ? ' · billigst' : '') : ''}{selected && selected.price < 0 ? ' · negativ pris' : ''}</Text>
+        </View>
+        {selectedLevel ? <View style={glanceStyles.pill}><View style={[glanceStyles.dot, { backgroundColor: barColor(selected!.price, true) }]} /><Text style={[glanceStyles.pillText, { color: levelInk[selectedLevel] }]}>{levelWord[selectedLevel]}</Text></View> : null}
+      </View> : <>
       <View style={styles.chartSelection}>
         <View style={styles.chartSelectionHeader}>
           <Text style={styles.chartSelectionTime}>{selected ? `kl. ${dkTime.format(selected.startsAt)}` : ""}</Text>
@@ -268,6 +284,7 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
           <Text style={styles.chartSelectionUnit}>kr/kWh</Text>{selected&&selected.price<0?<Text style={{color:negativePriceGold,fontSize:11,fontWeight:"700"}}>Negativ pris ↓</Text>:null}
         </View>
       </View>
+      </>}
       <View
         ref={barScrub.viewportRef}
         collapsable={false}
@@ -299,7 +316,10 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
             const cheapestBar = currentBarIndex < 0 && index === cheapestBarIndex;
             const negative=item.price<0;
             const height=Math.abs(item.price)/priceRange*plotHeight;
-            const barStyle=[styles.bar,{position:"absolute" as const,top:negative?zeroY:zeroY-height,width:barWidth,height,backgroundColor:negative?negativePriceGold:barColor(item.totalPrice,currentBar||cheapestBar)},currentBar&&styles.currentBar,cheapestBar&&!negative&&styles.cheapestBar,selectedBar&&styles.selectedBar,negative&&{borderRadius:3}];
+            const past=item.endsAt.getTime()<=now;
+            const barStyle=glance
+              ?[styles.bar,{position:"absolute" as const,top:negative?zeroY:zeroY-height,width:barWidth,height,borderRadius:Math.min(4,barWidth/2),backgroundColor:negative?negativePriceGold:barColor(item.totalPrice,selectedBar),opacity:past&&!selectedBar?0.35:1}]
+              :[styles.bar,{position:"absolute" as const,top:negative?zeroY:zeroY-height,width:barWidth,height,backgroundColor:negative?negativePriceGold:barColor(item.totalPrice,currentBar||cheapestBar)},currentBar&&styles.currentBar,cheapestBar&&!negative&&styles.cheapestBar,selectedBar&&styles.selectedBar,negative&&{borderRadius:3}];
             return (
               <Pressable
                 key={item.startsAt.toISOString()}
@@ -313,12 +333,14 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
                   { width: barWidth },
                 ]}
               >
-                {currentBar ? (
+                {currentBar && glance ? (
+                  <View pointerEvents="none" style={{ position: 'absolute', top: (item.price < 0 ? zeroY : zeroY - Math.abs(item.price) / priceRange * plotHeight) - 12, left: (barWidth - 6) / 2, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.ink }} />
+                ) : currentBar ? (
                   <View style={[styles.currentMarker, { top: 0, width: 28, left: (barWidth - 28) / 2, alignItems: 'center' }]}>
                     <Text numberOfLines={1} style={styles.currentMarkerText}>NU</Text>
                   </View>
                 ) : null}
-                <View testID="price-zero-line" pointerEvents="none" style={{position:"absolute",top:zeroY,left:-gap/2,width:barWidth+gap,height:1,backgroundColor:"#B6AFBF"}}/>
+                <View testID="price-zero-line" pointerEvents="none" style={{position:"absolute",top:zeroY,left:-gap/2,width:barWidth+gap,height:1,backgroundColor:glance?colors.line:"#B6AFBF"}}/>
                 {item.forecast?<ForecastPriceBar valueY={zeroY-item.price/priceRange*plotHeight} zeroY={zeroY} width={barWidth} color={negative?negativePriceGold:barColor(item.totalPrice,selectedBar||cheapestBar)} selected={selectedBar}/>:negative?<NegativePriceBar height={height} style={barStyle}/>:<View style={barStyle}/>}
                 {negative?<><NegativePriceSpark top={zeroY-27} width={barWidth} index={index}/><Text accessibilityElementsHidden importantForAccessibility="no" style={{position:"absolute",top:zeroY-16,width:barWidth,textAlign:"center",fontSize:12,lineHeight:14,fontWeight:"700",color:negativePriceGold}}>−</Text></>:null}
 
@@ -330,7 +352,7 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
       </View>
 
       {/* Draggable dot beneath the graph */}
-      <View style={[styles.sliderWrapper, { marginHorizontal: 0, overflow: 'hidden' }]}>
+      {!glance ? <View style={[styles.sliderWrapper, { marginHorizontal: 0, overflow: 'hidden' }]}>
         <View
           ref={sliderTrackRef}
           style={styles.sliderTouchArea}
@@ -352,16 +374,34 @@ export function PriceChart({ points, now, onScrubChange, compact = false, minima
             ]}
           />
         </View>
-      </View>
-      <View style={{gap:4,paddingTop:12}}>
+      </View> : null}
+      {glance ? null :       <View style={{gap:4,paddingTop:12}}>
         <Text style={cardStyles.note}>Kilde: Energinet / Energi Data Service · CC BY 4.0</Text>
         {forecast.key===forecastKey&&forecast.points.length>0?<Pressable accessibilityRole="button" accessibilityLabel="Om prisprognosen og dens kilder" onPress={()=>setForecastInfoOpen(v=>!v)}><Text style={cardStyles.note}>Prognose: Elpriser.dk · ECMWF · CC BY 4.0 · Om</Text></Pressable>:null}
         {forecast.key===forecastKey&&forecast.failed?<Text style={cardStyles.note}>Prognosen er midlertidigt utilgængelig.</Text>:null}
         {forecastInfoOpen?<Text style={cardStyles.note}>Stribede søjler viser den forventede pris. Grøn, orange og rød følger dine prisgrænser. Prognosen kan ændre sig og erstattes af offentliggjorte priser. Spotprognose fra <Text accessibilityRole="link" onPress={()=>void Linking.openURL('https://elpriser.dk/data/').catch(()=>undefined)}>Elpriser.dk</Text>, tilpasset dit netselskabs tariffer. Baseret på ECMWF-data; ECMWF påtager sig intet ansvar for data, tilgængelighed eller brug. Licens: <Text accessibilityRole="link" onPress={()=>void Linking.openURL('https://creativecommons.org/licenses/by/4.0/').catch(()=>undefined)}>CC BY 4.0</Text>.</Text>:null}
         <Text style={cardStyles.note}>{priceMode==='spot'?'Spotpris · uden moms, afgifter og net':'Inkl. moms, net og afgifter · uden tillæg/abonnement'}</Text>
         {gridSupplier ? <Text style={cardStyles.note}>Netselskab: {gridSupplier.id ? (gridSupplier.companyName || gridSupplier.name) : 'Ikke afklaret'}{gridSupplier.id ? ' · '+gridSupplier.area : ''}{gridSupplier.evidenceSource==='Selvvalgt netselskab'?' \u00b7 Selvvalgt':''}</Text> : null}
-      </View>
+      </View>}
     </MotionView></GoldMotionProvider>
   );
 }
 
+
+const levelWord = { low: 'Billig', medium: 'Normal', high: 'Dyr' } as const;
+// Darker than the bar colours so the word passes 4.5:1.
+const levelInk = { low: '#1F6B45', medium: '#7A5300', high: '#A1201A' } as const;
+const glanceStyles = {
+  dayTitle: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.ink, textTransform: 'none' as const },
+  forecastPill: { alignSelf: 'center' as const, marginTop: 2, backgroundColor: colors.paper, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
+  forecastText: { fontFamily: 'Nunito_700Bold', fontSize: 11, lineHeight: 16, color: colors.muted },
+  header: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: 10, marginBottom: 8 },
+  valueRow: { flexDirection: 'row' as const, alignItems: 'baseline' as const, gap: 5 },
+  value: { fontFamily: 'Nunito_700Bold', fontSize: 34, lineHeight: 40, color: colors.ink, letterSpacing: -0.5 },
+  unit: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, color: colors.muted },
+  when: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, lineHeight: 20, color: colors.muted },
+  pill: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6, backgroundColor: colors.paper, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  pillText: { fontFamily: 'Nunito_700Bold', fontSize: 13, lineHeight: 18 },
+  source: { fontFamily: 'Nunito_500Medium', fontSize: 11, lineHeight: 16, color: colors.muted },
+};

@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHouseholdSession } from '../hooks/useHouseholdSession';
 import { colors } from '../styles/theme';
 import {resetSavedLogin} from '../services/supabase';
+import {PasswordSignIn} from '../components/PasswordSignIn';
 
 export function LoginScreen() {
   const auth = useHouseholdSession();
@@ -16,17 +17,19 @@ export function LoginScreen() {
   const codeEmails = process.env.EXPO_PUBLIC_AUTH_EMAIL_OTP_ENABLED === 'true';
   const [privacy, setPrivacy] = useState(false);
   const [createAccount, setCreateAccount] = useState(true);
+  const [passwordLogin, setPasswordLogin] = useState(false);
   return <SafeAreaView style={s.page}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.container}>
       <View style={s.card}>
         <AppIcon name="home" size={30} color={colors.primary} />
         <Text style={s.brand}>HUSLYG</Text>
         <Text style={s.title}>{auth.session ? 'Dit hjem er snart klar' : auth.codeSent ? 'Tjek din e-mail' : 'Dit hjem. Dit overblik.'}</Text>
-        <Text style={s.copy}>{auth.session ? 'Vi henter dit hjem og dine gemte elaftaler.' : auth.codeSent ? codeEmails ? `Indtast koden, vi har sendt til ${auth.email.trim()}. Du bliver i appen, når du logger ind.` : `Vi har sendt en mail til ${auth.email.trim()}. Åbn linket for at logge ind. Hvis mailen indeholder en kode, kan du også indtaste den her.` : createAccount ? 'Opret en konto med din e-mail. Vi sender en bekræftelsesmail og opretter derefter dit hjem automatisk.' : 'Log ind med e-mailen til din eksisterende konto.'}</Text>
-        {!auth.session ? <>
+        <Text style={s.copy}>{auth.session ? 'Vi henter dit hjem og dine gemte elaftaler.' : passwordLogin ? 'Brug e-mail og adgangskode til en konto, der er oprettet med adgangskode.' : auth.codeSent ? codeEmails ? `Indtast koden, vi har sendt til ${auth.email.trim()}. Du bliver i appen, når du logger ind.` : `Vi har sendt en mail til ${auth.email.trim()}. Åbn linket for at logge ind. Hvis mailen indeholder en kode, kan du også indtaste den her.` : createAccount ? 'Opret en konto med din e-mail. Vi sender en bekræftelsesmail og opretter derefter dit hjem automatisk.' : 'Log ind med e-mailen til din eksisterende konto.'}</Text>
+        {!auth.session && passwordLogin ? <PasswordSignIn onBack={() => setPasswordLogin(false)} /> : !auth.session ? <>
           {!auth.codeSent ? <><View style={s.choiceRow}><Pressable accessibilityRole="button" accessibilityState={{ selected: createAccount }} disabled={auth.authLoading} onPress={() => setCreateAccount(true)} style={[s.choice, createAccount && s.choiceActive]}><Text style={s.choiceText}>Opret konto</Text></Pressable><Pressable accessibilityRole="button" accessibilityState={{ selected: !createAccount }} disabled={auth.authLoading} onPress={() => setCreateAccount(false)} style={[s.choice, !createAccount && s.choiceActive]}><Text style={s.choiceText}>Log ind</Text></Pressable></View><Text style={[cardStyles.label,{marginTop:16}]}>E-mail</Text><TextInput accessibilityLabel="E-mail" autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} editable={!auth.authLoading} value={auth.email} onChangeText={auth.setEmail} placeholder="Din e-mail" placeholderTextColor={colors.muted} style={s.input} onSubmitEditing={() => void auth.authenticate(createAccount)} /></> : <><Text style={[cardStyles.label,{marginTop:16}]}>Engangskode</Text><TextInput accessibilityLabel="Engangskode" autoComplete="one-time-code" keyboardType="number-pad" editable={!auth.authLoading} value={auth.code} onChangeText={value => auth.setCode(value.replace(/\D/g, ''))} placeholder="Koden fra din e-mail" placeholderTextColor={colors.muted} style={s.input} onSubmitEditing={() => void auth.authenticate()} /></>}
           <Pressable accessibilityRole="button" disabled={auth.authLoading || !(auth.codeSent ? auth.code.trim() : auth.email.trim())} onPress={() => void auth.authenticate(createAccount)} style={[s.button, auth.authLoading && { opacity: 0.5 }]}><Text style={s.buttonText}>{auth.authLoading ? 'Vent lidt…' : auth.codeSent ? 'Bekræft og fortsæt' : createAccount ? 'Opret konto og send mail' : codeEmails ? 'Send engangskode' : 'Send login-mail'}</Text></Pressable>
           {auth.codeSent ? <Pressable accessibilityRole="button" disabled={auth.authLoading} onPress={() => { auth.setCodeSent(false); auth.setCode(''); }} style={s.link}><Text style={s.linkText}>Skift e-mail eller send en ny kode</Text></Pressable> : <Text style={s.note}>Du behøver ikke en adgangskode. Kontoen aktiveres først, når e-mailen er bekræftet.</Text>}
+          {!auth.codeSent && !createAccount ? <Pressable accessibilityRole="button" disabled={auth.authLoading} onPress={() => setPasswordLogin(true)} style={s.link}><Text style={s.linkText}>Log ind med adgangskode</Text></Pressable> : null}
         </> : auth.authLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} /> : null}
         {auth.authError ? <><Text accessibilityRole="alert" style={[s.copy, { color: colors.coral }]}>{auth.authError}</Text><Pressable onPress={auth.retry} style={s.link}><Text style={s.linkText}>Prøv forbindelsen igen</Text></Pressable></> : null}
         {auth.session ? <Pressable onPress={() => void auth.signOut()} style={s.link}><Text style={s.linkText}>Log ud</Text></Pressable> : null}

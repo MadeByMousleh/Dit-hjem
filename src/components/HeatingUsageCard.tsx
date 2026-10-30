@@ -1,31 +1,34 @@
 import {AppText as Text} from './AppText';
-import {cardStyles} from '../styles/cards';
 import {LoadingState} from './LoadingState';
 import {HapticPressable as Pressable} from './HapticPressable';
 import { AppIcon } from './AppIcon';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { useEforsyning } from '../hooks/useEforsyning';
 import { useDashboardViewState } from '../hooks/useDashboardViewState';
 import { colors } from '../styles/theme';
+import { chartPalette } from '../styles/chartPalette';
 import { dailyHeatPoints, heatChartPoints, type HeatPeriod } from '../utils/heatingChart';
-import { estimateHeatingVariableCostFromGj, SONDERBORG_VARIABLE_PRICE_DKK_PER_MWH } from '../utils/heatingCost';
+import { estimateHeatingVariableCost } from '../utils/heatingCost';
+import { energyParts, energyText, expectationVerdict } from '../utils/heatAdvice';
 import { UsageDatePicker } from './UsageDatePicker';
 import { useBarScrub } from '../hooks/useBarScrub';
 import { tickSelection } from '../utils/barScrub';
+import { PageCard, pageCardStyles as h } from './PageCard';
+import { HeatingLoginForm } from './HeatingConnection';
+import { Chip, Value } from './WidgetGlance';
 
 const modes: [HeatPeriod, string][] = [['year', 'År'], ['month', 'Måned'], ['day', 'Dag']];
-const format = new Intl.NumberFormat('da-DK', { maximumFractionDigits: 3 });
-const kr = new Intl.NumberFormat('da-DK', { style: 'currency', currency: 'DKK', maximumFractionDigits: 0 });
-const valueText = (value: number | null) => value === null ? 'Ingen data' : `${format.format(value)} GJ`;
-const priceText = (value: number | null) => value === null ? 'Ingen data' : kr.format(value);
+const kr = new Intl.NumberFormat('da-DK', { maximumFractionDigits: 0 });
+// Chart points are in GJ; everything the user reads is in kWh or MWh, like the bill.
+const toKwh = (gj: number | null) => gj === null ? null : gj / 0.0036;
+const expectedColor = colors.ink;
 const chartHeight = 142;
-const barScale = 136;
+const barScale = 130;
 
 export function HeatingUsageCard({ heat, widget = false, onScrubChange }: { heat: ReturnType<typeof useEforsyning>; widget?: boolean; onScrubChange?: (active: boolean) => void }) {
   const { heatPeriod: period, setHeatPeriod: setPeriod, heatDate: date, setHeatDate: setDate } = useDashboardViewState();
-  const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState('');
   const [width, setWidth] = useState(0);
   const [picker, setPicker] = useState(false);
@@ -45,14 +48,14 @@ export function HeatingUsageCard({ heat, widget = false, onScrubChange }: { heat
   const points = useMemo(() => heatChartPoints(merged, period, anchor), [merged, period, anchor]);
   const chosen = points.find(point => point.date === selected);
   const measured = points.filter(point => point.actual !== null);
-  const total = chosen ? chosen.actual : measured.length ? measured.reduce((sum, point) => sum + point.actual!, 0) : null;
-  const expected = chosen ? chosen.expected : measured.length && measured.every(point => point.expected !== null) ? measured.reduce((sum, point) => sum + point.expected!, 0) : null;
-  const cost = estimateHeatingVariableCostFromGj(total);
-  const expectedCost = estimateHeatingVariableCostFromGj(expected);
+  const total = toKwh(chosen ? chosen.actual : measured.length ? measured.reduce((sum, point) => sum + point.actual!, 0) : null);
+  const expected = toKwh(chosen ? chosen.expected : measured.length && measured.every(point => point.expected !== null) ? measured.reduce((sum, point) => sum + point.expected!, 0) : null);
+  const verdict = expectationVerdict(total, expected);
+  const cost = estimateHeatingVariableCost(total);
   const max = useMemo(() => Math.max(0.001, ...points.flatMap(point => [point.actual ?? 0, point.expected ?? 0])), [points]);
-  const slotWidth = width ? Math.max(1, width - 16) / Math.max(1, points.length) : 21;
+  const slotWidth = width ? Math.max(1, width) / Math.max(1, points.length) : 21;
   const chartWidth = slotWidth * points.length;
-  const barWidth = Math.max(2, Math.min(32, slotWidth - 2));
+  const barWidth = Math.max(2, Math.min(28, slotWidth - 3));
   const selectedIndex = points.findIndex(point => point.date === selected);
   const selectedIndexRef = useRef(selectedIndex);
   selectedIndexRef.current = selectedIndex;
@@ -64,8 +67,8 @@ export function HeatingUsageCard({ heat, widget = false, onScrubChange }: { heat
     setSelected(point.date);
     tickSelection();
   };
-  const barScrub = useBarScrub({ count: points.length, stride: slotWidth, inset: 8, viewportWidth: width,
-    contentWidth: chartWidth + 16, scrollRef: chartScrollRef, onSelect: selectBar, onScrubChange });
+  const barScrub = useBarScrub({ count: points.length, stride: slotWidth, inset: 0, viewportWidth: width,
+    contentWidth: chartWidth, scrollRef: chartScrollRef, onSelect: selectBar, onScrubChange });
   const labelEvery = Math.max(1, Math.ceil(38 / slotWidth));
   const y = (value: number) => chartHeight - value / max * barScale;
   const path = useMemo(() => {
@@ -89,38 +92,29 @@ export function HeatingUsageCard({ heat, widget = false, onScrubChange }: { heat
     : period === 'day' && !!earliest && anchor.slice(0, 7) > earliest.slice(0, 7);
   const next = period === 'month' ? !!latest && Number(anchor.slice(0, 4)) + 1 <= Number(latest.slice(0, 4))
     : period === 'day' && !!latest && anchor.slice(0, 7) < latest.slice(0, 7);
-  const title = period === 'year' ? 'Gemte år' : period === 'month' ? anchor.slice(0, 4) : new Date(`${anchor}T12:00:00Z`).toLocaleDateString('da-DK', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const selectedLabel = selected ? period === 'year' ? selected : period === 'month' ? new Date(`${selected}-01T12:00:00Z`).toLocaleDateString('da-DK', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : new Date(`${selected}T12:00:00Z`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : 'Forbrug i perioden';
+  const title = period === 'year' ? 'Alle år' : period === 'month' ? anchor.slice(0, 4) : new Date(`${anchor}T12:00:00Z`).toLocaleDateString('da-DK', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const selectedLabel = selected ? period === 'year' ? selected : period === 'month' ? new Date(`${selected}-01T12:00:00Z`).toLocaleDateString('da-DK', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : new Date(`${selected}T12:00:00Z`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : null;
+  const parts = total === null ? null : energyParts(total);
+  const waiting = !history && !heat.error && (heat.loading || heat.connected === null);
 
-  return <View style={widget ? { padding: 8, backgroundColor: colors.white, borderRadius: 16 } : s.card}>
-    {!widget ? <Text style={s.title}>Dit varmeforbrug</Text> : null}
-    {!history && !heat.error && (heat.loading || heat.connected === null) ? <LoadingState label="Henter dit varmeforbrug…" variant="chart" compact={widget}/> : null}
+  const body = <>
+    {waiting ? <LoadingState label="Henter dit varmeforbrug" variant="chart" compact={widget}/> : null}
+    {!history && !waiting && widget ? (heat.connected === false ? <HeatingLoginForm heat={heat} /> : <Text style={h.secondary}>{heat.error || 'Ingen varmemålinger endnu.'}</Text>) : null}
     {history ? <>
-      <View style={s.tabs}>{modes.map(([mode, name]) => <Pressable key={mode} accessibilityRole="button" accessibilityState={{ selected: period === mode }} onPress={() => { setPeriod(mode); setSelected(''); }} style={[s.tab, period === mode && s.activeTab]}><Text style={[s.tabText, period === mode && s.activeTabText]}>{name}</Text></Pressable>)}</View>
-
-      <View style={s.periodRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Forrige periode" disabled={!previous} onPress={() => moveDate(-1)} style={[s.arrow, !previous && s.disabled]}><AppIcon name="chevron-left" size={21} color={colors.ink} /></Pressable>
-        {period === 'year' ? <Text style={s.periodText}>{title}</Text> : <Pressable accessibilityRole="button" accessibilityLabel="Vælg periode" onPress={() => setPicker(true)} style={s.periodButton}><Text style={s.periodText}>{title}</Text><AppIcon name="calendar" size={16} color={colors.primary} /></Pressable>}
-        <Pressable accessibilityRole="button" accessibilityLabel="Næste periode" disabled={!next} onPress={() => moveDate(1)} style={[s.arrow, !next && s.disabled]}><AppIcon name="chevron-right" size={21} color={colors.ink} /></Pressable>
+      <View style={h.segments}>{modes.map(([mode, name]) => <Pressable key={mode} accessibilityRole="button" accessibilityState={{ selected: period === mode }} onPress={() => { setPeriod(mode); setSelected(''); }} style={[h.segment, period === mode && h.segmentActive]}><Text style={[h.segmentText, period === mode && h.segmentTextActive]}>{name}</Text></Pressable>)}</View>
+      <View style={h.periodRow}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Forrige periode" disabled={!previous} onPress={() => moveDate(-1)} style={[h.arrow, !previous && h.disabled]}><AppIcon name="chevron-left" size={20} color={colors.ink} /></Pressable>
+        {period === 'year' ? <Text style={h.periodText}>{title}</Text> : <Pressable accessibilityRole="button" accessibilityLabel="Vælg periode" onPress={() => setPicker(true)} style={h.periodButton}><Text style={h.periodText}>{title}</Text><AppIcon name="calendar" size={16} color={colors.primary} /></Pressable>}
+        <Pressable accessibilityRole="button" accessibilityLabel="Næste periode" disabled={!next} onPress={() => moveDate(1)} style={[h.arrow, !next && h.disabled]}><AppIcon name="chevron-right" size={20} color={colors.ink} /></Pressable>
       </View>
       {picker && period !== 'year' ? <UsageDatePicker aggregation={period === 'month' ? 'Month' : 'Day'} anchor={anchor} years={years} maxDate={latest ?? anchor} onClose={() => setPicker(false)} onSelect={value => { setPicker(false); setDate(value); setSelected(''); }} /> : null}
 
       <View style={s.summary}>
-        <View style={{ flex: 1 }}><Text style={s.summaryLabel}>{selectedLabel}</Text><Text style={s.total}>{valueText(total)}</Text></View>
-        {chosen ? <Pressable accessibilityRole="button" onPress={() => setSelected('')} style={s.detailButton}><Text style={s.detailButtonText}>Vis total</Text></Pressable> : null}
-      </View>
-      <Text style={s.note}>Forventet: {valueText(expected)}</Text>
-      <View style={s.costCard}>
-        <View style={s.costHeading}><Text style={s.costTitle}>{chosen ? 'Variabel pris for valgte periode' : 'Samlet variabel pris'}</Text><Text style={s.costRate}>{SONDERBORG_VARIABLE_PRICE_DKK_PER_MWH} kr./MWh</Text></View>
-        <View style={s.costRow}>
-          <View style={s.costMetric}><Text style={s.costLabel}>Brugt</Text><Text style={s.costValue}>{priceText(cost)}</Text></View>
-          <View style={s.costMetric}><Text style={s.costLabel}>Forventet</Text><Text style={s.costValue}>{priceText(expectedCost)}</Text></View>
-        </View>
-        <Text style={s.costNote}>Ekskl. abonnement og faste bidrag</Text>
+        <Text style={h.secondary}>{selectedLabel ? selectedLabel[0]!.toUpperCase() + selectedLabel.slice(1) : 'Hele perioden'}</Text>
+        <View style={s.valueLine}>{parts ? <Value metric={parts.metric} unit={parts.unit} /> : <Text style={s.empty}>Afventer målinger</Text>}{verdict ? <Chip tone={verdict.tone ?? undefined} icon={verdict.tone === 'high' ? 'arrow-up-right' : verdict.tone === 'low' ? 'arrow-down-right' : 'check'} text={verdict.text} /> : null}</View>
+        {cost !== null ? <Text style={h.secondary}>Ca. {kr.format(cost)}{' '}kr i varmepris</Text> : null}
       </View>
 
-      <Text style={s.chartScale}>0–{format.format(max)} GJ</Text>
-      <View style={s.legend}><View style={s.legendItem}><View style={s.actualKey} /><Text style={s.legendText}>Brugt</Text></View><View style={s.legendItem}><View style={s.expectedKey} /><Text style={s.legendText}>Forventet</Text></View></View>
       <View ref={barScrub.viewportRef} collapsable={false} {...barScrub.panHandlers} onTouchEnd={barScrub.end}
         onTouchCancel={barScrub.end} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
         <ScrollView ref={chartScrollRef} horizontal scrollEnabled={!barScrub.isScrubbing} showsHorizontalScrollIndicator={false}
@@ -130,86 +124,47 @@ export function HeatingUsageCard({ heat, widget = false, onScrubChange }: { heat
             <Line x1={0} x2={chartWidth} y1={chartHeight} y2={chartHeight} stroke={colors.line} />
             {points.map((point, index) => point.actual === null
               ? <Rect key={point.date} x={slotWidth * (index + 0.5) - barWidth / 2} y={chartHeight - 3} width={barWidth} height={3} rx={1.5} fill={colors.line} />
-              : <Rect key={point.date} x={slotWidth * (index + 0.5) - barWidth / 2} y={point.actual > 0 ? y(point.actual) : chartHeight} width={barWidth} height={point.actual > 0 ? chartHeight - y(point.actual) : 0} rx={5} fill={point.date === selected ? colors.primary : '#B9D9BE'} />)}
-            <Path d={path} stroke="#C2410C" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            {points.map((point, index) => point.expected === null ? null : <Circle key={point.date} cx={slotWidth * (index + 0.5)} cy={y(point.expected)} r={2.5} fill="#C2410C" stroke={colors.white} strokeWidth={1} />)}
+              : <Rect key={point.date} x={slotWidth * (index + 0.5) - barWidth / 2} y={point.actual > 0 ? y(point.actual) : chartHeight} width={barWidth} height={point.actual > 0 ? chartHeight - y(point.actual) : 0} rx={4} fill={point.date === selected ? chartPalette.selectedConsumption : chartPalette.consumption} opacity={selected && point.date !== selected ? 0.55 : 1} />)}
+            <Path d={path} stroke={expectedColor} strokeWidth={2} strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={0.7} />
           </Svg>
           <View style={s.slotRow}>{points.map((point, index) => {
             const selectedPoint = point.date === selected;
             const showLabel = selectedPoint || (index % labelEvery === 0 && (selectedIndex < 0 || Math.abs(index - selectedIndex) >= labelEvery));
-            return <Pressable key={point.date} accessibilityRole="button" accessibilityLabel={`${point.date}: brugt ${valueText(point.actual)}, forventet ${valueText(point.expected)}`} accessibilityState={{ selected: selectedPoint }}
+            return <Pressable key={point.date} accessibilityRole="button" accessibilityLabel={`${point.date}: brugt ${energyText(toKwh(point.actual))}, forventet ${energyText(toKwh(point.expected))}`} accessibilityState={{ selected: selectedPoint }}
               accessibilityHint="Hold og træk for at vælge andre søjler"
               delayLongPress={25} onLongPress={event => barScrub.begin(index, event.nativeEvent.pageX)}
               onPress={() => { if (!barScrub.shouldIgnorePress()) { if (selectedPoint) setSelected(''); else selectBar(index); } }}
-              style={[s.slot, { width: slotWidth }]}><Text numberOfLines={1} style={[s.tick, selectedPoint && s.selectedTick]}>{showLabel ? period === 'year' ? point.date : period === 'month' ? point.date.slice(5, 7) : point.date.slice(8) : ''}</Text></Pressable>;
+              style={[s.slot, { width: slotWidth }]}><Text numberOfLines={1} style={[h.tick, s.tick, selectedPoint && h.selectedTick]}>{showLabel ? period === 'year' ? point.date : period === 'month' ? point.date.slice(5, 7) : point.date.slice(8) : ''}</Text></Pressable>;
           })}</View>
         </View>
       </ScrollView></View>
+      <View style={s.legend}>
+        <View accessible accessibilityLabel="Søjlerne viser dit forbrug. Den stiplede linje viser det forventede forbrug." style={s.legendKeys}>
+          <View style={s.legendItem}><View style={s.actualKey} /><Text style={s.legendText}>Brugt</Text></View>
+          <View style={s.legendItem}><View style={s.expectedKey} /><Text style={s.legendText}>Forventet</Text></View>
+        </View>
+        {chosen ? <Pressable accessibilityRole="button" onPress={() => setSelected('')} style={s.showAll}><Text style={h.linkText}>Vis hele perioden</Text></Pressable> : null}
+      </View>
+    </> : null}
+  </>;
 
-      <View style={s.actions}><Pressable disabled={heat.loading} onPress={() => void heat.refresh()}><Text style={s.link}>Opdater</Text></Pressable><Pressable disabled={heat.loading} onPress={() => { heat.setPassword(''); setEditing(value => !value); }}><Text style={s.link}>{editing ? 'Annuller' : 'Skift login'}</Text></Pressable></View>
-    </> : null}
-    {heat.connected === true ? <Text style={s.note}>Forbundet · Dit login er gemt og bruges automatisk ved opdatering.</Text> : null}
-    {heat.connected === null && !heat.loading ? <Pressable accessibilityRole="button" onPress={() => void heat.refresh()}><Text style={s.link}>Kontrollér forbindelse</Text></Pressable> : null}
-    {(heat.connected === false || editing) ? <>
-      <Text style={s.note}>Dit login gemmes sikkert, så du ikke skal indtaste det igen ved opdatering.</Text>
-      <Text style={s.connectIntro}>Forbind din konto hos Sønderborg Varme for at hente dit varmeforbrug. Oplysningerne finder du på din varmeregning.</Text>
-      <Text style={s.inputLabel}>Kundenummer</Text>
-      <TextInput accessibilityLabel="Kundenummer" placeholder="Indtast dit kundenummer" keyboardType="number-pad" autoCapitalize="none" autoCorrect={false} value={heat.username} onChangeText={heat.setUsername} editable={!heat.loading} style={s.input} />
-      <Text style={s.inputLabel}>Kode fra varmeregningen</Text>
-      <TextInput accessibilityLabel="Kode fra varmeregningen" placeholder="Indtast koden fra regningen" secureTextEntry autoCapitalize="none" autoCorrect={false} value={heat.password} onChangeText={heat.setPassword} editable={!heat.loading} style={s.input} />
-      <Pressable accessibilityRole="button" disabled={heat.loading || !heat.username || !heat.password} onPress={() => { void heat.login().then(success => { if (success) { setEditing(false); setSelected(''); } }); }} style={[s.button, (heat.loading || !heat.username || !heat.password) && { opacity: 0.5 }]}><Text style={s.buttonText}>Forbind varme</Text></Pressable>
-    </> : null}
-    {!history && heat.connected === true ? <Pressable accessibilityRole="button" disabled={heat.loading} onPress={() => void heat.refresh()}><Text style={s.link}>Hent varmedata</Text></Pressable> : null}
-    {heat.loading && (!!history || !!heat.error) ? <ActivityIndicator color={colors.primary} style={{ marginTop: 12 }} /> : null}
-    {heat.error ? <Text accessibilityRole="alert" style={s.error}>{heat.error}</Text> : null}
-  </View>;
+  if (widget) return <View style={{ padding: 8, backgroundColor: colors.white, borderRadius: 16, gap: 10 }}>{body}</View>;
+  return <PageCard testID="heat-usage" icon="bar-chart-2" title="Forbrug">{body}</PageCard>;
 }
 
 const s = StyleSheet.create({
-  card: cardStyles.card,
-  title: cardStyles.title,
-  total: { fontFamily: 'Nunito_700Bold', fontSize: 31, color: colors.ink, marginTop: 3, letterSpacing: -0.8 },
-  note: { fontFamily: 'Nunito_400Regular', fontSize:12, color: colors.muted, marginTop: 8, lineHeight:18 },
-  costCard: { marginTop: 14, borderRadius: 24, backgroundColor: colors.primarySoft, padding: 13 },
-  costHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  costTitle: { flex: 1, fontFamily: 'Nunito_700Bold', fontSize: 12, color: colors.ink },
-  costRate: { fontFamily: 'Nunito_700Bold', fontSize:12, color: colors.primary },
-  costRow: { flexDirection: 'row', gap: 10, marginTop: 11 },
-  costMetric: { flex: 1 },
-  costLabel: { fontFamily: 'Nunito_500Medium', fontSize:12, color: colors.muted },
-  costValue: { fontFamily: 'Nunito_700Bold', fontSize: 20, color: colors.ink, marginTop: 2, letterSpacing: -0.4 },
-  costNote: { fontFamily: 'Nunito_400Regular', fontSize:12, color: colors.muted, marginTop: 8 },
-  connectIntro: { fontFamily: 'Nunito_400Regular', fontSize: 12, lineHeight: 18, color: colors.muted, marginTop: 10 },
-  inputLabel: { fontFamily: 'Nunito_700Bold', fontSize:12, color: colors.ink, marginTop: 16 },
-  input: {fontFamily:'Nunito_500Medium',fontSize:16, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, color: colors.ink, marginTop: 12 },
-  button: { backgroundColor: colors.primary, borderRadius: 22, alignItems: 'center', padding: 13, marginVertical: 12 },
-  buttonText: { color: colors.white, fontFamily: 'Nunito_700Bold' },
-  tabs: { flexDirection: 'row', padding: 4, backgroundColor: colors.paper, borderRadius: 16, marginTop: 18 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight:48, borderRadius: 12 },
-  activeTab: { backgroundColor: colors.primary },
-  tabText: { color: colors.ink, fontFamily: 'Nunito_700Bold', fontSize: 12 },
-  activeTabText: { color: colors.white },
-  periodRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 14 },
-  arrow: { width:48, height:48, borderRadius: 21, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
-  disabled: { opacity: 0.3 },
-  periodButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 12, minHeight: 48 },
-  periodText: { color: colors.ink, fontFamily: 'Nunito_700Bold', fontSize: 15, textTransform: 'capitalize' },
-  summary: { flexDirection: 'row', alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 14 },
-  summaryLabel: { fontFamily: 'Nunito_500Medium', fontSize: 12, color: colors.muted },
-  detailButton: { backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12, marginBottom: 4 },
-  detailButtonText: { color: colors.primary, fontFamily: 'Nunito_700Bold', fontSize:12 },
-  chartScale: { fontFamily: 'Nunito_400Regular', fontSize: 11, lineHeight: 17, color: colors.muted, textAlign: 'right', marginTop: 19 },
-  chart: { alignItems: 'flex-end', paddingTop: 10, paddingBottom: 2, paddingHorizontal: 8 },
+  summary: { gap: 4, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  valueLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  empty: { fontFamily: 'Nunito_700Bold', fontSize: 20, lineHeight: 40, color: colors.muted },
+  chart: { alignItems: 'flex-end', paddingTop: 8 },
   slotRow: { flexDirection: 'row', position: 'absolute', top: 0, left: 0 },
   slot: { height: 166, justifyContent: 'flex-end', alignItems: 'center' },
-  tick: { width: 38, textAlign: 'center', fontSize: 9, color: colors.muted, marginTop: 7 },
-  selectedTick: { color: colors.primary, fontFamily: 'Nunito_700Bold' },
-  legend: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendText: { fontFamily: 'Nunito_500Medium', fontSize:12, color: colors.muted },
-  actualKey: { width: 12, height: 12, borderRadius: 3, backgroundColor: '#B9D9BE' },
-  expectedKey: { width: 16, borderTopWidth: 3, borderColor: '#C2410C', borderRadius: 2 },
-  actions: { flexDirection: 'row', gap: 20, marginTop: 14 },
-  link: { color: colors.primary, fontFamily: 'Nunito_700Bold', fontSize: 12 },
-  error: { color: colors.coral, marginTop: 12, fontSize: 12 },
+  tick: { marginTop: 7 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  legendKeys: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 24 },
+  legendText: { fontFamily: 'Nunito_600SemiBold', fontSize: 13, color: colors.muted },
+  actualKey: { width: 12, height: 12, borderRadius: 3, backgroundColor: chartPalette.consumption },
+  expectedKey: { width: 16, borderTopWidth: 2, borderStyle: 'dashed', borderColor: expectedColor },
+  showAll: { minHeight: 44, justifyContent: 'center' },
 });

@@ -40,7 +40,8 @@ import { colors, dkDay, dkTime } from "../styles/theme";
 import { styles } from "../styles/appStyles";
 import { useHouseholdSession } from '../hooks/useHouseholdSession';
 import { useElectricityWidgets } from '../hooks/useElectricityWidgets';
-import { PinnedElectricityWidgets, useElectricityWidgetData } from '../components/ElectricityWidgets';
+import { useElectricityWidgetData } from '../components/ElectricityWidgets';
+import { DashboardOverview } from '../components/DashboardOverview';
 import { useSmartThingsConnection } from '../hooks/useSmartThingsConnection';
 
 function Dashboard() {
@@ -101,7 +102,7 @@ function Dashboard() {
   const tesla = useTeslaConnection(activeTab, !isPausedHomeTab('car'));
   const smartThings = useSmartThingsConnection(activeTab === 'smartthings', !isPausedHomeTab('smartthings'));
   const widgetAuth = useHouseholdSession();
-  const widgetPreferences = useElectricityWidgets(widgetAuth.session?.user.id ?? '', widgetAuth.householdId);
+  const widgetPreferences = useElectricityWidgets(widgetAuth.session?.user.id ?? '', widgetAuth.householdId, widgetAuth.session?.user.app_metadata?.widget_defaults);
   const showUsageWidgets = widgetPreferences.pins.dashboard.some(id => ['latest', 'month', 'budget', 'usageChart'].includes(id));
   const electricityUsage = useElectricityUsage(activeTab === 'electricity' || activeTab === 'electricity-widgets' || showUsageWidgets, now);
   const widgetData = useElectricityWidgetData({ usage: electricityUsage, prices, isSample, pricesLoading: loading, supplier: selectedSupplier, now, unit: consumptionBudgetUnit, limit: consumptionBudgetLimit, enabled: activeTab === 'electricity' || activeTab === 'electricity-widgets' || showUsageWidgets });
@@ -110,7 +111,7 @@ function Dashboard() {
 
   const renderDeviceCard = (props: any) => <DevicePlanCard {...props} styles={styles} colors={colors} dkTime={dkTime} dkDay={dkDay} />;
 
-  const { events: wasteEvents, error: wasteError, health: wasteHealth } = useWasteCalendar({ municipality: addressMunicipality, postcode: addressPostcode, calendarUrl: wasteCalendarUrl, address });
+  const { events: wasteEvents, error: wasteError, health: wasteHealth, loading: wasteLoading } = useWasteCalendar({ municipality: addressMunicipality, postcode: addressPostcode, calendarUrl: wasteCalendarUrl, address });
 
   const wasteReminder = useWasteReminder(wasteEvents);
 
@@ -136,7 +137,7 @@ function Dashboard() {
     await setMonthlyEnergySummary(enabled, monthlyEnergySummaryHour);
   };
 
-  const secondary = activeTab !== "dashboard" ? <SecondaryTabScreen pricesAreSample={isSample} smartThings={smartThings} widgetPreferences={widgetPreferences} widgetData={widgetData} key={activeTab} activeTab={activeTab} wasteReminder={wasteReminder} wasteContent={<WasteCollectionCard hasAddress={!!addressSelected} events={wasteEvents} error={wasteError} wasteHealth={wasteHealth} onOpenProfile={() => setActiveTab('profile')} />} now={now} isMobile={isMobile} styles={styles} colors={colors} profileName={profileName} setProfileName={setProfileName} profileEmail={profileEmail} saveProfile={saveProfile} profileSaved={profileSaved} profileSaving={profileSaving} profileError={profileError} address={address} setAddress={setAddress} addressSelected={addressSelected} addressSuggestions={addressSuggestions} chooseAddress={chooseAddress} addressLookupLoading={addressLookupLoading} addressError={addressError} selectedSupplier={selectedSupplier} lowPriceAlerts={lowPriceAlerts} setLowPriceAlerts={changeLowPriceAlerts} lowPriceAlertStatus={lowPriceAlertStatus} lowPriceAlertThresholdOre={lowPriceAlertThresholdOre} setLowPriceAlertThresholdOre={setLowPriceAlertThresholdOre} highPriceAlerts={highPriceAlerts} setHighPriceAlerts={changeHighPriceAlerts} highPriceAlertStatus={highPriceAlertStatus} highPriceAlertThresholdOre={highPriceAlertThresholdOre} setHighPriceAlertThresholdOre={setHighPriceAlertThresholdOre} consumptionBudgetAlerts={consumptionBudgetAlerts} setConsumptionBudgetAlerts={changeConsumptionBudgetAlerts} consumptionBudgetAlertStatus={consumptionBudgetAlertStatus} consumptionBudgetUnit={consumptionBudgetUnit} consumptionBudgetLimit={consumptionBudgetLimit} setConsumptionBudget={setConsumptionBudget} chargingWindowAlerts={chargingWindowAlerts} setChargingWindowAlerts={changeChargingWindowAlerts} chargingWindowAlertStatus={chargingWindowAlertStatus} chargingDurationHours={chargingDurationHours} chargingReadyByHour={chargingReadyByHour} setChargingWindow={setChargingWindow} monthlyEnergySummaryAlerts={monthlyEnergySummaryAlerts} setMonthlyEnergySummaryAlerts={changeMonthlyEnergySummaryAlerts} monthlyEnergySummaryHour={monthlyEnergySummaryHour} setMonthlyEnergySummary={setMonthlyEnergySummary} prices={prices} evModels={evModels} teslaConnected={tesla.connected} teslaVehicle={tesla.vehicle} teslaRefreshing={tesla.refreshing} teslaChargingCommandPending={tesla.chargingCommandPending} connectTesla={tesla.connect} refreshTesla={tesla.refresh} setTeslaCharging={tesla.setCharging} pairTeslaVirtualKey={tesla.pairVirtualKey} electricityUsage={electricityUsage} renderDeviceCard={renderDeviceCard} navigation={navigation} /> : null;
+  const secondary = activeTab !== "dashboard" ? <SecondaryTabScreen pricesAreSample={isSample} smartThings={smartThings} widgetPreferences={widgetPreferences} widgetData={widgetData} key={activeTab} activeTab={activeTab} wasteReminder={wasteReminder} wasteContent={<WasteCollectionCard hasAddress={!!addressSelected} events={wasteEvents} error={wasteError} loading={wasteLoading} wasteHealth={wasteHealth} reminder={wasteReminder} onOpenProfile={() => setActiveTab('profile')} />} now={now} isMobile={isMobile} styles={styles} colors={colors} profileName={profileName} setProfileName={setProfileName} profileEmail={profileEmail} saveProfile={saveProfile} profileSaved={profileSaved} profileSaving={profileSaving} profileError={profileError} address={address} setAddress={setAddress} addressSelected={addressSelected} addressSuggestions={addressSuggestions} chooseAddress={chooseAddress} addressLookupLoading={addressLookupLoading} addressError={addressError} selectedSupplier={selectedSupplier} lowPriceAlerts={lowPriceAlerts} setLowPriceAlerts={changeLowPriceAlerts} lowPriceAlertStatus={lowPriceAlertStatus} lowPriceAlertThresholdOre={lowPriceAlertThresholdOre} setLowPriceAlertThresholdOre={setLowPriceAlertThresholdOre} highPriceAlerts={highPriceAlerts} setHighPriceAlerts={changeHighPriceAlerts} highPriceAlertStatus={highPriceAlertStatus} highPriceAlertThresholdOre={highPriceAlertThresholdOre} setHighPriceAlertThresholdOre={setHighPriceAlertThresholdOre} consumptionBudgetAlerts={consumptionBudgetAlerts} setConsumptionBudgetAlerts={changeConsumptionBudgetAlerts} consumptionBudgetAlertStatus={consumptionBudgetAlertStatus} consumptionBudgetUnit={consumptionBudgetUnit} consumptionBudgetLimit={consumptionBudgetLimit} setConsumptionBudget={setConsumptionBudget} chargingWindowAlerts={chargingWindowAlerts} setChargingWindowAlerts={changeChargingWindowAlerts} chargingWindowAlertStatus={chargingWindowAlertStatus} chargingDurationHours={chargingDurationHours} chargingReadyByHour={chargingReadyByHour} setChargingWindow={setChargingWindow} monthlyEnergySummaryAlerts={monthlyEnergySummaryAlerts} setMonthlyEnergySummaryAlerts={changeMonthlyEnergySummaryAlerts} monthlyEnergySummaryHour={monthlyEnergySummaryHour} setMonthlyEnergySummary={setMonthlyEnergySummary} prices={prices} evModels={evModels} teslaConnected={tesla.connected} teslaVehicle={tesla.vehicle} teslaRefreshing={tesla.refreshing} teslaChargingCommandPending={tesla.chargingCommandPending} connectTesla={tesla.connect} refreshTesla={tesla.refresh} setTeslaCharging={tesla.setCharging} pairTeslaVirtualKey={tesla.pairVirtualKey} electricityUsage={electricityUsage} renderDeviceCard={renderDeviceCard} navigation={navigation} /> : null;
 
   return (
     <View style={{flex:1}}><RetainedScreen visible={activeTab==='dashboard'}><SafeAreaView style={styles.safeArea} edges={["top"]} onTouchStart={() => widgetDismiss.current?.()}>
@@ -154,26 +155,12 @@ function Dashboard() {
         scrollEnabled={!chartScrubbing && !widgetDragging}
         refreshControl={<RefreshControl enabled={!widgetDragging} refreshing={refreshing} onRefresh={() => { if (!widgetDragging) void load(true); }} tintColor={colors.primary} />}
       >
-        <MotionView variant="fade" style={[styles.container, isMobile && styles.containerMobile]}>
-          <View style={styles.header}><Text style={styles.brand}>STRØMBLIK</Text></View>
-
-          {isSample ? (
-            <View style={styles.notice}>
-              <AppIcon name="wifi-off" size={16} color={colors.coral} />
-              <Text style={styles.noticeText}>{selectedSupplier.resolutionIssue??(loading?'Henter aktuelle elpriser…':'Elpriser er midlertidigt utilgængelige. Træk ned for at prøve igen.')}</Text>
-            </View>
-          ) : null}
-
-
-
-          <PinnedElectricityWidgets location="dashboard" preferences={widgetPreferences} data={widgetData} onManage={() => setActiveTab('electricity-widgets')} onOpen={openWidget}
-            dismissRef={widgetDismiss}
-            onScrubChange={setChartScrubbing}
+        <MotionView variant="fade">
+          <DashboardOverview isMobile={isMobile} profileName={profileName} now={now} prices={prices} isSample={isSample} loading={loading} sampleMessage={selectedSupplier.resolutionIssue}
+            widgetPreferences={widgetPreferences} widgetData={widgetData} onManageWidgets={() => setActiveTab('electricity-widgets')} onOpenWidget={openWidget}
+            dismissRef={widgetDismiss} onScrubChange={setChartScrubbing}
             dragScroll={{ ref: rememberedScroll.scrollRef, offset: widgetScrollOffset, maxOffset: widgetMaxScroll }}
             onDragChange={dragging => { setWidgetDragging(dragging); if (!dragging) rememberScroll('dashboard', widgetScrollOffset.current); }} />
-          {!widgetPreferences.pins.dashboard.length ? <Pressable accessibilityRole="button" onPress={() => setActiveTab('electricity-widgets')} style={styles.dashboardSummaryButton}><Text style={styles.dashboardSummaryButtonText}>Vælg widgets til dit overblik</Text><AppIcon name="plus" size={18} color={colors.white} /></Pressable> : null}
-
-
         </MotionView>
       </ScrollView>
       {navigation}

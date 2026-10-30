@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-10-30T11:19:36.221Z",
+  "appId": "6828168607",
+  "versionId": "96e48a4c-a278-4a89-ba8f-e3eddea04fc2",
+  "version": "1.0.147",
+  "locale": "da",
+  "primaryLocale": "da",
+  "records": [
+    {
+      "file": "store/app-store-creative/da/header-da.png",
+      "width": 3840,
+      "height": 1646,
+      "locale": "da",
+      "placementType": "PRODUCT_PAGE_HEADER_ASSET",
+      "placementGroup": "DEFAULT_PROFILE",
+      "bytes": 2768329,
+      "sha256": "5b7a5421cd604b552d6ccc61495c8c1308981bef4919a55f6cdbdbece00a9cfe",
+      "appleImageId": "69c00019-6fd9-859f-801b-4ac6964d4e0a",
+      "applePlacementId": "54800019-6fd9-859f-8f01-badb525a4448",
+      "applePlacementState": "ACTIVE",
+      "appleAssetState": "PREPARE_FOR_SUBMISSION",
+      "appleSpecId": "1eb43b80-e0b7-4d96-bd32-47a42a8c5fed"
+    },
+    {
+      "file": "store/app-store-creative/da/search-da.png",
+      "width": 3840,
+      "height": 2560,
+      "locale": "da",
+      "placementType": "APP_STORE_SEARCH_RESULTS_ASSET",
+      "placementGroup": "DEFAULT_PROFILE",
+      "bytes": 4697221,
+      "sha256": "09cec7a61b7127e04a529d637562cdb8731c53a8423710db9f523b18fcfbee71",
+      "appleImageId": "21800019-6fd9-859f-8038-824d23524a3a",
+      "applePlacementId": "77800019-6fd9-859f-8f35-ed5b2efbe1ff",
+      "applePlacementState": "PENDING",
+      "appleAssetState": "UPLOAD_COMPLETE",
+      "appleSpecId": null
+    }
+  ],
+  "placedInDraft": true,
+  "allAssetsProcessed": false,
+  "submittedForReview": false,
+  "publiclyPublished": false,
+  "adsConfigured": false
+}

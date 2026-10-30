@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-10-30T08:08:10.430Z",
+  "source": "Current AppScreen rendered through React Native Web; browser screenshots, NOT iOS device/simulator captures",
+  "version": "1.0.147",
+  "syntheticDemoAccount": true,
+  "errors": [],
+  "records": [
+    {
+      "file": "store/app-store/screenshots-draft/iphone-01-overblik.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store/screenshots-draft/iphone-02-el.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "file": "store/app-store/screenshots-draft/ipad-01-overblik.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "file": "store/app-store/screenshots-draft/ipad-02-el.png",
+      "width": 2064,
+      "height": 2752
+    }
+  ],
+  "nativeAppearanceVerified": false,
+  "uploaded": true
+}

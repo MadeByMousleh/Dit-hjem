@@ -59,6 +59,19 @@ const API_URL = BACKEND_URL+'/api/grid/lookup';
 const SUPPLIERS_API_URL = API_URL+'?operation=suppliers';
 const PRICE_TTL = 15 * 60 * 1000;
 const priceCache = new Map<string, { points: PricePoint[]; fetchedAt: number }>();
+// Published prices change once a day: tomorrow's prices appear around 13:00 Danish time.
+// Saved prices stay valid while they cover the rest of today, and until 13:00 also without tomorrow.
+// After 13:00 without tomorrow, check again at most every 15 minutes until they appear.
+const pricesZone = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+function copenhagen(at: number) { const parts = Object.fromEntries(pricesZone.formatToParts(at).map(p => [p.type, p.value])); return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) }; }
+export function pricesAreFresh(entry: { points: PricePoint[]; fetchedAt: number }, now = Date.now()) {
+  if (!entry.points.length || entry.fetchedAt > now) return false;
+  const last = Math.max(...entry.points.map(p => p.startsAt.getTime() + (p.intervalMinutes ?? 15) * 60000));
+  const today = copenhagen(now);
+  if (last <= now || copenhagen(last - 1).day < today.day) return false;
+  const hasTomorrow = entry.points.some(p => copenhagen(p.startsAt.getTime()).day > today.day);
+  return hasTomorrow || today.hour < 13 || now - entry.fetchedAt < PRICE_TTL;
+}
 const pendingPrices = new Map<string, Promise<PricePoint[]>>();
 const historicPrices = new Map<string, Promise<PricePoint[]>>();
 // Keep decoded public history across screen remounts. The disk cache remains
@@ -107,7 +120,21 @@ export function fetchHistoricalPrices(area: PriceArea, supplierId: string, from:
 
 export function getCachedPrices(area: PriceArea, supplierId: string): PricePoint[] | undefined {
   const cached = priceCache.get(`${area}:${supplierId}`);
-  return cached && Date.now() - cached.fetchedAt < PRICE_TTL ? cached.points : undefined;
+  return cached && pricesAreFresh(cached) ? cached.points : undefined;
+}
+
+// Saved prices of any age that still include the current hour; shown at once while newer prices load.
+export async function peekSavedPrices(area: PriceArea, supplierId: string): Promise<PricePoint[] | undefined> {
+  const memory = priceCache.get(`${area}:${supplierId}`);
+  const usable = (points: PricePoint[]) => points.some(p => p.startsAt.getTime() <= Date.now() && Date.now() < p.startsAt.getTime() + (p.intervalMinutes ?? 15) * 60000) ? points : undefined;
+  if (memory) return usable(memory.points);
+  try {
+    const raw = await AsyncStorage.getItem(`stromblik.public-prices.energinet-v1.${area}:${supplierId}`);
+    const stored = raw ? JSON.parse(raw) : null;
+    if (!Array.isArray(stored?.points)) return undefined;
+    const points: PricePoint[] = stored.points.map((point: PricePoint) => ({ ...point, startsAt: new Date(point.startsAt) }));
+    return points.every(p => Number.isFinite(p.startsAt.getTime()) && Number.isFinite(p.totalOrePerKwh)) ? usable(points) : undefined;
+  } catch { return undefined; }
 }
 
 let supplierRequest:Promise<GridSupplier[]>|undefined;
@@ -140,11 +167,11 @@ export function fetchPrices(area: PriceArea, supplierId: string, refresh = false
       try {
         const raw = await AsyncStorage.getItem(storageKey);
         const stored = raw ? JSON.parse(raw) : null;
-        if (stored && Number.isFinite(stored.fetchedAt) && stored.fetchedAt <= Date.now() && Date.now() - stored.fetchedAt < PRICE_TTL && Array.isArray(stored.points) && stored.points.length) {
+        if (stored && Number.isFinite(stored.fetchedAt) && stored.fetchedAt <= Date.now() && Array.isArray(stored.points) && stored.points.length) {
           const points: PricePoint[] = stored.points.map((point: PricePoint) => ({ ...point, startsAt: new Date(point.startsAt) }));
           if (points.every(point => Number.isFinite(point.startsAt.getTime()) && Number.isFinite(point.priceDkkMwh) && Number.isFinite(point.totalOrePerKwh) && Number.isFinite(point.gridAndTaxOrePerKwh))) {
-            priceCache.set(key, { points, fetchedAt: stored.fetchedAt });
-            return points;
+            const entry = { points, fetchedAt: stored.fetchedAt as number };
+            if (pricesAreFresh(entry)) { priceCache.set(key, entry); return points; }
           }
         }
       } catch { /* Ignore invalid or unavailable public cache. */ }

@@ -1,5 +1,10 @@
 # Server-rendered public price page
 
+28 October follow-up: the live page now also has hourly app forecasts, the app's
+default price colors and seven-day selection. See
+[HUSLYG-WEB-PRICE-FORECAST.md](HUSLYG-WEB-PRICE-FORECAST.md). The description below
+records the earlier published-price-only implementation.
+
 28 October 2026. Authorized continuation to make current numerical prices
 available in initial HTML, without requiring visitors or crawlers to execute
 JavaScript. Included in PR #2; no production publication has occurred.

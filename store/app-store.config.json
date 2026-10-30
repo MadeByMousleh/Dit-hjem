@@ -1,0 +1,36 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "version": "1.0.147",
+    "release": {
+      "automaticRelease": false
+    },
+    "info": {
+      "da": {
+        "title": "Huslyg",
+        "subtitle": "Elpriser, forbrug og dit hjem",
+        "description": "Dit hjem. Lidt mere overblik.\n\nHvornår er strømmen billigst? Hvordan har dit forbrug udviklet sig? Og hvor ligger oplysningerne om boligen? Huslyg samler overblikket, så det er lettere at følge med i hverdagen.\n\nFIND DE GODE TIMER\nSe elpriser for dit danske prisområde og netselskab. Sammenlign timerne, vælg en dag, og se nærmere på priserne i grafen. Kommende dage kan indeholde prognoser, som er tydeligt markeret og kan ændre sig.\n\nFORSTÅ DIT ELFORBRUG\nForbind en understøttet datakilde, og gå på opdagelse i dine historiske målinger. Skift mellem perioder, se forbruget i kWh, og få øje på mønstre over tid. Med oplysninger om din elaftale kan Huslyg også beregne relevante prisoverslag.\n\nGØR OVERBLIKKET TIL DIT\nVælg de kort, du vil have på forsiden i appen. Hav seneste forbrug, månedens udvikling eller elprisgrafen tæt på, og tilpas overblikket til det, du bruger mest.\n\nET FÆLLES HJEM. HVER JERES KONTO.\nInviter et familiemedlem til hjemmet. I kan dele boligoplysninger, el- og varmeforbrug og fælles plantegninger, mens hver person beholder sin egen konto. Adgang kræver accept af invitationen.\n\nMERE AF HJEMMET, SAMLET\nSe oplysninger om boligen fra danske registre, og gem dine egne plantegninger som PDF eller billede. Følg også varmeforbrug og affaldskalender, når din leverandør og adresse understøttes. Vælg de påmindelser, der passer til din hverdag.\n\nDINE DATA OG DINE VALG\nDu vælger selv, hvilke understøttede datakilder du vil forbinde. Under Profil → Dine data kan du hente tilgængelige energidata og finde kontosletning.\n\nGODT AT VIDE\nPrivate funktioner kræver en konto. Understøttelse af varme, affald og andre datakilder varierer efter adresse og leverandør. Forbrugsmålinger er historiske og kan være forsinkede eller ufuldstændige; Huslyg er ikke en liveaflæsning af elmåleren. Prognoser og beregnede omkostninger er estimater. Prisvisningen forklarer, hvilke afgifter, tariffer og tillæg der er med, og er ikke nødvendigvis din samlede elregning.\n\nHuslyg er gratis og har ingen reklamer eller køb i appen. Appen er på dansk.\n\nUdgivet af BluePeach.\nSupport: info@huslyg.dk\nHjemmeside: https://huslyg.dk\nPrivatliv: https://huslyg.dk/privatliv.html",
+        "keywords": [
+          "elpriser",
+          "elforbrug",
+          "energi",
+          "bolig",
+          "varme",
+          "fjernvarme",
+          "affald",
+          "familie",
+          "forbrug",
+          "husstand"
+        ],
+        "promoText": "Find de gode timer, forstå dit historiske elforbrug, og del hjemmets overblik med familien. Huslyg samler el, varme og boligoplysninger i en enkel hverdag.",
+        "supportUrl": "https://huslyg.dk/kontakt.html",
+        "marketingUrl": "https://huslyg.dk/",
+        "privacyPolicyUrl": "https://huslyg.dk/privatliv.html"
+      }
+    },
+    "copyright": "2026 BluePeach",
+    "categories": [
+      "UTILITIES"
+    ]
+  }
+}

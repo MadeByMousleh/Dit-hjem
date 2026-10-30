@@ -1,7 +1,8 @@
 import {useEffect,useState} from 'react';
 import {useEnergyVault} from '../components/EnergyVaultGate';
 import {privateMeterGrid,privateMeterStatus} from '../services/private-electricity';
-import {loadProfile,subscribeProfileChanges} from '../services/storage';
+import {loadProfile,saveProfile,subscribeProfileChanges,type StoredProfile} from '../services/storage';
+import {getSupabase} from '../services/supabase';
 import {API_URL} from '../services/supabase';
 import {readHomeDetail,saveHomeDetail} from '../services/home-overview-cache';
 import {resolveMeterSupplier,type MeterGridEvidence} from '../utils/meter-grid';
@@ -11,6 +12,18 @@ const gridByBoundaryId:Record<string,string>={'3159':'n1_c','3220':'n1_344','316
 const company=(s:string)=>s.toLowerCase().replace(/\s*-\s*\d+$/,'').replace(/\ba\s*\/\s*s\b/g,'').replace(/[^a-z0-9æøå]/g,'');
 type Vault=ReturnType<typeof useEnergyVault>;
 const sessions=new WeakMap<Vault,Map<string,Promise<GridSupplier>>>();
+const recheckAfter=24*60*60*1000;
+// Store the result in the account profile (database) and on the phone, so the next start can show prices at once.
+async function rememberSupplier(vault:Vault,addressId:string,supplier:GridSupplier){
+ try{
+  const latest=await loadProfile(vault.userId);
+  if(!latest||latest.addressId!==addressId||latest.gridSupplierOverrideId)return;
+  const next:StoredProfile={...latest,resolvedGridSupplier:{id:supplier.id,addressId,meterVerified:!!supplier.meterVerified,evidenceSource:supplier.evidenceSource??'',checkedAt:new Date().toISOString()}};
+  const client=await getSupabase();const {data:{session}}=await client.auth.getSession();
+  if(session?.user.id===vault.userId)await client.auth.updateUser({data:{home_profile:next}});
+  await saveProfile(next,vault.userId);
+ }catch{/* Remembering is an optimisation; the next start simply looks it up again. */}
+}
 export function resetGridSupplierResolution(vault:Vault){sessions.delete(vault);}
 export function useResolvedGridSupplier(suppliers:GridSupplier[],_candidate:string){
  const vault=useEnergyVault(),[revision,setRevision]=useState(0),[snapshot,setSnapshot]=useState<{vault:Vault;supplier:GridSupplier}|null>(null);
@@ -23,11 +36,21 @@ export function useResolvedGridSupplier(suppliers:GridSupplier[],_candidate:stri
    const chosen=manual?suppliers.find(s=>s.id===manual):undefined;
    if(chosen){setSnapshot({vault,supplier:{...chosen,meterVerified:false,evidenceSource:'Selvvalgt netselskab'}});return;}
    if(manual){setSnapshot({vault,supplier:{id:'',name:'Netselskab utilg\u00e6ngeligt',area:'DK1',resolutionIssue:'Dit valgte netselskab findes ikke i prislisten. V\u00e6lg et andet eller gendan dit netselskab.'}});return;}
+   // Show the remembered supplier at once; look it up again in the background at most once a day or when the address changes.
+   const remembered=profile?.resolvedGridSupplier,known=remembered&&remembered.addressId===profile?.addressId?suppliers.find(s=>s.id===remembered.id):undefined;
+   if(known&&remembered){
+    setSnapshot({vault,supplier:{...known,meterVerified:remembered.meterVerified,evidenceSource:remembered.evidenceSource}});
+    const age=Date.now()-Date.parse(remembered.checkedAt);
+    if(age>=0&&age<recheckAfter)return;
+   }
    const key=JSON.stringify([profile?.addressId,profile?.addressX,profile?.addressY,suppliers.map(s=>s.id)]);
    let cache=sessions.get(vault);if(!cache){cache=new Map();sessions.set(vault,cache);}
    let request=cache.get(key);
-   if(!request){setSnapshot(null);request=resolve();cache.set(key,request);request.catch(()=>cache!.delete(key));}
-   const supplier=await request;if(alive)setSnapshot({vault,supplier});
+   if(!request){if(!known)setSnapshot(null);request=resolve();cache.set(key,request);request.catch(()=>cache!.delete(key));}
+   let supplier:GridSupplier;
+   try{supplier=await request;}catch(e){if(known)return;throw e;}
+   if(alive)setSnapshot({vault,supplier});
+   if(supplier.id&&profile?.addressId)void rememberSupplier(vault,profile.addressId,supplier);
    async function resolve():Promise<GridSupplier>{
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
     function fail(message:string):never{throw Error(message);}

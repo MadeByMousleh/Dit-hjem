@@ -1,9 +1,9 @@
 {
   "expo": {
     "name": "Huslyg",
-    "slug": "stromblik",
+    "slug": "huslyg",
     "scheme": "stromblik",
-    "version": "1.0.136",
+    "version": "1.0.148",
     "orientation": "default",
     "userInterfaceStyle": "light",
     "icon": "./assets/brand/huslyg-app-icon.png",
@@ -14,11 +14,13 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dk.dithjem.stromblik"
+      "bundleIdentifier": "dk.dithjem.stromblik",
+      "buildNumber": "137",
+      "icon": "./assets/brand/huslyg-ios-icon.png"
     },
     "android": {
-      "versionCode": 137,
-      "package": "dk.dithjem.stromblik",
+      "versionCode": 149,
+      "package": "dk.huslyg.app",
       "softwareKeyboardLayoutMode": "resize",
       "intentFilters": [
         {
@@ -54,7 +56,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/huslyg-adaptive-foreground.png",
-        "backgroundColor": "#4158D8"
+        "backgroundColor": "#E8DFF4"
       },
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -83,7 +85,33 @@
           "configureAndroidBackup": true,
           "faceIDPermission": "Brug Face ID til at låse dine krypterede eldata op."
         }
-      ]
-    ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/huslyg-mark.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F5F5F2"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0"
+          }
+        }
+      ],
+      "./plugins/with-huslyg-native.cjs"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f053e171-eb16-4044-97b3-421dacc987a3"
+      }
+    },
+    "owner": "mohammed.mousleh"
   }
 }
