@@ -1,3 +1,5 @@
+Current release candidate: **1.0.148**, iOS143 / Android140. See [verified build and upload status](STORE-RELEASE-1.0.148.md). The preparation records below describe earlier builds. Danish is now the sole active Apple storefront locale.
+
 # iPhone preparation, 30 October 2026
 
 Current Apple candidate: **1.0.147 / build 142**, EAS `ae940472-8870-48c9-9dce-c7e7b089c4e1`. Built, uploaded, Apple `VALID`, selected in draft. Danish/English listing, approved private reviewer fields, 4+ age rating and browser-rendered iPhone/iPad screenshot drafts are saved. Owner selected free / Denmark only; price and sole-country availability are read-back verified. Release is manual. App Privacy, export compliance, native iOS verification and account-level declarations remain open. No App Review submission or public release. See [current readiness](APP-STORE-READINESS.md); the build tables below are historical.

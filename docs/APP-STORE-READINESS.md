@@ -1,3 +1,5 @@
+Current release candidate: **1.0.148**, iOS143 / Android140. See [verified build and upload status](STORE-RELEASE-1.0.148.md). The preparation records below describe earlier builds. Danish is now the sole active Apple storefront locale.
+
 # iPhone release preparation — 30 October 2026
 
 App Store Connect app: [Huslyg](https://appstoreconnect.apple.com/apps/6828168607/distribution/ios/version/inflight).
