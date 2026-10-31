@@ -3,6 +3,7 @@ import {SelectionSurface} from './SelectionSurface';
 import {cardStyles} from '../styles/cards';
 import {HapticPressable as Pressable} from './HapticPressable';
 import {isPausedHomeTab} from '../utils/pausedHomeFeatures';
+import {useFeatureFlags} from '../hooks/useFeatureFlags';
 import { AppIcon } from './AppIcon';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,10 +20,10 @@ const tabs = [
 type Tab = DashboardTab;
 
 export function BottomTabs({ activeTab, onSelect }: { activeTab: Tab; onSelect: (tab: Tab) => void }) {
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets(), flags = useFeatureFlags();
   return <View style={[s.surface, { paddingBottom: Math.max(insets.bottom, 8), paddingLeft: Math.max(insets.left, 12), paddingRight: Math.max(insets.right, 12) }]}>
     <View accessibilityRole="tablist" style={s.row}>
-      {tabs.filter(tab => !isPausedHomeTab(tab.id)).map(tab => {
+      {tabs.filter(tab => !isPausedHomeTab(tab.id) && (tab.id !== 'utilities' || flags.heating)).map(tab => {
         const selected = activeTab === tab.id || (tab.id === 'car' && String(activeTab) === 'charger') || (tab.id === 'home' && (activeTab === 'property' || activeTab === 'electricity' || activeTab === 'electricity-widgets' || activeTab === 'appliances' || activeTab === 'smartthings' || activeTab === 'waste' || activeTab === 'family'));
         return <Pressable key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected }}
           onPress={() => onSelect(tab.id)} style={({ pressed }) => [s.tab, pressed && s.pressed]}>

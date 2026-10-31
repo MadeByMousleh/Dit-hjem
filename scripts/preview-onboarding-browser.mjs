@@ -27,7 +27,7 @@ const stubs = {
   waste: `export async function saveWastePreference(){}`,
   heating: `export async function hasPrivateHeatingConnection(){return false;} export async function syncHeating(){return {connected:true};}`,
   supabase: `export const API_URL=location.origin; export async function getSupabase(){return {auth:{updateUser:async()=>({error:null})}};}`,
-  storage: `export async function loadProfile(){return null;} export async function saveProfile(){}`,
+  storage: `export async function loadProfile(){return {firstName:'Gemt',lastName:'Navn',address:'Gemtvej 1, 6400 Sønderborg',addressId:'a9',addressX:9.8,addressY:54.9,municipalityCode:'0540',postcode:'6400'};} export async function saveProfile(){}`,
   profile: `export function isPreciseAddress(v){return !!v&&v.kind==='address'&&!v.searchText&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&/^\\d{4}$/.test(v.municipalityCode??'')&&/^\\d{4}$/.test(v.postcode??'');}
     export async function findAddressGrid(){await new Promise(r=>setTimeout(r,300));return {id:'n1_344',name:'N1 A/S'};} export async function saveSetupProfile(){}`,
   addresses: `export async function searchAddresses(){await new Promise(r=>setTimeout(r,80));return [{id:'r1',text:'Krog-Meyers Vej, 6400 Sønderborg',searchText:'Krog-Meyers Vej '},{id:'a1',kind:'address',text:'Krog-Meyers Vej 28, Ulkebøl, 6400 Sønderborg',x:9.8,y:54.9,municipalityCode:'0540',postcode:'6400'},{id:'a2',kind:'address',text:'Krog-Meyers Vej 30, Ulkebøl, 6400 Sønderborg',x:9.8,y:54.9,municipalityCode:'0540',postcode:'6400'}];} export async function resolveAddress(id,text){return {id,text};}`,
@@ -79,7 +79,10 @@ try{
   const shot=async(name)=>{await page.waitForTimeout(450);if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))overflows.push(name);await page.screenshot({path:`${outDir}/${name}.png`});shots.push(name);};
   const press=async(label)=>{await page.getByRole('button',{name:label,exact:true}).last().click();};
   await shot('01-velkommen'); await press('Kom i gang');
+  await page.waitForTimeout(300);
+  const emptyAtStart=(await page.getByLabel('Fornavn').inputValue())===''&&(await page.getByLabel('Efternavn').inputValue())==='';
   await page.getByLabel('Fornavn').fill('Mohammed'); await page.getByLabel('Efternavn').fill('Mousleh'); await shot('02-navn'); await press('Fortsæt');
+  const addressEmpty=(await page.getByLabel('Søg efter din adresse').inputValue())==='';if(!addressEmpty)throw Error('Address was prefilled');
   await page.getByLabel('Søg efter din adresse').fill('Krog-Meyers'); await page.waitForTimeout(500); await shot('03-adresse-soeg');
   await page.getByRole('button',{name:'Vælg Krog-Meyers Vej 28, Ulkebøl, 6400 Sønderborg'}).click(); await page.waitForTimeout(1600); await shot('04-adresse-fundet'); await press('Det er mit hjem');
   await page.waitForTimeout(700); await shot('05-elpris');
@@ -87,7 +90,9 @@ try{
   await shot('07-elbil-tom'); await page.getByRole('radio',{name:/^Ja/}).click(); await shot('08-elbil-ja'); await press('Fortsæt');
   await shot('09-paamindelser'); await press('Fortsæt');
   await shot('10-el-mitid'); await press('Gør det senere');
-  await shot('11-varme'); await press('Gør det senere');
+  // Varme is hidden without the heating flag, so the next screen is the last one.
+  const heatShown=await page.getByText('Og din varme?').count();
+  if(heatShown)throw Error('Heat step shown without the heating flag');
   await page.waitForTimeout(400); await shot('12-klar'); await press('Åbn mit overblik'); await page.waitForTimeout(400);
   const finished=await page.evaluate(()=>window.finished===true);
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
@@ -98,8 +103,8 @@ try{
   for(const ms of [250,700,1600]){await live.waitForTimeout(ms===250?250:ms-(ms===700?250:700));await live.screenshot({path:`${outDir}/motion-welcome-${ms}ms.png`});shots.push(`motion-welcome-${ms}ms`);}
   await live.getByRole('button',{name:'Kom i gang',exact:true}).click(); await live.waitForTimeout(140); await live.screenshot({path:`${outDir}/motion-slide-140ms.png`}); shots.push('motion-slide-140ms');
   await motion.close();
-  const report={width:previewWidth,errors,overflow,overflows,finished,shots,scope:'Actual AccountSetup rendered in React Native Web with synthetic data; not a native device test'};
+  const report={width:previewWidth,errors,overflow,overflows,finished,shots,emptyAtStart,scope:'Actual AccountSetup rendered in React Native Web with synthetic data; not a native device test'};
   await writeFile(`${outDir}/verification.json`,JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report,null,1));
-  if(errors.length||overflow||overflows.length||!finished)process.exitCode=1;
+  if(errors.length||overflow||overflows.length||!finished||!emptyAtStart)process.exitCode=1;
 }finally{await browser.close();server.close();}

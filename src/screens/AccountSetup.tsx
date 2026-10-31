@@ -9,6 +9,7 @@ import { AppIcon, type AppIconName } from '../components/AppIcon';
 import { ExistingAuthorizationHelp } from '../components/EncryptedEnergyControls';
 import { useEnergyVault } from '../components/EnergyVaultGate';
 import { useHouseholdSession } from '../hooks/useHouseholdSession';
+import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { usePowerSetup } from '../hooks/usePowerSetup';
 import { useElectricityWidgets } from '../hooks/useElectricityWidgets';
 import { saveWastePreference } from '../hooks/useWasteReminder';
@@ -66,7 +67,8 @@ export function AccountSetup({ onFinish, previewMode = false }: { onFinish: () =
   const [ev, setEv] = useState<boolean | null>(null), [chargeHours, setChargeHours] = useState('4'), [readyBy, setReadyBy] = useState(7);
   const [alerts, setAlerts] = useState<Alerts>({ low: true, high: false, waste: true, charging: true });
   const [notificationNote, setNotificationNote] = useState('');
-  const [profileLoading, setProfileLoading] = useState(true), [profileError, setProfileError] = useState(''), [profileRetry, setProfileRetry] = useState(0);
+  // The saved profile is only read to resume after MitID; every field starts empty.
+  const [savedProfile, setSavedProfile] = useState<Awaited<ReturnType<typeof loadProfile>> | null | undefined>(undefined);
   const [heat, setHeat] = useState<'loading' | 'ready' | 'done'>('loading'), [heatStatusError, setHeatStatusError] = useState(''), [heatRetry, setHeatRetry] = useState(0), [heatWarning, setHeatWarning] = useState('');
   const [username, setUsername] = useState(''), [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
@@ -78,7 +80,8 @@ export function AccountSetup({ onFinish, previewMode = false }: { onFinish: () =
   const scroll = useRef<ScrollView>(null);
   const direction = useRef(1);
 
-  const heatOffered = address?.municipalityCode === '0540' && (!house.heating || house.heating === 'Fjernvarme');
+  const flags = useFeatureFlags();
+  const heatOffered = flags.heating && address?.municipalityCode === '0540' && (!house.heating || house.heating === 'Fjernvarme');
   const steps: Step[] = useMemo(() => ['welcome', 'name', 'address', 'price', 'car', 'alerts', 'power', ...(heatOffered ? ['heat' as const] : []), 'done'], [heatOffered]);
   const step = steps[Math.min(index, steps.length - 1)]!;
   const questions = steps.length - 2, questionNumber = Math.min(Math.max(index, 1), questions);
@@ -86,13 +89,21 @@ export function AccountSetup({ onFinish, previewMode = false }: { onFinish: () =
 
   // Android can recreate the app while MitID is open. Resume at the electricity step once the saved profile is back.
   useEffect(() => {
-    if (profileLoading || profileError || !first.trim() || !last.trim() || !isPreciseAddress(address)) return;
+    if (savedProfile === undefined) return;
     let active = true;
-    const resume = (url: string) => { if (active && isEloverblikReturnUrl(url)) setIndex(POWER_STEP); };
+    const resume = (url: string) => {
+      if (!active || !isEloverblikReturnUrl(url)) return;
+      const profile = savedProfile;
+      const saved: AddressSuggestion | null = profile?.addressId ? { kind: 'address', id: profile.addressId, text: profile.address ?? '', x: profile.addressX, y: profile.addressY, municipalityCode: profile.municipalityCode, postcode: profile.postcode } : null;
+      if (!profile?.firstName || !profile.lastName || !isPreciseAddress(saved)) return;
+      setFirst(profile.firstName); setLast(profile.lastName); setQuery(saved.text); setAddress(saved);
+      if (profile.gridSupplierName) setGrid({ id: profile.gridSupplierId, name: profile.gridSupplierName });
+      setIndex(POWER_STEP);
+    };
     const subscription = Linking.addEventListener('url', event => resume(event.url));
     if (Platform.OS !== 'web') void Linking.getInitialURL().then(url => { if (url) resume(url); }).catch(() => {});
     return () => { active = false; subscription.remove(); };
-  }, [profileLoading, profileError, first, last, address]);
+  }, [savedProfile]);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; addressSequence.current++; }; }, []);
   useEffect(() => {
     let active = true;
@@ -127,29 +138,12 @@ export function AccountSetup({ onFinish, previewMode = false }: { onFinish: () =
     update(); window.addEventListener('resize', update); visual?.addEventListener('resize', update); visual?.addEventListener('scroll', update);
     return () => { window.removeEventListener('resize', update); visual?.removeEventListener('resize', update); visual?.removeEventListener('scroll', update); };
   }, []);
-  // Everything we already know is filled in, so a returning user only confirms.
   useEffect(() => {
     let active = true;
-    setProfileLoading(true); setProfileError('');
-    loadProfile(userId, auth.session!.user.email).then(profile => {
-      if (!active) return;
-      const metadata = auth.session!.user.user_metadata;
-      setFirst(profile?.firstName ?? metadata.given_name ?? profile?.name?.split(' ')[0] ?? '');
-      setLast(profile?.lastName ?? metadata.family_name ?? profile?.name?.split(' ').slice(1).join(' ') ?? '');
-      setQuery(profile?.address ?? '');
-      const saved: AddressSuggestion | null = profile?.addressId ? { kind: 'address', id: profile.addressId, text: profile.address ?? '', x: profile.addressX, y: profile.addressY, municipalityCode: profile.municipalityCode, postcode: profile.postcode } : null;
-      if (isPreciseAddress(saved)) { setAddress(saved); if (profile?.gridSupplierName) setGrid({ id: profile.gridSupplierId, name: profile.gridSupplierName }); void loadHouse(saved); }
-      if (profile?.chargingWindowAlerts) { setEv(true); setChargeHours(String(profile.chargingDurationHours ?? 4)); setReadyBy(profile.chargingReadyByHour ?? 7); }
-      if (profile?.lowPriceAlerts !== undefined || profile?.highPriceAlerts !== undefined) setAlerts(current => ({ ...current, low: !!profile?.lowPriceAlerts, high: !!profile?.highPriceAlerts }));
-    }).catch(() => { if (active) setProfileError('Din profil kunne ikke hentes. Prøv igen.'); })
-      .finally(() => { if (active) setProfileLoading(false); });
+    loadProfile(userId, auth.session!.user.email).then(profile => { if (active) setSavedProfile(profile); })
+      .catch(() => { if (active) setSavedProfile(null); });
     return () => { active = false; };
-  }, [userId, profileRetry]);
-  // Limits the user already chose on the dashboard win over a fresh suggestion.
-  useEffect(() => {
-    const stored = widgets.appearances?.priceChart?.priceLimits;
-    if (widgets.ready && validPriceLimits(stored) && !limitsChosen) { setLimits(stored); setLimitsChosen(true); }
-  }, [widgets.ready]);
+  }, [userId]);
   useEffect(() => {
     if (step !== 'heat') return;
     let active = true;
@@ -282,7 +276,7 @@ export function AccountSetup({ onFinish, previewMode = false }: { onFinish: () =
   const browserStyle = Platform.OS === 'web' ? { position: 'absolute' as const, top: viewport.top, left: 0, width: viewport.width, height: viewport.height } : undefined;
   const provider = step === 'power' || step === 'heat';
   const providerDone = (step === 'power' && power.state === 'done') || (step === 'heat' && heat === 'done');
-  const ready = step === 'name' ? !!first.trim() && !!last.trim() && !profileLoading : step === 'address' ? isPreciseAddress(address) && !addressBusy : step === 'price' ? validPriceLimits(limits) && !pricesLoading : step === 'car' ? ev !== null : true;
+  const ready = step === 'name' ? !!first.trim() && !!last.trim() : step === 'address' ? isPreciseAddress(address) && !addressBusy : step === 'price' ? validPriceLimits(limits) && !pricesLoading : step === 'car' ? ev !== null : true;
   const nextLabel = step === 'welcome' ? 'Kom i gang' : step === 'address' ? 'Det er mit hjem' : step === 'price' ? 'Det passer' : step === 'done' ? 'Åbn mit overblik' : provider && !providerDone ? 'Gør det senere' : 'Fortsæt';
   const counts = countHours(hours, limits);
   const nudge = (key: keyof PriceLimits, delta: number) => {
@@ -351,15 +345,13 @@ export function AccountSetup({ onFinish, previewMode = false }: { onFinish: () =
                 <Text style={[s.lead, (step === 'welcome' || step === 'done') && s.centerText]}>{lead[step]}</Text>
               </Animated.View>
 
-              {step === 'welcome' ? <View style={s.form}>{([['zap', 'Brug strømmen, når den er billig'], ['activity', 'Følg el og varme i dit eget tempo'], ['trash-2', 'Få besked før skraldet bliver hentet']] as const).map(([icon, text], order) =>
+              {step === 'welcome' ? <View style={s.form}>{([['zap', 'Brug strømmen, når den er billig'], ['activity', flags.heating ? 'Følg el og varme i dit eget tempo' : 'Følg dit elforbrug i dit eget tempo'], ['trash-2', 'Få besked før skraldet bliver hentet']] as const).map(([icon, text], order) =>
                 <Animated.View key={icon} style={[s.benefit, stagger(order + 1)]}><View style={s.benefitIcon}><AppIcon name={icon} size={18} color={colors.primary} /></View><Text style={s.benefitText}>{text}</Text></Animated.View>)}</View> : null}
 
               {step === 'name' ? <Animated.View style={[s.form, stagger(1)]}>
-                {profileLoading ? <ActivityIndicator color={colors.primary} /> : null}
-                {profileError ? <><Text style={s.error}>{profileError}</Text><Pressable style={s.quiet} onPress={() => setProfileRetry(v => v + 1)}><Text style={s.link}>Prøv igen</Text></Pressable></> : null}
                 <View style={s.inputGroup}>
-                  <TextInput accessibilityLabel="Fornavn" autoComplete="given-name" textContentType="givenName" autoCapitalize="words" autoCorrect={false} maxLength={80} value={first} onChangeText={setFirst} editable={!locked && !profileLoading} style={s.inputTop} placeholder="Fornavn" placeholderTextColor={colors.muted} returnKeyType="next" />
-                  <TextInput accessibilityLabel="Efternavn" autoComplete="family-name" textContentType="familyName" autoCapitalize="words" autoCorrect={false} maxLength={100} value={last} onChangeText={setLast} editable={!locked && !profileLoading} style={s.inputBottom} placeholder="Efternavn" placeholderTextColor={colors.muted} returnKeyType="done" onSubmitEditing={() => void next()} />
+                  <TextInput accessibilityLabel="Fornavn" autoComplete="given-name" textContentType="givenName" autoCapitalize="words" autoCorrect={false} maxLength={80} value={first} onChangeText={setFirst} editable={!locked} style={s.inputTop} placeholder="Fornavn" placeholderTextColor={colors.muted} returnKeyType="next" />
+                  <TextInput accessibilityLabel="Efternavn" autoComplete="family-name" textContentType="familyName" autoCapitalize="words" autoCorrect={false} maxLength={100} value={last} onChangeText={setLast} editable={!locked} style={s.inputBottom} placeholder="Efternavn" placeholderTextColor={colors.muted} returnKeyType="done" onSubmitEditing={() => void next()} />
                 </View>
                 {first.trim() ? <View style={s.preview} accessibilityLabel={`Sådan hilser vi: ${greeting()}, ${first.trim()}`}>
                   <View style={s.avatar}><Text style={s.avatarText}>{(first.trim()[0]! + (last.trim()[0] ?? '')).toUpperCase()}</Text></View>

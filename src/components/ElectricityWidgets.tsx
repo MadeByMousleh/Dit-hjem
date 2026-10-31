@@ -14,6 +14,8 @@ import { PriceChart, spotPriceCardStyle, spotPriceTitleStyle } from './PriceChar
 import { ElectricityUsageCard } from './ElectricityUsageCard';
 import { HeatingUsageCard } from './HeatingUsageCard';
 import { useEforsyning } from '../hooks/useEforsyning';
+import { useFeatureFlags } from '../hooks/useFeatureFlags';
+import { ConnectEloverblikPlaceholder } from './ConnectEloverblikPlaceholder';
 import { ResizableWidget } from './ResizableWidget';
 import { colors, dkTime } from '../styles/theme';
 import { fetchHistoricalPrices, type GridSupplier, type PricePoint } from '../prices';
@@ -44,7 +46,7 @@ const definitions = {
   heatChart: { title: 'Varmeforbrug', icon: 'bar-chart-2' },
 } as const;
 const cleanTitles: Record<ElectricityWidgetId, string> = { latest: 'Seneste forbrug', month: 'Denne måned', price: 'Elpris nu', cheapest: 'Billigste time', budget: 'Månedsbudget', priceChart: 'Elprisgraf', usageChart: 'Forbrug · Eloverblik', heatChart: 'Varmeforbrug' };
-type Card = { loading?: boolean; gridSupplier?: GridSupplier; priceDkk?:number; value: string; detail: string; note?: string; progress?: number; days?: { day: string; kwh: number | null }[]; status?: 'low' | 'medium' | 'high'; anchor?: string; prices?: PricePoint[]; now?: number; metric?: string; unit?: string; support?: string; warning?: string; through?: string; start?: number; limit?: number; predicted?: number; kwh?: number; forecast?: number; consumption?: { state: ReturnType<typeof useElectricityUsage>; prices: PricePoint[]; supplier: GridSupplier } };
+type Card = { loading?: boolean; disconnected?: boolean; gridSupplier?: GridSupplier; priceDkk?:number; value: string; detail: string; note?: string; progress?: number; days?: { day: string; kwh: number | null }[]; status?: 'low' | 'medium' | 'high'; anchor?: string; prices?: PricePoint[]; now?: number; metric?: string; unit?: string; support?: string; warning?: string; through?: string; start?: number; limit?: number; predicted?: number; kwh?: number; forecast?: number; consumption?: { state: ReturnType<typeof useElectricityUsage>; prices: PricePoint[]; supplier: GridSupplier } };
 export type ElectricityWidgetData = Record<ElectricityWidgetId, Card>;
 
 export function useElectricityWidgetData({ usage, prices, isSample, supplier, now, unit, limit, enabled, pricesLoading = false }: {
@@ -94,6 +96,8 @@ export function useElectricityWidgetData({ usage, prices, isSample, supplier, no
   };
   const usagePending = !usage.error && !usage.connectionError && !usage.auth.authError && usage.connected !== false && (usage.loading || usage.connected === null || usage.auth.authLoading);
   for (const id of ['latest', 'month', 'budget'] as const) result[id].loading = !!usagePending && result[id].metric === '—';
+  const noReadings = !summary.latest && !summary.days.length && !usage.usage?.points.some(point => point.kwh != null);
+  for (const id of ['latest', 'month', 'budget', 'usageChart'] as const) result[id].disconnected = usage.connected === false && noReadings;
   for (const id of ['priceChart', 'price', 'cheapest'] as const) result[id].loading = isSample && pricesLoading;
   return result;
 }
@@ -140,7 +144,7 @@ function WidgetCard({ id, data, children, preferences, preview, onHold, onScrubC
     if (saved) setEditing(false);
     else setEditorError('Tilpasningen kunne ikke gemmes. Prøv igen.');
   };
-  const content = card.loading ? <LoadingState label={'Henter ' + cleanTitles[id].toLowerCase() + '…'} variant={fullChart || (glance && id === 'priceChart') ? 'chart' : 'card'} compact={!fullChart}/> : glance ? (id === 'priceChart' && card.prices?.length ? <PriceChart glance gridSupplier={card.gridSupplier} priceMode={appearance.priceMode ?? 'total'} priceLimits={limits} points={card.prices} now={card.now ?? Date.now()} onScrubChange={onScrubChange} /> : <GlanceContent id={id} card={card} data={data} limits={limits} tiny={tiny} now={data.priceChart?.now ?? Date.now()} />) : id !== 'priceChart' ? <View style={{ gap: 6 }}>
+  const content = card.disconnected ? <ConnectEloverblikPlaceholder compact={tiny} /> : card.loading ? <LoadingState label={'Henter ' + cleanTitles[id].toLowerCase() + '…'} variant={fullChart || (glance && id === 'priceChart') ? 'chart' : 'card'} compact={!fullChart}/> : glance ? (id === 'priceChart' && card.prices?.length ? <PriceChart glance gridSupplier={card.gridSupplier} priceMode={appearance.priceMode ?? 'total'} priceLimits={limits} points={card.prices} now={card.now ?? Date.now()} onScrubChange={onScrubChange} /> : <GlanceContent id={id} card={card} data={data} limits={limits} tiny={tiny} now={data.priceChart?.now ?? Date.now()} />) : id !== 'priceChart' ? <View style={{ gap: 6 }}>
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityLabel={card.value} style={{ fontFamily: 'Nunito_700Bold', fontSize: id === 'cheapest' ? 24 : tiny ? 28 : 32, lineHeight: id === 'cheapest' ? 30 : tiny ? 34 : 38, color: palette.text, flexShrink: 1 }}>{card.metric ?? card.value}</Text>
       {card.unit && card.metric !== '—' ? <Text style={{ fontFamily: 'Nunito_600SemiBold', fontSize: 12, color: palette.secondary }}>{card.unit}</Text> : null}
@@ -172,7 +176,7 @@ function WidgetCard({ id, data, children, preferences, preview, onHold, onScrubC
   </>;
   return <View testID={`electricity-widget-${id}`} style={[s.card, ['usageChart', 'heatChart'].includes(id) && !span && { height: id === 'heatChart' ? 632 : 472 }, compact && s.compactCard, tiny && s.tinyCard, { backgroundColor: palette.background }, span && { height: span.rows * rowHeight + (span.rows - 1) * widgetGridGap, marginBottom: 0, overflow: 'hidden', padding: snug ? 10 : 14, gap: snug ? 4 : 8 }, (id !== 'priceChart' || glance) && { padding: fixedWidget || glance ? 20 : 16, gap: 8, borderRadius: 28, ...(!span ? { marginBottom: 16 } : {}) }, fullChart && spotPriceCardStyle, fullChart && span && {marginBottom:0}]}><View onLayout={event=>onContentHeight?.(event.nativeEvent.layout.height+(fullChart||fixedWidget||glance?40:32))} style={{gap:fullChart?0:8}}><Pressable accessibilityRole={onHold ? 'button' : undefined} accessibilityLabel={onHold ? `Hold for at flytte ${definitions[id].title}` : undefined} delayLongPress={350} onLongPress={onHold} style={[s.row, tiny && s.tinyRow, span && showControls && !fullChart && { paddingLeft: 32, paddingRight: 24 }, span && onSelect && !showControls && !fullChart && { paddingRight: 24 }]}>{!fullChart && (!tiny || glance) ? <View style={[s.iconChip, tiny && s.tinyIconChip, { backgroundColor: glance ? colors.paper : palette.chip }]}><AppIcon name={glanceIcon[id] ?? definitions[id].icon} size={tiny ? 15 : 17} color={glance ? colors.ink : palette.accent} /></View> : null}<Text numberOfLines={span ? 1 : undefined} style={[s.title, s.grow, tiny && s.tinyTitle, snug && { fontSize: 12, lineHeight: 16 }, id !== 'priceChart' && {fontSize:['usageChart','heatChart'].includes(id)?18:14,lineHeight:['usageChart','heatChart'].includes(id)?24:20}, { color: palette.text }, fullChart && spotPriceTitleStyle]}>{fullChart ? 'Elpriser' : glance ? glanceTitle(id, card, data.priceChart?.now ?? Date.now()) : cleanTitles[id]}</Text>
     {preferences && id!=='usageChart' && (showControls || (onSelect && !glance)) ? <Pressable accessibilityRole="button" accessibilityLabel={`${showControls ? 'Tilpas' : 'Rediger'} ${definitions[id].title}`} disabled={disabled} onPress={event => { event.stopPropagation(); if (!showControls && !priceWidget) { onSelect?.(); return; } setDraft(appearance); setCheapDraft(String(limits.cheapBelow).replace('.',',')); setExpensiveDraft(String(limits.expensiveFrom).replace('.',',')); setEditorError(''); setEditing(true); }} style={span ? { position: 'absolute', right: -10, top: -10, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', zIndex: 2 } : s.customize}><AppIcon name="sliders" size={fullChart ? 17 : 16} color={palette.secondary} /></Pressable> : null}</Pressable>
-    {id === 'heatChart' ? <HeatingChartWidget onScrubChange={onScrubChange} /> : id === 'usageChart' && card.consumption ? <UsageChartWidget context={card.consumption} onScrubChange={onScrubChange} /> : fullChart && card.prices?.length ? null : <View style={[s.widgetContent, tiny && s.tinyContent, snug && { gap: 4 }]}>{content}</View>}
+    {id === 'heatChart' ? <HeatingChartWidget onScrubChange={onScrubChange} /> : id === 'usageChart' && card.consumption && !card.disconnected ? <UsageChartWidget context={card.consumption} onScrubChange={onScrubChange} /> : fullChart && card.prices?.length ? null : <View style={[s.widgetContent, tiny && s.tinyContent, snug && { gap: 4 }]}>{content}</View>}
     {id==='price' && !glance ? <Text style={[s.note,{marginTop:0,color:palette.secondary}]}>{appearance.priceMode==='spot'?priceModeNote('spot'):'Inkl. moms, net og afgifter'}{card.gridSupplier ? ` · ${card.gridSupplier.id ? (card.gridSupplier.companyName || card.gridSupplier.name) : 'Netselskab ikke afklaret'}` : ''}</Text> : null}
     
     {fullChart && card.prices?.length ? <View style={[{ backgroundColor: colors.white, borderRadius: 16, padding: 0 }, span && { flexGrow: 0, flexShrink: 0 }]}><PriceChart gridSupplier={card.gridSupplier} priceMode={appearance.priceMode??"total"} priceLimits={limits} points={card.prices} now={card.now ?? Date.now()} compact={false} minimal={false} onScrubChange={onScrubChange} /></View> : null}{children}
@@ -214,11 +218,12 @@ export function PinnedElectricityWidgets({ location, preferences, data, onManage
   const { fontScale = 1 } = useWindowDimensions();
   const rowHeight = Math.ceil((widgetGridRowHeight + widgetGridGap) * fontScale) - widgetGridGap;
   const dashboardGrid = location === 'dashboard';
-  const pinned = preferences.pins[location];
+  const { hiddenWidgets } = useFeatureFlags();
+  const pinned = preferences.pins[location].filter(id => !hiddenWidgets.includes(id));
   // On the dashboard the price graph already shows the price now, and the budget already shows the month.
   const covered = (id: ElectricityWidgetId) => (id === 'price' && pinned.includes('priceChart')) || (id === 'month' && pinned.includes('budget'));
-  const ids = location === 'electricity' ? pinned.filter(id => !['price','priceChart','cheapest','usageChart','month'].includes(id)) : pinned.filter(id => !covered(id));
-  const hidden = location === 'dashboard' ? pinned.filter(covered) : [];
+  const ids = location === 'electricity' ? pinned.filter(id => !['price','priceChart','cheapest','usageChart','month','latest'].includes(id)) : pinned.filter(id => !covered(id));
+  const hidden = [...(location === 'dashboard' ? pinned.filter(covered) : []), ...preferences.pins[location].filter(id => hiddenWidgets.includes(id))];
   // A small card without a small neighbour takes the full width, so no half-empty rows appear.
   const isSmall = (id: string) => !fixedSizeWidget(id) && widgetSize(preferences.appearances?.[id as ElectricityWidgetId]) === 'tiny';
   const solo = new Set<string>();
@@ -257,10 +262,11 @@ export function PinnedElectricityWidgets({ location, preferences, data, onManage
   </View>;
 }
 export function ElectricityWidgetsPage({ preferences, data }: { preferences: ReturnType<typeof useElectricityWidgets>; data: ElectricityWidgetData }) {
+  const { hiddenWidgets } = useFeatureFlags();
   return <View><Text style={s.pageTitle}>Widgets</Text><Text style={[s.copy, s.heading]}>Vælg de overblik, du vil have på forsiden.</Text>
     {preferences.error ? <Text accessibilityRole="alert" style={s.error}>{preferences.error}</Text> : null}
-    {electricityWidgetIds.map(id => <WidgetCard key={`${preferences.key}:${id}`} id={id} data={data} preferences={preferences}><View style={s.actions}>
-      {(['dashboard', 'electricity'] as const).filter(location => location !== 'electricity' || !['price','priceChart','cheapest','usageChart','month'].includes(id)).map(location => {
+    {electricityWidgetIds.filter(id => !hiddenWidgets.includes(id)).map(id => <WidgetCard key={`${preferences.key}:${id}`} id={id} data={data} preferences={preferences}><View style={s.actions}>
+      {(['dashboard', 'electricity'] as const).filter(location => location !== 'electricity' || !['price','priceChart','cheapest','usageChart','month','latest'].includes(id)).map(location => {
         const selected = preferences.pins[location].includes(id), label = location === 'dashboard' ? 'Overblik' : 'El';
         return <Pressable key={location} accessibilityRole="checkbox" accessibilityLabel={`${definitions[id].title} på ${label}`} accessibilityState={{ checked: selected, disabled: !preferences.ready || preferences.saving }} disabled={!preferences.ready || preferences.saving} onPress={() => void preferences.toggle(location, id)} style={[s.action, selected && s.selected]}><AppIcon name={selected ? 'check' : 'plus'} size={16} color={selected ? colors.white : colors.primary} /><Text style={[s.actionText, selected && s.selectedText]}>{label}</Text></Pressable>;
       })}

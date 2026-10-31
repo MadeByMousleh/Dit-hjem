@@ -1,5 +1,6 @@
 import {AppText as Text} from './AppText';
 import {isPausedHomeTab} from '../utils/pausedHomeFeatures';
+import {useFeatureFlags} from '../hooks/useFeatureFlags';
 import { SettingsGroup, SettingsRow } from './SettingsKit';
 import { StyleSheet, View } from 'react-native';
 import type { DashboardTab } from '../hooks/useDashboardViewState';
@@ -17,7 +18,8 @@ const categories = [
 
 // One white list, the same shape as Profil and "Rediger overblik".
 export function HomeCategories({ onSelect }: { onSelect: (page: DashboardTab) => void }) {
-  const shown = categories.filter(category => !isPausedHomeTab(category.page));
+  const flags = useFeatureFlags();
+  const shown = categories.filter(category => !isPausedHomeTab(category.page) && (category.page !== 'utilities' || flags.heating));
   return <View style={s.content}>
     <Text accessibilityRole="header" style={s.title}>Mit hjem</Text>
     <Text style={s.subtitle}>Alt om dit hjem, samlet ét sted.</Text>

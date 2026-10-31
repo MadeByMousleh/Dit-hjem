@@ -4,7 +4,9 @@
 
 ## First feature: hour-of-day and weekday profile
 
-`ElectricityPatternsCard` appears under El. It reads up to one calendar year of already saved hourly household records and shows:
+Update 2026-10-31: the old `ElectricityPatternsCard` is removed; the same hook now feeds the Døgnet, Ugen and Grundforbrug cards in `ElectricityPage.tsx` (preview: `scripts/preview-electricity-browser.mjs`).
+
+The patterns feature appears under El. It reads up to one calendar year of already saved hourly household records and shows:
 
 - Mean energy used during each local clock hour, normalized by the count of measured hour occurrences.
 - Mean daily energy for each weekday, normalized by the number of complete observed days, not summed over a potentially unequal number of Mondays/Tuesdays/etc.
@@ -45,7 +47,7 @@ All personal data and confirmations remain scoped to the authorized household. C
 ## Validation
 
 - `node scripts/test-electricity-patterns.mjs`: unequal weekday occurrence counts, hour/day normalization, DST, zero/missing/malformed readings, tied peaks, bounded reads, offline cache fallback, household-store isolation and cancellation.
-- `node scripts/test-electricity-patterns-browser.mjs <playwright index.mjs>`: actual React Native Web card and hook at 320/390 px using a synthetic saved-record store; correct peaks, accessible 24-hour chart, no horizontal overflow, previous-household state removed on remount.
+- The browser test for the old card was removed with it; `scripts/preview-electricity-browser.mjs` renders the new cards.
 - `npx tsc --noEmit --allowJs false`: TypeScript-only verification. The default all-JS check is already blocked by unrelated root `update_page.js` syntax errors.
 
 No real household history was downloaded/decrypted during this work. Existing database import persistence was inspected in source and documentation; authenticated import and physical-device rendering were not newly verified. Synthetic test screenshots: `.tmp/electricity-patterns/profile-320.png` and `profile-390.png`.

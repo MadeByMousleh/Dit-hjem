@@ -3,7 +3,7 @@
     "name": "Huslyg",
     "slug": "huslyg",
     "scheme": "stromblik",
-    "version": "1.0.148",
+    "version": "1.0.150",
     "orientation": "default",
     "userInterfaceStyle": "light",
     "icon": "./assets/brand/huslyg-app-icon.png",
@@ -19,7 +19,7 @@
       "icon": "./assets/brand/huslyg-ios-icon.png"
     },
     "android": {
-      "versionCode": 149,
+      "versionCode": 151,
       "package": "dk.huslyg.app",
       "softwareKeyboardLayoutMode": "resize",
       "intentFilters": [

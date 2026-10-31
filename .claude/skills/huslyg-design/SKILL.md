@@ -113,7 +113,7 @@ Friendly content must be true and traceable to data the app already has.
 
 The heat page follows this skill: it compares with the supplier's expected use for the same measured days, and cooling with the user's own last 30 days, never a fixed target. Preview: `node scripts/preview-heating-browser.mjs <installed-playwright-index.mjs> .tmp/heating-preview`.
 
-The El page and the widget catalogue still use the older detailed card style. Bringing them in line is open work.
+The El page (`ElectricityPage.tsx`, words in `src/utils/electricityAdvice.ts`) follows this style. The widget catalogue still uses the older detailed card style.
 
 ## 9. Adding or changing a card
 

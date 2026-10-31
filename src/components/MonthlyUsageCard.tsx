@@ -1,8 +1,7 @@
 import {AppText as Text} from './AppText';
-import {AnimatedMetric} from './Motion';
 import {LoadingState} from './LoadingState';
-import {cardStyles} from '../styles/cards';
-import { AppIcon } from './AppIcon';
+import { PageCard, pageCardStyles as h } from './PageCard';
+import { Chip, Value, type GlanceCard } from './WidgetGlance';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ElectricityAgreement } from '../hooks/useElectricityAgreements';
@@ -12,10 +11,11 @@ import { colors } from '../styles/theme';
 import { usageToday } from '../utils/usagePeriods';
 import { midnight } from '../services/consumption-data.mjs';
 
-type Props = { data: ElectricityUsage | null; currentMonthDays: ElectricityUsage | null; previousMonthDays: ElectricityUsage | null; loading: boolean; error: string; agreements: ElectricityAgreement[]; gridSupplier: GridSupplier };
+type Props = { live?: GlanceCard; now?: number; data: ElectricityUsage | null; currentMonthDays: ElectricityUsage | null; previousMonthDays: ElectricityUsage | null; loading: boolean; error: string; agreements: ElectricityAgreement[]; gridSupplier: GridSupplier };
 const number = (value: number, digits = 0) => new Intl.NumberFormat('da-DK', { maximumFractionDigits: digits }).format(value);
 const monthFormatter = new Intl.DateTimeFormat('da-DK', { month: 'long', timeZone: 'Europe/Copenhagen' });
 const dateFormatter = new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Copenhagen' });
+const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 const monthName = (at: string) => monthFormatter.format(new Date(at));
 const localDate = (at: string) => dateFormatter.format(new Date(at));
 const localMonth = (at: string) => localDate(at).slice(0, 7);
@@ -25,7 +25,7 @@ const firstOfMonth = (date: string, offset: number) => {
   return value.toISOString().slice(0, 10);
 };
 
-export function MonthlyUsageCard({ data, currentMonthDays, previousMonthDays, loading, error, agreements, gridSupplier }: Props) {
+export function MonthlyUsageCard({ live, now = Date.now(), data, currentMonthDays, previousMonthDays, loading, error, agreements, gridSupplier }: Props) {
   const currentStart = firstOfMonth(usageToday(), -1);
   const liveStart = firstOfMonth(usageToday(), 0);
   const [snapshot,setSnapshot]=useState<{key:string;prices:PricePoint[]}>({key:'',prices:[]});
@@ -58,13 +58,6 @@ export function MonthlyUsageCard({ data, currentMonthDays, previousMonthDays, lo
     return days ? { days, difference: liveKwh - priorKwh, percentage: priorKwh ? (liveKwh - priorKwh) / priorKwh * 100 : liveKwh === 0 ? 0 : null } : null;
   }, [currentMonthDays, previousMonthDays, currentStart, liveStart]);
   const percentage = comparison?.percentage ?? null;
-  const difference = comparison?.difference ?? null;
-  const badgeTone = percentage !== null && percentage > 5
-    ? { backgroundColor: '#FCE8E6', color: '#B94138', icon: 'arrow-up-right' as const }
-    : percentage !== null && percentage < -5
-      ? { backgroundColor: '#E5F3E8', color: '#28783D', icon: 'arrow-down-right' as const }
-      : { backgroundColor: colors.primarySoft, color: colors.primary, icon: 'minus' as const };
-  const monthComparison = `${monthName(`${liveStart}T12:00:00Z`).slice(0, 3)}–${monthName(`${currentStart}T12:00:00Z`).slice(0, 3)}`;
   // Group public prices once, independently of arriving household readings.
   const priceDays = useMemo(() => {
     const start = Date.parse(midnight(currentStart));
@@ -111,38 +104,39 @@ export function MonthlyUsageCard({ data, currentMonthDays, previousMonthDays, lo
     return total;
   }, [usable, currentKwh, currentStart, agreements, priceDays, previousMonthDays]);
 
-  return <View style={[s.card, { backgroundColor: colors.white }]}>
-    <View style={s.top}>
-      <Text style={s.label}>Samlet forbrug i {monthName(`${currentStart}T12:00:00Z`)}</Text>
-      {percentage !== null ? <View style={[s.badge, { backgroundColor: badgeTone.backgroundColor }]}><AppIcon name={badgeTone.icon} size={14} color={badgeTone.color} /><Text style={[s.badgeText, { color: badgeTone.color }]}>{monthName(`${liveStart}T12:00:00Z`).slice(0, 3)} {Math.round(percentage) > 0 ? '+' : ''}{Math.round(percentage)} %</Text></View> : null}
+  // The current month first: used so far, against the same days last month, and where it ends.
+  const liveDays = live?.through ? Number(live.through.slice(-2)) : 0;
+  const ref = live?.through ? new Date(`${live.through}T12:00:00Z`) : new Date(now);
+  const monthDays = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth() + 1, 0)).getUTCDate();
+  const lastName = monthName(`${currentStart}T12:00:00Z`);
+  const verdict = percentage === null ? null : Math.abs(percentage) <= 5 ? { text: `Som i ${lastName}`, tone: undefined, icon: 'check' as const }
+    : { text: `${Math.round(Math.abs(percentage))} % ${percentage > 0 ? 'over' : 'under'} ${lastName}`, tone: percentage > 0 ? 'high' as const : 'low' as const, icon: percentage > 0 ? 'arrow-up-right' as const : 'arrow-down-right' as const };
+  const lastMonth = usable ? <Text style={h.secondary}>{capital(lastName)}: {number(currentKwh!, 0)}{' '}kWh{estimate === null ? '' : `, ca. ${number(estimate)} kr`}</Text> : null;
+  if (live?.kwh !== undefined && liveDays) return <PageCard testID="el-month" icon="calendar" title={capital(monthName(`${live.through}T12:00:00Z`))}>
+    <Value metric={live.metric ?? number(live.kwh, 1)} unit="kWh" tiny />
+    {verdict ? <Chip icon={verdict.icon} tone={verdict.tone} text={verdict.text} /> : null}
+    <View accessible accessibilityLabel={`Målt til og med dag ${liveDays} af ${monthDays}`} style={s.between}>
+      <View style={s.track}><View style={[s.trackFill, { width: `${liveDays / monthDays * 100}%` }]} /></View>
+      <Text style={s.trackLabel}>{monthDays - liveDays} dage tilbage</Text>
     </View>
-    {usable ? <View style={s.totalRow}><AnimatedMetric style={s.total} value={number(currentKwh!,1)}/><Text style={s.unit}>kWh</Text></View>
-      : loading ? <LoadingState label="Henter månedens forbrug…" />
-      : <Text style={s.missing}>Månedens målinger er endnu ikke komplette.</Text>}
-    {usable ? <View style={s.details}>
-      <View style={s.detailColumn}><Text style={s.detailLabel}>Estimeret pris</Text><Text style={s.price}>{estimate === null ? '—' : number(estimate)} <Text style={s.priceUnit}>kr.</Text></Text></View>
-      <View style={s.detailColumn}><Text style={s.detailLabel}>{monthComparison} · 1.–{comparison?.days ?? '…'}.</Text><Text style={s.comparison}>{difference === null ? 'Afventer målinger' : difference === 0 ? 'Samme forbrug' : `${number(Math.abs(difference), 1)} kWh ${difference < 0 ? 'mindre' : 'mere'}`}</Text></View>
-    </View> : null}
+    {live.forecast ? <Text style={h.secondary}>Fortsætter du sådan, ender du på ca. {number(live.forecast, 0)}{' '}kWh.</Text> : live.warning ? <Text style={h.secondary}>Nogle dage mangler endnu fra Eloverblik.</Text> : null}
+    {lastMonth ? <View style={s.divider}>{lastMonth}</View> : null}
+  </PageCard>;
+  return <PageCard testID="el-month" icon="calendar" title={capital(lastName)}>
+    {usable ? <>
+      <Value metric={number(currentKwh!, 1)} unit="kWh" tiny />
+      {estimate !== null ? <Text style={h.secondary}>Ca. {number(estimate)}{' '}kr med din elaftale</Text> : null}
+    </> : loading ? <LoadingState label="Henter månedens forbrug" rows={2} />
+      : <Text style={h.secondary}>Månedens målinger er ikke komplette endnu.</Text>}
     {error && !usable ? <Text style={s.error}>{error}</Text> : null}
-  </View>;
+  </PageCard>;
 }
 
 const s = StyleSheet.create({
-  card: cardStyles.card,
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap:'wrap', gap: 12 },
-  label: {...cardStyles.title,flex:1},
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: colors.primarySoft, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 },
-  badgeText: { fontFamily: 'Nunito_700Bold', fontSize: 12, color: colors.primaryPressed },
-  totalRow: { flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 4 },
-  total: cardStyles.metric,
-  unit: { fontFamily: 'Nunito_700Bold', fontSize: 19, color: colors.ink },
-  loading: { marginVertical: 20 },
-  missing: {...cardStyles.note,marginTop:16},
-  details: { flexDirection: 'row', gap:16, borderRadius: 17, backgroundColor: 'rgba(203,216,255,0.4)', padding: 14, marginTop: 18 },
-  detailColumn: { flex: 1 },
-  detailLabel: cardStyles.label,
-  price: { fontFamily: 'Nunito_700Bold', color: colors.ink, fontSize: 23, marginTop: 2, letterSpacing: -0.5 },
-  priceUnit: { fontFamily: 'Nunito_400Regular', fontSize: 12 },
-  comparison: { fontFamily: 'Nunito_700Bold', color: colors.primaryPressed, fontSize: 13, lineHeight: 18, marginTop: 6 },
-  error: { fontFamily: 'Nunito_400Regular', color: colors.coral, fontSize:12, marginTop: 8 },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.paper, overflow: 'hidden' },
+  trackFill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  trackLabel: { fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.muted, fontVariant: ['tabular-nums'] },
+  divider: { paddingTop: 12, marginTop: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  error: { fontFamily: 'Nunito_600SemiBold', color: colors.error, fontSize: 14, lineHeight: 20 },
 });

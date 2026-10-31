@@ -32,6 +32,8 @@ window.data = {
 };
 window.now = now;
 window.loadingView = new URLSearchParams(location.search).has('loading');
+// Not connected to Eloverblik: the usage cards show grey preview bars and a connect button.
+if (new URLSearchParams(location.search).has('disconnected')) for (const id of ['latest','month','budget','usageChart']) window.data[id] = {value:'—',detail:'',metric:'—',disconnected:true};
 `;
 const beforeShell = `
 import {PinnedElectricityWidgets} from './src/components/ElectricityWidgets';
@@ -56,7 +58,8 @@ function Screen(){const preferences=useElectricityWidgets('fixture','house');
 `;
 const entry = shared + (variant === 'after' ? afterShell : beforeShell) + `
 const metrics={frame:{x:0,y:0,width:390,height:844},insets:{top:47,left:0,right:0,bottom:34}};
-createRoot(document.getElementById('root')).render(<SafeAreaProvider initialMetrics={metrics}><Screen/></SafeAreaProvider>);`;
+import {DashboardViewStateProvider} from './src/hooks/useDashboardViewState';
+createRoot(document.getElementById('root')).render(<SafeAreaProvider initialMetrics={metrics}><DashboardViewStateProvider><Screen/></DashboardViewStateProvider></SafeAreaProvider>);`;
 const fixture = `
 const ids=['price','priceChart','latest','month','cheapest','budget'];
 window.widgetStorage=JSON.stringify({dashboard:ids,electricity:[],appearances:{latest:{background:'default',text:'auto',size:'tiny'},month:{background:'default',text:'auto',size:'tiny'}}});
@@ -114,6 +117,12 @@ try{
   // Loading view with skeletons.
   const loadingPage=await context.newPage(); await loadingPage.goto(origin+'/?loading=1'); await loadingPage.waitForTimeout(900);
   await loadingPage.screenshot({path:`${outDir}/${variant}-loading.png`});
+  const offPage=await context.newPage(); offPage.on('pageerror',e=>errors.push(e.message));
+  await offPage.goto(origin+'/?disconnected=1'); await offPage.getByTestId('electricity-widget-priceChart').waitFor(); await offPage.waitForTimeout(800);
+  const offFull=await offPage.evaluate(()=>{const s=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).overflowY==='auto'||getComputedStyle(d).overflowY==='scroll');return s?s.scrollHeight:844;});
+  await offPage.setViewportSize({width:390,height:Math.min(4000,offFull+140)}); await offPage.waitForTimeout(400);
+  await offPage.screenshot({path:`${outDir}/${variant}-disconnected.png`});
+  interaction.connectButtons=await offPage.getByRole('button',{name:'Forbind Eloverblik'}).count();
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   console.log(JSON.stringify({variant,errors,overflow,fullHeight:full,interaction}));
 }finally{await browser.close();server.close();}

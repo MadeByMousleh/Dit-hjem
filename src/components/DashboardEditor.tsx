@@ -8,6 +8,7 @@ import { defaultPriceLimits, parsePriceLimit, validPriceLimits } from '../utils/
 import { defaultWidgetAppearance, fixedSizeWidget, widgetBackgrounds, widgetSize, type WidgetAppearance } from '../utils/widgetAppearance';
 import { electricityWidgetIds, type ElectricityWidgetId } from '../utils/electricityWidgets';
 import type { useElectricityWidgets } from '../hooks/useElectricityWidgets';
+import { useFeatureFlags } from '../hooks/useFeatureFlags';
 
 // Edit mode for the dashboard: one plain list, one sheet per card with only the choices that card has.
 const cards: Record<ElectricityWidgetId, { name: string; icon: AppIconName; about: string }> = {
@@ -127,14 +128,16 @@ function CardSheet({ id, preferences, onClose }: { id: ElectricityWidgetId; pref
 
 export function DashboardEditor({ preferences }: { preferences: Preferences }) {
   const [open, setOpen] = useState<ElectricityWidgetId | null>(null);
-  const pinned = preferences.pins.dashboard;
-  const available = electricityWidgetIds.filter(id => !pinned.includes(id));
+  const { hiddenWidgets } = useFeatureFlags();
+  const pinned = preferences.pins.dashboard.filter(id => !hiddenWidgets.includes(id));
+  const available = electricityWidgetIds.filter(id => !preferences.pins.dashboard.includes(id) && !hiddenWidgets.includes(id));
   const disabled = !preferences.ready || preferences.saving;
   const move = (index: number, step: -1 | 1) => {
     const order = [...pinned], target = index + step;
     if (target < 0 || target >= order.length) return;
     [order[index], order[target]] = [order[target]!, order[index]!];
-    void preferences.reorder('dashboard', order);
+    // Hidden cards keep their place at the end, so the saved order stays complete.
+    void preferences.reorder('dashboard', [...order, ...preferences.pins.dashboard.filter(id => hiddenWidgets.includes(id))]);
   };
   return <View style={s.editor}>
     {preferences.error ? <Text accessibilityRole="alert" style={s.error}>{preferences.error}</Text> : null}

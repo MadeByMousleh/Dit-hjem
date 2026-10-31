@@ -3,6 +3,7 @@ import {ActivityIndicator,Alert,TextInput,View} from 'react-native';
 import {AppText as Text} from './AppText';
 import {HapticPressable as Pressable} from './HapticPressable';
 import {useHouseholdSession} from '../hooks/useHouseholdSession';
+import {heatingEnabled} from '../utils/featureFlags';
 import {familyRequest,syncFamilyHome,type FamilyState} from '../services/family';
 import {cardStyles} from '../styles/cards';
 import {colors} from '../styles/theme';
@@ -21,7 +22,7 @@ export function FamilyPage(){
   {!data&&!error?<ActivityIndicator color={colors.primary}/>:null}
   {data?.canManage?<View style={[cardStyles.card,{marginBottom:0,gap:12}]}>
    <Text style={cardStyles.title}>Inviter et familiemedlem</Text>
-   <Text style={cardStyles.note}>I deler boligoplysninger, el- og varmeforbrug samt fælles plantegninger. Hver person har sin egen konto; navn og e-mail vises i medlemsoversigten. Adgang kræver accept.</Text>
+   <Text style={cardStyles.note}>I deler boligoplysninger, {heatingEnabled(auth.session?.user)?'el- og varmeforbrug':'elforbrug'} samt fælles plantegninger. Hver person har sin egen konto; navn og e-mail vises i medlemsoversigten. Adgang kræver accept.</Text>
    <TextInput accessibilityLabel="Familiemedlemmets e-mail" value={email} onChangeText={setEmail} placeholder="E-mailadresse" placeholderTextColor={colors.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} editable={!busy} style={{minHeight:48,paddingHorizontal:14,borderWidth:1,borderColor:colors.line,borderRadius:12,color:colors.ink,fontFamily:'Nunito_400Regular',backgroundColor:colors.white}}/>
    <Pressable accessibilityRole="button" disabled={busy||!email.trim()} onPress={()=>void action('invite',{email})} style={{minHeight:48,justifyContent:'center',alignItems:'center',borderRadius:14,backgroundColor:colors.primary,opacity:busy||!email.trim()?0.5:1}}><Text style={{fontFamily:'Nunito_700Bold',color:colors.white}}>Send invitation</Text></Pressable>
   </View>:null}

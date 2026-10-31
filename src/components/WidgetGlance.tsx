@@ -10,6 +10,7 @@ import { bestWindow, dashboardMessage, partOfDay, priceAdvice } from '../utils/p
 export { dashboardMessage };
 import type { PricePoint } from '../prices';
 import type { ElectricityWidgetId } from '../utils/electricityWidgets';
+import { KETTLE_KWH } from '../utils/electricityAdvice';
 
 // Dashboard "glance" widgets: one title, one big value and one picture that explains itself.
 type Level = 'low' | 'medium' | 'high';
@@ -30,7 +31,7 @@ const levelStrong = { low: chartPalette.selectedCheap, medium: chartPalette.sele
 // Text versions are darker so they pass 4.5:1 on white and on the light grey chips.
 const levelInk = { low: '#1F6B45', medium: '#7A5300', high: '#A1201A' } as const;
 // A full electric kettle (1 litre from tap to boil) uses about 0.1 kWh.
-const kettleKwh = 0.1;
+const kettleKwh = KETTLE_KWH;
 
 export function todayHours(points: PricePoint[], now: number, limits: PriceLimits) {
   const today = dayKey.format(now), sums = new Map<number, { total: number; count: number }>();

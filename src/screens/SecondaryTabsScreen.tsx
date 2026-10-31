@@ -11,19 +11,14 @@ import { BackHandler, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TeslaDetailsPage } from "../components/TeslaDetailsPage";
 import { ChargerEntry, ChargerPage } from '../components/ChargerPage';
-import { ElectricityUsageCard } from "../components/ElectricityUsageCard";
-import { ElectricityDetailsCard } from '../components/ElectricityDetailsCard';
-import { ElectricityPriceShareCard } from '../components/ElectricityPriceShareCard';
-import { ElectricityPatternsCard } from '../components/ElectricityPatternsCard';
 import { useElectricityUsage } from "../hooks/useElectricityUsage";
 import { FamilyPlanner } from "../components/FamilyPlanner";
 import { AddressSuggestion } from "../addresses";
 import { EvModel } from "../evData";
 import { GridSupplier, PricePoint } from "../prices";
 import { TeslaVehicle } from "../types/app";
-import { ElectricityPriceCard } from "../components/ElectricityPriceCard";
-import { MonthlyUsageCard } from "../components/MonthlyUsageCard";
 import { HeatingPage } from '../components/HeatingPage';
+import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { ProfilePage } from '../components/ProfilePage';
 import { useRememberedScroll } from '../hooks/useRememberedScroll';
 import type { LowPriceAlertStatus } from '../hooks/useLowPriceAlert';
@@ -32,7 +27,8 @@ import type { ConsumptionBudgetAlertStatus } from '../hooks/useConsumptionBudget
 import type { ChargingWindowAlertStatus } from '../hooks/useChargingWindowAlert';
 import type { ConsumptionBudgetUnit } from '../services/low-price-alert';
 import type { useElectricityWidgets } from '../hooks/useElectricityWidgets';
-import { WidgetsEntry, ElectricityWidgetsPage, PinnedElectricityWidgets, type ElectricityWidgetData } from '../components/ElectricityWidgets';
+import { ElectricityWidgetsPage, type ElectricityWidgetData } from '../components/ElectricityWidgets';
+import { ElectricityPage } from '../components/ElectricityPage';
 import { SmartThingsEntry, SmartThingsPage } from '../components/SmartThingsPage';
 import type { useSmartThingsConnection } from '../hooks/useSmartThingsConnection';
 
@@ -107,6 +103,8 @@ type SecondaryTabScreenProps = {
 export function SecondaryTabScreen(props: SecondaryTabScreenProps) {
   const { setActiveTab, openWidget, widgetDestination } = useDashboardViewState();
   const [priceScrubbing, setPriceScrubbing] = useState(false);
+  // Varme is hidden unless the user has the heating flag; an old link to it lands on Mit hjem.
+  const flags = useFeatureFlags();
   useEffect(() => {
     if (props.activeTab === 'home' || props.activeTab === 'profile' || props.activeTab === 'property') return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -197,7 +195,6 @@ export function SecondaryTabScreen(props: SecondaryTabScreenProps) {
     chargingDurationHours={chargingDurationHours} chargingReadyByHour={chargingReadyByHour} setChargingWindow={setChargingWindow}
     monthlyEnergySummaryAlerts={monthlyEnergySummaryAlerts} setMonthlyEnergySummaryAlerts={setMonthlyEnergySummaryAlerts} monthlyEnergySummaryHour={monthlyEnergySummaryHour} setMonthlyEnergySummary={setMonthlyEnergySummary} navigation={navigation} />;
 
-  const usageCard = <ElectricityUsageCard {...electricityUsage} prices={prices} gridSupplierName={selectedSupplier?.name} gridSupplier={selectedSupplier} onScrubChange={setPriceScrubbing} />;
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <StatusBar style="dark" />
@@ -212,21 +209,11 @@ export function SecondaryTabScreen(props: SecondaryTabScreenProps) {
           {activeTab === 'waste' ? props.wasteContent : null}
           {activeTab === 'family'?<FamilyPage/>:null}
           {activeTab === 'home' ? <HomeCategories onSelect={setActiveTab} /> : null}
-          {activeTab === 'electricity' ? <Text style={{ fontFamily: 'Nunito_600SemiBold', fontSize: 30, color: colors.ink, marginBottom: 16 }}>El</Text> : null}
           {activeTab === "electricity" ? (
-            <>
-              {electricityUsage.connected === true || electricityUsage.monthlyUsage?.points.some(point=>point.kwh!=null) ? <MonthlyUsageCard data={electricityUsage.monthlyUsage} currentMonthDays={electricityUsage.currentMonthDays} previousMonthDays={electricityUsage.previousMonthDays} loading={electricityUsage.monthlyLoading} error={electricityUsage.monthlyError} agreements={electricityUsage.agreements.records} gridSupplier={selectedSupplier} /> : null}
-              {usageCard}
-              {electricityUsage.auth.householdId ? <ElectricityPatternsCard key={`${electricityUsage.auth.session?.user.id}:${electricityUsage.auth.householdId}`} now={now} onScrubChange={setPriceScrubbing} /> : null}
-              {electricityUsage.auth.householdId ? <ElectricityPriceShareCard key={`price-share:${electricityUsage.auth.session?.user.id}:${electricityUsage.auth.householdId}`} supplier={selectedSupplier} now={now} /> : null}
-              <PinnedElectricityWidgets location="electricity" preferences={props.widgetPreferences} data={props.widgetData} onManage={() => setActiveTab('electricity-widgets')} onOpen={openWidget} />
-              <ElectricityPriceCard key={electricityUsage.auth.householdId} householdId={electricityUsage.auth.householdId} agreements={electricityUsage.agreements} />
-              <ElectricityDetailsCard meters={electricityUsage.meters} />
-              <WidgetsEntry onOpen={() => setActiveTab('electricity-widgets')} />
-            </>
+            <ElectricityPage usage={electricityUsage} prices={prices} supplier={selectedSupplier} now={now} widgetData={props.widgetData} widgetPreferences={props.widgetPreferences} onScrubChange={setPriceScrubbing} onOpenWidgets={() => setActiveTab('electricity-widgets')} onOpenWidget={openWidget} />
           ) : activeTab === "utilities" ? (
             <>
-              <HeatingPage key={`heat-${electricityUsage.auth.householdId}`} />
+              {flags.heating ? <HeatingPage key={`heat-${electricityUsage.auth.householdId}`} /> : <HomeCategories onSelect={setActiveTab} />}
             </>
           ) : activeTab === "car" ? (
             <>
