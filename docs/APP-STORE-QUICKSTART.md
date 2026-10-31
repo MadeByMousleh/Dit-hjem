@@ -1,4 +1,4 @@
-Current release candidate: **1.0.148**, iOS143 / Android140. See [verified build and upload status](STORE-RELEASE-1.0.148.md). The preparation records below describe earlier builds. Danish is now the sole active Apple storefront locale.
+Current release candidate: **1.0.150**, iOS144 / Android141. See [verified build and upload status](STORE-RELEASE-1.0.150.md). The preparation records below describe earlier builds. Danish is now the sole active Apple storefront locale.
 
 # iPhone preparation, 30 October 2026
 

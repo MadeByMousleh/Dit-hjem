@@ -24,9 +24,11 @@
       "sha256": "f96f0cf7571f97f3c8c72b8b30e4d5541d8b46bffd7295d21b74d49a4d6a5ee4"
     }
   ],
-  "uploaded": false,
+  "uploaded": true,
   "placementMinimumOS": 27,
   "design": "Matching the approved pastel/Fraunces campaign, original landing house, and actual app UI with synthetic consumption",
   "noAdsConfigured": true,
-  "submittedForReview": false
+  "submittedForReview": false,
+  "placedInDraft": true,
+  "appleVerifiedAt": "2026-10-31T16:18:16.709Z"
 }

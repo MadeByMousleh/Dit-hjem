@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-10-30T11:46:39.919Z",
+  "checkedAt": "2026-10-31T16:18:16.709Z",
   "appId": "6828168607",
   "versionId": "96e48a4c-a278-4a89-ba8f-e3eddea04fc2",
-  "version": "1.0.148",
+  "version": "1.0.150",
   "locale": "da",
   "primaryLocale": "da",
   "records": [
@@ -16,10 +16,10 @@
       "bytes": 2768329,
       "sha256": "5b7a5421cd604b552d6ccc61495c8c1308981bef4919a55f6cdbdbece00a9cfe",
       "appleImageId": "69c00019-6fd9-859f-801b-4ac6964d4e0a",
-      "applePlacementId": "54800019-6fd9-859f-8f01-badb525a4448",
-      "applePlacementState": "ACTIVE",
       "appleAssetState": "PREPARE_FOR_SUBMISSION",
-      "appleSpecId": "1eb43b80-e0b7-4d96-bd32-47a42a8c5fed"
+      "appleSpecId": "1eb43b80-e0b7-4d96-bd32-47a42a8c5fed",
+      "applePlacementId": "54800019-6fd9-859f-8f01-badb525a4448",
+      "applePlacementState": "ACTIVE"
     },
     {
       "file": "store/app-store-creative/da/search-da.png",
@@ -28,17 +28,16 @@
       "locale": "da",
       "placementType": "APP_STORE_SEARCH_RESULTS_ASSET",
       "placementGroup": "DEFAULT_PROFILE",
-      "bytes": 4697221,
-      "sha256": "09cec7a61b7127e04a529d637562cdb8731c53a8423710db9f523b18fcfbee71",
-      "appleImageId": "21800019-6fd9-859f-8038-824d23524a3a",
-      "applePlacementId": "77800019-6fd9-859f-8f35-ed5b2efbe1ff",
-      "applePlacementState": "ACTIVE",
+      "bytes": 4713405,
+      "sha256": "f96f0cf7571f97f3c8c72b8b30e4d5541d8b46bffd7295d21b74d49a4d6a5ee4",
+      "appleImageId": "9fc00019-6fd9-859f-8020-1404866747be",
       "appleAssetState": "PREPARE_FOR_SUBMISSION",
-      "appleSpecId": "d2ffa3b7-6c55-5cdf-8512-229d92791333"
+      "appleSpecId": "d2ffa3b7-6c55-5cdf-8512-229d92791333",
+      "applePlacementId": "3f800019-6fd9-859f-8f10-46a029a4cb24",
+      "applePlacementState": "ACTIVE"
     }
   ],
   "placedInDraft": true,
-  "allAssetsProcessed": true,
   "submittedForReview": false,
   "publiclyPublished": false,
   "adsConfigured": false

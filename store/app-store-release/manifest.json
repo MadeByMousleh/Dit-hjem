@@ -6,7 +6,7 @@
   "syntheticData": true,
   "fictionalDisplayEmail": "demo@example.com",
   "nativeDeviceVerified": false,
-  "uploaded": false,
+  "uploaded": true,
   "assets": [
     {
       "file": "store/app-store-release/da/iphone-6.9/01-overblik.png",
@@ -728,5 +728,7 @@
       "sha256": "c1bf15b9f2a56bb32a4f0b576837e4551029a1f85217e98731fcc9038b0ceab6",
       "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
     }
-  ]
+  ],
+  "appleAllComplete": true,
+  "appleVerifiedAt": "2026-10-31T16:15:21.027Z"
 }

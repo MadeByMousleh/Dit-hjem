@@ -1,495 +1,252 @@
 {
-  "checkedAt": "2026-10-30T08:59:40.361Z",
+  "checkedAt": "2026-10-31T16:15:21.027Z",
   "appId": "6828168607",
   "versionId": "96e48a4c-a278-4a89-ba8f-e3eddea04fc2",
-  "version": "1.0.147",
-  "images": 60,
-  "sets": 10,
-  "completed": 60,
-  "orderedSets": 10,
+  "version": "1.0.150",
+  "images": 30,
+  "sets": 5,
   "allComplete": true,
-  "pending": [],
   "nativeDeviceVerified": false,
   "records": [
     {
-      "id": "14c00019-6fd9-859f-8009-d42f6988e46a",
-      "name": "huslyg-campaign-da-ipad-13-01-overblik-2a94a80d9c.png",
-      "file": "store/app-store-release/da/ipad-13/01-overblik.png",
-      "sha256": "2a94a80d9c50a99697c13d87484628e6cdd4647025e9940ac5c41cdc723665e5",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_3GEN_129"
-    },
-    {
-      "id": "58c00019-6fd9-859f-8036-e675f8034a98",
-      "name": "huslyg-campaign-da-ipad-13-03-forbrug-8913b35a07.png",
-      "file": "store/app-store-release/da/ipad-13/03-forbrug.png",
-      "sha256": "8913b35a07fb9404af2c322c9e848cbbd1be936ad029986d6af513584308353e",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_3GEN_129"
-    },
-    {
-      "id": "e1800019-6fd9-859f-800a-64b3abfa4cdc",
-      "name": "huslyg-campaign-da-ipad-13-02-elpriser-ab352d72db.png",
-      "file": "store/app-store-release/da/ipad-13/02-elpriser.png",
-      "sha256": "ab352d72dbe2ad36d626d672235262f3606f0185bcf9ad5ec3c27b96469a6421",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_3GEN_129"
-    },
-    {
-      "id": "17400019-6fd9-859f-802f-67da5cab869e",
-      "name": "huslyg-campaign-da-ipad-13-05-familie-6fda1db6f0.png",
-      "file": "store/app-store-release/da/ipad-13/05-familie.png",
-      "sha256": "6fda1db6f0d1465a41780c1a5d696f7517f7ab2d80171b8416e03be0b0af9fb1",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_3GEN_129"
-    },
-    {
-      "id": "09c00019-6fd9-859f-8021-4a3e19c62c4c",
-      "name": "huslyg-campaign-da-ipad-13-04-widgets-8e130f08d1.png",
-      "file": "store/app-store-release/da/ipad-13/04-widgets.png",
-      "sha256": "8e130f08d13f468646c7a841e458b1273818259a6bd2c6a87102708999494549",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_3GEN_129"
-    },
-    {
-      "id": "a9400019-6fd9-859f-8008-1a6cfdbdff2b",
-      "name": "huslyg-campaign-da-ipad-13-06-dine-data-5aca909e2a.png",
-      "file": "store/app-store-release/da/ipad-13/06-dine-data.png",
-      "sha256": "5aca909e2a0af702374c0985e0a21e59dd9b85a1f63aafbbb5fe8ca0ab4b3eaa",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_3GEN_129"
-    },
-    {
-      "id": "70c00019-6fd9-859f-802d-3808937742ba",
-      "name": "huslyg-campaign-da-ipad-12.9-03-forbrug-e6cd0e0012.png",
-      "file": "store/app-store-release/da/ipad-12.9/03-forbrug.png",
-      "sha256": "e6cd0e00124e3496418ebb3d9577387999e5a2678e15e72b942b691cef021b35",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_129"
-    },
-    {
-      "id": "38800019-6fd9-859f-803d-1c62b6b3760d",
-      "name": "huslyg-campaign-da-ipad-12.9-02-elpriser-de20b476f9.png",
-      "file": "store/app-store-release/da/ipad-12.9/02-elpriser.png",
-      "sha256": "de20b476f9a16a26ee0b1fc085d5b279797beaf5bc0de3943eaab35b68a88ae7",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_129"
-    },
-    {
-      "id": "bdc00019-6fd9-859f-800d-ffef0b317389",
-      "name": "huslyg-campaign-da-ipad-12.9-01-overblik-63ff375e94.png",
-      "file": "store/app-store-release/da/ipad-12.9/01-overblik.png",
-      "sha256": "63ff375e9490d230e9577f3ba0a621093eff63c78e08597f414041108c413de5",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_129"
-    },
-    {
-      "id": "93000019-6fd9-859f-800a-d8036087d892",
-      "name": "huslyg-campaign-da-ipad-12.9-06-dine-data-a9d44f250c.png",
-      "file": "store/app-store-release/da/ipad-12.9/06-dine-data.png",
-      "sha256": "a9d44f250c4884d9c11b04621dffd0876cad5099dc858049c2604fec9b2b5758",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_129"
-    },
-    {
-      "id": "f5c00019-6fd9-859f-800b-889e97b794f0",
-      "name": "huslyg-campaign-da-ipad-12.9-05-familie-5002fcd279.png",
-      "file": "store/app-store-release/da/ipad-12.9/05-familie.png",
-      "sha256": "5002fcd279a388082ba2256514c1c54f0449d83be5d8ced104b267e37b06906f",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_129"
-    },
-    {
-      "id": "18800019-6fd9-859f-8029-9b5c242ee616",
-      "name": "huslyg-campaign-da-ipad-12.9-04-widgets-4b21d88169.png",
-      "file": "store/app-store-release/da/ipad-12.9/04-widgets.png",
-      "sha256": "4b21d881692f67cb2e6aabf1fab990190f441eb25fef278bb6d464e6a0c2bb9e",
-      "locale": "da",
-      "display": "APP_IPAD_PRO_129"
-    },
-    {
-      "id": "c9000019-6fd9-859f-803f-ee3ebe517551",
-      "name": "huslyg-campaign-da-iphone-6.9-03-forbrug-c0a358767c.png",
-      "file": "store/app-store-release/da/iphone-6.9/03-forbrug.png",
-      "sha256": "c0a358767c7f629787614efb8bf03dc6c485f97cc3ba7587deb33cbe20d45bb8",
-      "locale": "da",
-      "display": "APP_IPHONE_67"
-    },
-    {
-      "id": "0d400019-6fd9-859f-8035-ee68ee120406",
-      "name": "huslyg-campaign-da-iphone-6.9-02-elpriser-abf77c386f.png",
+      "id": "9c000019-6fd9-859f-802a-5b5c661c3b19",
+      "name": "huslyg-campaign-da-iphone-6.9-02-elpriser-1b816270d7.png",
       "file": "store/app-store-release/da/iphone-6.9/02-elpriser.png",
-      "sha256": "abf77c386fddf2810a0eaf4129577e5532131883154d35046694b951e1457c17",
+      "sha256": "1b816270d72f754897bc8a388e59e5a7dc72ed90ba9d788927c747f0bda2a0f2",
       "locale": "da",
       "display": "APP_IPHONE_67"
     },
     {
-      "id": "de800019-6fd9-859f-8004-6832af8e7969",
-      "name": "huslyg-campaign-da-iphone-6.9-01-overblik-2dcc9f0bc6.png",
+      "id": "ef800019-6fd9-859f-8015-0d46b9605e76",
+      "name": "huslyg-campaign-da-iphone-6.9-01-overblik-0be347aafe.png",
       "file": "store/app-store-release/da/iphone-6.9/01-overblik.png",
-      "sha256": "2dcc9f0bc6986bba9cd5c9846ce8f1c483be583806706cb7043ffebe628b088c",
+      "sha256": "0be347aafe83781f6ec1236f7fee92de828fd072d9ff162675e9e29903e1e464",
       "locale": "da",
       "display": "APP_IPHONE_67"
     },
     {
-      "id": "fd000019-6fd9-859f-8003-3e9ce014062f",
-      "name": "huslyg-campaign-da-iphone-6.9-06-dine-data-d6f9112a35.png",
-      "file": "store/app-store-release/da/iphone-6.9/06-dine-data.png",
-      "sha256": "d6f9112a35513722956e7fd0259c456a5201cd1bf211733c814aecf822064b76",
+      "id": "31800019-6fd9-859f-801e-aa625d0ce545",
+      "name": "huslyg-campaign-da-iphone-6.9-03-forbrug-cb60f0c912.png",
+      "file": "store/app-store-release/da/iphone-6.9/03-forbrug.png",
+      "sha256": "cb60f0c912b9deb505398da72a03de1b681e9d237ec5d830cf638d24fcd1c7d7",
       "locale": "da",
       "display": "APP_IPHONE_67"
     },
     {
-      "id": "3b800019-6fd9-859f-803e-0127915220b3",
-      "name": "huslyg-campaign-da-iphone-6.9-04-widgets-7dc84a389e.png",
+      "id": "1fc00019-6fd9-859f-801c-e31cdd694b40",
+      "name": "huslyg-campaign-da-iphone-6.9-04-widgets-2cd49beb45.png",
       "file": "store/app-store-release/da/iphone-6.9/04-widgets.png",
-      "sha256": "7dc84a389e112a0f899be410998ed27fa1b47f0dd06afa26232b974a15a77521",
+      "sha256": "2cd49beb455a36bfa0090710f46bad596e6b80e1aaef827b255592b9f0ed9d12",
       "locale": "da",
       "display": "APP_IPHONE_67"
     },
     {
-      "id": "b8c00019-6fd9-859f-8006-f09a35f0ba3b",
-      "name": "huslyg-campaign-da-iphone-6.9-05-familie-4fc00c36d6.png",
+      "id": "c5c00019-6fd9-859f-8018-05edf57b00ea",
+      "name": "huslyg-campaign-da-iphone-6.9-06-dine-data-eb09298233.png",
+      "file": "store/app-store-release/da/iphone-6.9/06-dine-data.png",
+      "sha256": "eb09298233509042ccd11eaa5a7a3e4d8f7416a14648cb06d58b34bebcb38674",
+      "locale": "da",
+      "display": "APP_IPHONE_67"
+    },
+    {
+      "id": "bec00019-6fd9-859f-8012-6411378cf5eb",
+      "name": "huslyg-campaign-da-iphone-6.9-05-familie-8a417cbbd6.png",
       "file": "store/app-store-release/da/iphone-6.9/05-familie.png",
-      "sha256": "4fc00c36d61f37ac884349e1293b03c17561d2e507bc05004658b23283986523",
+      "sha256": "8a417cbbd670b1cc9257971cc7dcaf7e4a9fad626b6ea2424998f165696cad84",
       "locale": "da",
       "display": "APP_IPHONE_67"
     },
     {
-      "id": "a7c00019-6fd9-859f-8030-bd5815fb2bdb",
-      "name": "huslyg-campaign-da-iphone-6.5-02-elpriser-83a94a9952.png",
-      "file": "store/app-store-release/da/iphone-6.5/02-elpriser.png",
-      "sha256": "83a94a99524497014a0e37668f83681b183cca05907e64a943f2e918ff6ccebe",
-      "locale": "da",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "61000019-6fd9-859f-801a-bad42d42677b",
-      "name": "huslyg-campaign-da-iphone-6.5-01-overblik-638d4de77b.png",
-      "file": "store/app-store-release/da/iphone-6.5/01-overblik.png",
-      "sha256": "638d4de77bb061db1c133934e58d825e515e393052a26192029fa286c3c6a791",
-      "locale": "da",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "cbc00019-6fd9-859f-8023-d708e642f3bd",
-      "name": "huslyg-campaign-da-iphone-6.5-03-forbrug-dda9575f27.png",
+      "id": "4b400019-6fd9-859f-8000-28648dc569ec",
+      "name": "huslyg-campaign-da-iphone-6.5-03-forbrug-2d059450b6.png",
       "file": "store/app-store-release/da/iphone-6.5/03-forbrug.png",
-      "sha256": "dda9575f27bcce6d5c20196d8c2908609d9880300df834893e12ff19d3df0ff4",
+      "sha256": "2d059450b60e1f58ba6b37f0258b0da868eece69d30843e320431b0398d9bf50",
       "locale": "da",
       "display": "APP_IPHONE_65"
     },
     {
-      "id": "01800019-6fd9-859f-8029-a5f2dccb61c9",
-      "name": "huslyg-campaign-da-iphone-6.5-04-widgets-b720913c2b.png",
+      "id": "36800019-6fd9-859f-8037-1417290c3318",
+      "name": "huslyg-campaign-da-iphone-6.5-02-elpriser-75b389d338.png",
+      "file": "store/app-store-release/da/iphone-6.5/02-elpriser.png",
+      "sha256": "75b389d338b5d3bf6fcd3702252ce7701533364495813b949c9c3ec5dd0044c4",
+      "locale": "da",
+      "display": "APP_IPHONE_65"
+    },
+    {
+      "id": "84c00019-6fd9-859f-8014-924faa238542",
+      "name": "huslyg-campaign-da-iphone-6.5-01-overblik-8e658847c3.png",
+      "file": "store/app-store-release/da/iphone-6.5/01-overblik.png",
+      "sha256": "8e658847c348e00c278d42780c3e37123d9f78ab9f579e58ac10180ec2c92410",
+      "locale": "da",
+      "display": "APP_IPHONE_65"
+    },
+    {
+      "id": "26800019-6fd9-859f-801c-7dc4131f18a2",
+      "name": "huslyg-campaign-da-iphone-6.5-04-widgets-fdd1164158.png",
       "file": "store/app-store-release/da/iphone-6.5/04-widgets.png",
-      "sha256": "b720913c2b8b9c044e0bdfa69c1efe39fc626a7b058e92df554b25ca62a83fbd",
+      "sha256": "fdd11641582ea86ddd9ce342521503211b2b4c56480704306cd416de4412882b",
       "locale": "da",
       "display": "APP_IPHONE_65"
     },
     {
-      "id": "e7400019-6fd9-859f-8009-8c95e7752a15",
-      "name": "huslyg-campaign-da-iphone-6.5-06-dine-data-442e6dab91.png",
-      "file": "store/app-store-release/da/iphone-6.5/06-dine-data.png",
-      "sha256": "442e6dab91c76408852e6034be85581507d4c15d61770bec76de2cb10a3f6397",
-      "locale": "da",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "da400019-6fd9-859f-8010-991d49c41f49",
-      "name": "huslyg-campaign-da-iphone-6.5-05-familie-7481c3e157.png",
+      "id": "37000019-6fd9-859f-800d-330524bf1ee1",
+      "name": "huslyg-campaign-da-iphone-6.5-05-familie-8f2f1a7dc5.png",
       "file": "store/app-store-release/da/iphone-6.5/05-familie.png",
-      "sha256": "7481c3e1575314d44fd008c0353c2765d26b9d19bf3021d505a5601aadfb7fc9",
+      "sha256": "8f2f1a7dc5cecb374d10958983872c2ae643f3212d5acee023d50bfb4f9c5336",
       "locale": "da",
       "display": "APP_IPHONE_65"
     },
     {
-      "id": "c9c00019-6fd9-859f-801f-d3949d55114c",
-      "name": "huslyg-campaign-da-iphone-6.3-01-overblik-7a0f65b20e.png",
+      "id": "8d400019-6fd9-859f-8001-28ac66ddb7c5",
+      "name": "huslyg-campaign-da-iphone-6.5-06-dine-data-999010afa9.png",
+      "file": "store/app-store-release/da/iphone-6.5/06-dine-data.png",
+      "sha256": "999010afa9626a4ee899dd559c4f51fc82f9b62e96117f7f697fec742d937588",
+      "locale": "da",
+      "display": "APP_IPHONE_65"
+    },
+    {
+      "id": "05000019-6fd9-859f-800f-3c3bda5b46c0",
+      "name": "huslyg-campaign-da-iphone-6.3-01-overblik-d4dcc43310.png",
       "file": "store/app-store-release/da/iphone-6.3/01-overblik.png",
-      "sha256": "7a0f65b20e7ab7dfb5f95b108a5a5069c8041b5afe258adb94081a83ef7012d2",
+      "sha256": "d4dcc433102f8779a3594cdc5133ac17b7a5fce9efcf8b64fa948a40f12600fe",
       "locale": "da",
       "display": "APP_IPHONE_61"
     },
     {
-      "id": "81800019-6fd9-859f-8022-9e931a5476a7",
-      "name": "huslyg-campaign-da-iphone-6.3-03-forbrug-ad1d08620a.png",
-      "file": "store/app-store-release/da/iphone-6.3/03-forbrug.png",
-      "sha256": "ad1d08620adac7eb87119da76d95b44355a8e7da1177132d238b7a0c21df9148",
-      "locale": "da",
-      "display": "APP_IPHONE_61"
-    },
-    {
-      "id": "22400019-6fd9-859f-8001-eb1741bd47c7",
-      "name": "huslyg-campaign-da-iphone-6.3-02-elpriser-e161191000.png",
+      "id": "17800019-6fd9-859f-801e-36b77447258d",
+      "name": "huslyg-campaign-da-iphone-6.3-02-elpriser-3e0658b9d7.png",
       "file": "store/app-store-release/da/iphone-6.3/02-elpriser.png",
-      "sha256": "e161191000ec8ae0f99bddc32c50369dffe4d1bbd116b9a1f6053baab973d0c5",
+      "sha256": "3e0658b9d7bf505b9d0060df4f1a1c2952f3bfcf1b69ee74ffa27acf37d8813a",
       "locale": "da",
       "display": "APP_IPHONE_61"
     },
     {
-      "id": "0bc00019-6fd9-859f-8027-3967012f88e9",
-      "name": "huslyg-campaign-da-iphone-6.3-05-familie-db0b395d00.png",
+      "id": "33800019-6fd9-859f-8029-72b871a295cc",
+      "name": "huslyg-campaign-da-iphone-6.3-03-forbrug-4f4f016dc5.png",
+      "file": "store/app-store-release/da/iphone-6.3/03-forbrug.png",
+      "sha256": "4f4f016dc5743dff05c58f03dd8dee4b8b4747837ed09527eaf1b68f8df61e47",
+      "locale": "da",
+      "display": "APP_IPHONE_61"
+    },
+    {
+      "id": "16800019-6fd9-859f-801b-8a6e7b75b3a4",
+      "name": "huslyg-campaign-da-iphone-6.3-05-familie-68abbbef9d.png",
       "file": "store/app-store-release/da/iphone-6.3/05-familie.png",
-      "sha256": "db0b395d00798e16bb5e4caf973aad83c3cc8e6cf57601a5c9dab6d71a31469d",
+      "sha256": "68abbbef9d37a1f4d7651ec3ab07e1cd0d5b21c2b2ceea919f9b2acd4522bd10",
       "locale": "da",
       "display": "APP_IPHONE_61"
     },
     {
-      "id": "17c00019-6fd9-859f-8008-dac0af5754fd",
-      "name": "huslyg-campaign-da-iphone-6.3-04-widgets-a699cc074a.png",
+      "id": "38000019-6fd9-859f-8019-60922f58bc79",
+      "name": "huslyg-campaign-da-iphone-6.3-04-widgets-038927d2a1.png",
       "file": "store/app-store-release/da/iphone-6.3/04-widgets.png",
-      "sha256": "a699cc074a2d6d41231e23d6fae04dd0b20adcd73da57ef5a678023190ff6612",
+      "sha256": "038927d2a1d01c05db5f594b8629bbab2a14d0e52e3931007e7b0e23b581ab0f",
       "locale": "da",
       "display": "APP_IPHONE_61"
     },
     {
-      "id": "c2400019-6fd9-859f-8033-eaba3f3376d4",
-      "name": "huslyg-campaign-da-iphone-6.3-06-dine-data-a9a08e5118.png",
+      "id": "71800019-6fd9-859f-8010-d84844d73a7c",
+      "name": "huslyg-campaign-da-iphone-6.3-06-dine-data-d804c399f6.png",
       "file": "store/app-store-release/da/iphone-6.3/06-dine-data.png",
-      "sha256": "a9a08e5118b22002572503a8822895599e75dff1afa4c9ae8a7b6cdb15c07000",
+      "sha256": "d804c399f6f9db6129301fc6caabc602c7e71216b3f0c715c10a0a2a9239b277",
       "locale": "da",
       "display": "APP_IPHONE_61"
     },
     {
-      "id": "73c00019-6fd9-859f-802d-29957ed71879",
-      "name": "huslyg-campaign-en-US-ipad-13-01-overblik-efa921e201.png",
-      "file": "store/app-store-release/en-US/ipad-13/01-overblik.png",
-      "sha256": "efa921e201aa1a72208ea021ea33b551d75e3b9f27f4ce5643775a5c09e05c38",
-      "locale": "en-US",
+      "id": "78400019-6fd9-859f-8033-e7a730f5b09c",
+      "name": "huslyg-campaign-da-ipad-13-01-overblik-9eb2d18bad.png",
+      "file": "store/app-store-release/da/ipad-13/01-overblik.png",
+      "sha256": "9eb2d18bad5aee6056505ddbe95b16832a74b4df43d5f59d814a393fd7e351ed",
+      "locale": "da",
       "display": "APP_IPAD_PRO_3GEN_129"
     },
     {
-      "id": "12800019-6fd9-859f-801d-f86cbc99bfc7",
-      "name": "huslyg-campaign-en-US-ipad-13-03-forbrug-939374e0ae.png",
-      "file": "store/app-store-release/en-US/ipad-13/03-forbrug.png",
-      "sha256": "939374e0ae9c853789d14f5c6824d8a0bfdd0e36555041cd682fdb8b252837ad",
-      "locale": "en-US",
+      "id": "bac00019-6fd9-859f-8009-3a44164c6950",
+      "name": "huslyg-campaign-da-ipad-13-02-elpriser-26ec3c7047.png",
+      "file": "store/app-store-release/da/ipad-13/02-elpriser.png",
+      "sha256": "26ec3c704743fc891c9b599acf00b9c296d791b7e4f13e2c5d96b1ccd512cae1",
+      "locale": "da",
       "display": "APP_IPAD_PRO_3GEN_129"
     },
     {
-      "id": "45c00019-6fd9-859f-8037-eec5dac52d7b",
-      "name": "huslyg-campaign-en-US-ipad-13-02-elpriser-c7352852e4.png",
-      "file": "store/app-store-release/en-US/ipad-13/02-elpriser.png",
-      "sha256": "c7352852e4d6b226ab57ecc4e7a82530dc9de72738c242c5b1735f280b2d5021",
-      "locale": "en-US",
+      "id": "cd000019-6fd9-859f-8023-224a553d1d92",
+      "name": "huslyg-campaign-da-ipad-13-03-forbrug-dd8c1ebef9.png",
+      "file": "store/app-store-release/da/ipad-13/03-forbrug.png",
+      "sha256": "dd8c1ebef998e3b5d2181a2bcf805bdc3671d7e7f423a5409985c1d27822d9e4",
+      "locale": "da",
       "display": "APP_IPAD_PRO_3GEN_129"
     },
     {
-      "id": "68c00019-6fd9-859f-8037-8dc8d66d887e",
-      "name": "huslyg-campaign-en-US-ipad-13-05-familie-cbea14ec43.png",
-      "file": "store/app-store-release/en-US/ipad-13/05-familie.png",
-      "sha256": "cbea14ec432d02ff0e95b956f48dc008fb7d45a42616c6a253846b0740a8383c",
-      "locale": "en-US",
+      "id": "23c00019-6fd9-859f-8036-8ca44f96ae39",
+      "name": "huslyg-campaign-da-ipad-13-04-widgets-e416e56366.png",
+      "file": "store/app-store-release/da/ipad-13/04-widgets.png",
+      "sha256": "e416e56366d9db050eed0e18c586b329222f13c4ba9fd3005152883dcd109d5b",
+      "locale": "da",
       "display": "APP_IPAD_PRO_3GEN_129"
     },
     {
-      "id": "23800019-6fd9-859f-8024-7a140f1b8d35",
-      "name": "huslyg-campaign-en-US-ipad-13-04-widgets-dfa99e2889.png",
-      "file": "store/app-store-release/en-US/ipad-13/04-widgets.png",
-      "sha256": "dfa99e28893b2ba132b5d9ad9c81fc47f04ae620840c652af6e64e1b0fa64583",
-      "locale": "en-US",
+      "id": "9ac00019-6fd9-859f-8016-c2fcf439fe65",
+      "name": "huslyg-campaign-da-ipad-13-05-familie-0af2503fdf.png",
+      "file": "store/app-store-release/da/ipad-13/05-familie.png",
+      "sha256": "0af2503fdf5aa42d8d9333baacc46dea234277ffb8614f42aee177b8808ad647",
+      "locale": "da",
       "display": "APP_IPAD_PRO_3GEN_129"
     },
     {
-      "id": "bfc00019-6fd9-859f-803a-47956f726500",
-      "name": "huslyg-campaign-en-US-ipad-13-06-dine-data-087ebbe5b1.png",
-      "file": "store/app-store-release/en-US/ipad-13/06-dine-data.png",
-      "sha256": "087ebbe5b16870f2ccc2fbe4846815eba7139094a8eb4c9568f1a0779ea36436",
-      "locale": "en-US",
+      "id": "2b400019-6fd9-859f-8008-887b3259f544",
+      "name": "huslyg-campaign-da-ipad-13-06-dine-data-36bb3738e8.png",
+      "file": "store/app-store-release/da/ipad-13/06-dine-data.png",
+      "sha256": "36bb3738e810452a9d13eda0594c24b4c86a351b150d9a06d59c1552521d44ca",
+      "locale": "da",
       "display": "APP_IPAD_PRO_3GEN_129"
     },
     {
-      "id": "bb400019-6fd9-859f-8033-b50deb93c2d6",
-      "name": "huslyg-campaign-en-US-ipad-12.9-02-elpriser-4f1416192b.png",
-      "file": "store/app-store-release/en-US/ipad-12.9/02-elpriser.png",
-      "sha256": "4f1416192b747cd8e632db4edd8ab3f5cfd514189af4a1f1d0eab562a30f7276",
-      "locale": "en-US",
+      "id": "71400019-6fd9-859f-801e-ddd5fd9ecdfb",
+      "name": "huslyg-campaign-da-ipad-12.9-01-overblik-2ea2e24e15.png",
+      "file": "store/app-store-release/da/ipad-12.9/01-overblik.png",
+      "sha256": "2ea2e24e15348e8868ea458852c730e902277c504dd6e1623557e68d0880e833",
+      "locale": "da",
       "display": "APP_IPAD_PRO_129"
     },
     {
-      "id": "efc00019-6fd9-859f-8017-e0a29b5fd64d",
-      "name": "huslyg-campaign-en-US-ipad-12.9-03-forbrug-61393966b7.png",
-      "file": "store/app-store-release/en-US/ipad-12.9/03-forbrug.png",
-      "sha256": "61393966b729ae925027035e8199f162ee27e8777e29de7163306d0636d51c9c",
-      "locale": "en-US",
+      "id": "21000019-6fd9-859f-8035-5f0ec53ab5f7",
+      "name": "huslyg-campaign-da-ipad-12.9-03-forbrug-b626e15bac.png",
+      "file": "store/app-store-release/da/ipad-12.9/03-forbrug.png",
+      "sha256": "b626e15bacb7ce87655f8880f3efca29b63c58d6280072fb40b4c508d9537619",
+      "locale": "da",
       "display": "APP_IPAD_PRO_129"
     },
     {
-      "id": "07c00019-6fd9-859f-8028-58beb9c41e87",
-      "name": "huslyg-campaign-en-US-ipad-12.9-01-overblik-59c9819f4c.png",
-      "file": "store/app-store-release/en-US/ipad-12.9/01-overblik.png",
-      "sha256": "59c9819f4c8165de45963d04bb226998b3331c19cb1349595928e6d7655baad4",
-      "locale": "en-US",
+      "id": "f0400019-6fd9-859f-8033-e2cc71630442",
+      "name": "huslyg-campaign-da-ipad-12.9-02-elpriser-86b911fe64.png",
+      "file": "store/app-store-release/da/ipad-12.9/02-elpriser.png",
+      "sha256": "86b911fe643ae863b1726b39bd44356c59109b2b48ba3567aafb7a21917c91c0",
+      "locale": "da",
       "display": "APP_IPAD_PRO_129"
     },
     {
-      "id": "ce400019-6fd9-859f-8030-2c00cdd2c55b",
-      "name": "huslyg-campaign-en-US-ipad-12.9-06-dine-data-16e8926474.png",
-      "file": "store/app-store-release/en-US/ipad-12.9/06-dine-data.png",
-      "sha256": "16e8926474b197f680e89a0d87231fdf4933c8e7e5a86bb10acbc6bbad9c78b0",
-      "locale": "en-US",
+      "id": "02000019-6fd9-859f-8005-44788617b023",
+      "name": "huslyg-campaign-da-ipad-12.9-05-familie-b0fe295770.png",
+      "file": "store/app-store-release/da/ipad-12.9/05-familie.png",
+      "sha256": "b0fe2957706947d768d69e7a7718c476ec1a9959e014c964ba80afb6617ec6ac",
+      "locale": "da",
       "display": "APP_IPAD_PRO_129"
     },
     {
-      "id": "81400019-6fd9-859f-8020-2576183ae754",
-      "name": "huslyg-campaign-en-US-ipad-12.9-04-widgets-db968f239f.png",
-      "file": "store/app-store-release/en-US/ipad-12.9/04-widgets.png",
-      "sha256": "db968f239fc5db50216522a2b2d9ce4b6f11dc66f9a9a81ac4909ae2975eae65",
-      "locale": "en-US",
+      "id": "89800019-6fd9-859f-8036-99516e99076e",
+      "name": "huslyg-campaign-da-ipad-12.9-04-widgets-c4e2a7bfe5.png",
+      "file": "store/app-store-release/da/ipad-12.9/04-widgets.png",
+      "sha256": "c4e2a7bfe57c918970067670eff0eec58f297c5e875c1ad1065330b2361b1e0d",
+      "locale": "da",
       "display": "APP_IPAD_PRO_129"
     },
     {
-      "id": "f3400019-6fd9-859f-8023-dd40fb45bff7",
-      "name": "huslyg-campaign-en-US-ipad-12.9-05-familie-55241e1e52.png",
-      "file": "store/app-store-release/en-US/ipad-12.9/05-familie.png",
-      "sha256": "55241e1e52d4a3c43a96bebe0d64919d0c85501035f46bd3e0307a514c2dc88e",
-      "locale": "en-US",
+      "id": "a0000019-6fd9-859f-8014-a971b988bcbf",
+      "name": "huslyg-campaign-da-ipad-12.9-06-dine-data-22c2fa1831.png",
+      "file": "store/app-store-release/da/ipad-12.9/06-dine-data.png",
+      "sha256": "22c2fa183114554294015658264a66744bc758bfeaaed71c163ebd8fc77d95a0",
+      "locale": "da",
       "display": "APP_IPAD_PRO_129"
-    },
-    {
-      "id": "44400019-6fd9-859f-801a-090be2234573",
-      "name": "huslyg-campaign-en-US-iphone-6.9-01-overblik-52be8770eb.png",
-      "file": "store/app-store-release/en-US/iphone-6.9/01-overblik.png",
-      "sha256": "52be8770eb97c154650fdf10565472af11ad5fc878d103a1041de4a368109463",
-      "locale": "en-US",
-      "display": "APP_IPHONE_67"
-    },
-    {
-      "id": "20400019-6fd9-859f-800b-03f00c592d31",
-      "name": "huslyg-campaign-en-US-iphone-6.9-02-elpriser-f496f1d5f0.png",
-      "file": "store/app-store-release/en-US/iphone-6.9/02-elpriser.png",
-      "sha256": "f496f1d5f09991f4fb4d9da048a0ed872b44018d0dd5e88fb6b5b2d14bf918d4",
-      "locale": "en-US",
-      "display": "APP_IPHONE_67"
-    },
-    {
-      "id": "a4800019-6fd9-859f-803b-446a38a296ac",
-      "name": "huslyg-campaign-en-US-iphone-6.9-03-forbrug-a0f823ac54.png",
-      "file": "store/app-store-release/en-US/iphone-6.9/03-forbrug.png",
-      "sha256": "a0f823ac54dc4331de03f95bc2378fbae6dbf6578052474f4fb00aa79de53f83",
-      "locale": "en-US",
-      "display": "APP_IPHONE_67"
-    },
-    {
-      "id": "64800019-6fd9-859f-8024-8af5ed9fd124",
-      "name": "huslyg-campaign-en-US-iphone-6.9-05-familie-7fa89154fd.png",
-      "file": "store/app-store-release/en-US/iphone-6.9/05-familie.png",
-      "sha256": "7fa89154fda86fbf6f0c2ca6ace1ca5548505203bfecd9e1d0e414f824bca6d7",
-      "locale": "en-US",
-      "display": "APP_IPHONE_67"
-    },
-    {
-      "id": "fe400019-6fd9-859f-8011-a85575ff1df7",
-      "name": "huslyg-campaign-en-US-iphone-6.9-04-widgets-d3dc5eba6a.png",
-      "file": "store/app-store-release/en-US/iphone-6.9/04-widgets.png",
-      "sha256": "d3dc5eba6a4cedae3c1d64c62cd8bab267ed9b061ecb9f981c358e72b90a48c6",
-      "locale": "en-US",
-      "display": "APP_IPHONE_67"
-    },
-    {
-      "id": "2c000019-6fd9-859f-8016-4cd723375e0d",
-      "name": "huslyg-campaign-en-US-iphone-6.9-06-dine-data-851ed4e675.png",
-      "file": "store/app-store-release/en-US/iphone-6.9/06-dine-data.png",
-      "sha256": "851ed4e675891dd5acb33553b18cc10b3d7b3e660217ce09167cd9f2e671a89c",
-      "locale": "en-US",
-      "display": "APP_IPHONE_67"
-    },
-    {
-      "id": "aec00019-6fd9-859f-8023-307508ea65dd",
-      "name": "huslyg-campaign-en-US-iphone-6.5-01-overblik-c9ad164d32.png",
-      "file": "store/app-store-release/en-US/iphone-6.5/01-overblik.png",
-      "sha256": "c9ad164d32ae6a5cd0097967bb17037a393a04833923561cb00e2d6b533a8f12",
-      "locale": "en-US",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "7f400019-6fd9-859f-800c-236d1d00e2bc",
-      "name": "huslyg-campaign-en-US-iphone-6.5-02-elpriser-d3a5fb7bcf.png",
-      "file": "store/app-store-release/en-US/iphone-6.5/02-elpriser.png",
-      "sha256": "d3a5fb7bcf94848977930e7acd35bfdf6aaa21a93b878e4f28569b70e2c1ab82",
-      "locale": "en-US",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "32000019-6fd9-859f-8025-8c2df85ce9a0",
-      "name": "huslyg-campaign-en-US-iphone-6.5-03-forbrug-e1e20ddca8.png",
-      "file": "store/app-store-release/en-US/iphone-6.5/03-forbrug.png",
-      "sha256": "e1e20ddca891a50dd8f58fdb6666efb2b0f4b46fe5e65728404e6a95829fcfc5",
-      "locale": "en-US",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "7b000019-6fd9-859f-803e-ea45123d3a37",
-      "name": "huslyg-campaign-en-US-iphone-6.5-04-widgets-9fcc5c806f.png",
-      "file": "store/app-store-release/en-US/iphone-6.5/04-widgets.png",
-      "sha256": "9fcc5c806f044f9a79de6671266b802bcfedb5ab427087273cb8098bd7fc2701",
-      "locale": "en-US",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "a2800019-6fd9-859f-803c-e618528346b2",
-      "name": "huslyg-campaign-en-US-iphone-6.5-06-dine-data-d6dbe21555.png",
-      "file": "store/app-store-release/en-US/iphone-6.5/06-dine-data.png",
-      "sha256": "d6dbe2155527cca55926229c177bbac4e4750fc11dbcb4d781aa85929963e375",
-      "locale": "en-US",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "b1c00019-6fd9-859f-8004-ba1c3964c7b5",
-      "name": "huslyg-campaign-en-US-iphone-6.5-05-familie-d3af1f2ab3.png",
-      "file": "store/app-store-release/en-US/iphone-6.5/05-familie.png",
-      "sha256": "d3af1f2ab391d0d14be5e336a33faa7efbb9f8e9d19038871122eb8ce1aa2876",
-      "locale": "en-US",
-      "display": "APP_IPHONE_65"
-    },
-    {
-      "id": "d0400019-6fd9-859f-8003-8ecd44844964",
-      "name": "huslyg-campaign-en-US-iphone-6.3-03-forbrug-47ea6fbb2f.png",
-      "file": "store/app-store-release/en-US/iphone-6.3/03-forbrug.png",
-      "sha256": "47ea6fbb2ffa5cd1ad0ac1eb3fdeb18e67190e2c59af173e5fd600d935d8864b",
-      "locale": "en-US",
-      "display": "APP_IPHONE_61"
-    },
-    {
-      "id": "b1c00019-6fd9-859f-8021-245d9df1c3fc",
-      "name": "huslyg-campaign-en-US-iphone-6.3-02-elpriser-1d7cc190e3.png",
-      "file": "store/app-store-release/en-US/iphone-6.3/02-elpriser.png",
-      "sha256": "1d7cc190e3083407fc2aab60500b02d568e9bcced3378d0276663fa350a4d24d",
-      "locale": "en-US",
-      "display": "APP_IPHONE_61"
-    },
-    {
-      "id": "e3000019-6fd9-859f-8024-6071fd0b872e",
-      "name": "huslyg-campaign-en-US-iphone-6.3-01-overblik-62fd91cfe4.png",
-      "file": "store/app-store-release/en-US/iphone-6.3/01-overblik.png",
-      "sha256": "62fd91cfe490f27b82e844b8140a278930711ba779f856601681d617f642d2e6",
-      "locale": "en-US",
-      "display": "APP_IPHONE_61"
-    },
-    {
-      "id": "68400019-6fd9-859f-8021-f30e12c3162b",
-      "name": "huslyg-campaign-en-US-iphone-6.3-04-widgets-3bfc7ad8e8.png",
-      "file": "store/app-store-release/en-US/iphone-6.3/04-widgets.png",
-      "sha256": "3bfc7ad8e866650cc3a3e04c02cb658adb367bdd1b25fe9bf1633889e25060c2",
-      "locale": "en-US",
-      "display": "APP_IPHONE_61"
-    },
-    {
-      "id": "8a400019-6fd9-859f-800e-dfe96b478cf1",
-      "name": "huslyg-campaign-en-US-iphone-6.3-05-familie-ff2c9870bb.png",
-      "file": "store/app-store-release/en-US/iphone-6.3/05-familie.png",
-      "sha256": "ff2c9870bbf67a9f2941451dbfbd537a76c75163036685e3a83c95500e42654e",
-      "locale": "en-US",
-      "display": "APP_IPHONE_61"
-    },
-    {
-      "id": "c1c00019-6fd9-859f-8035-2b980a007bdc",
-      "name": "huslyg-campaign-en-US-iphone-6.3-06-dine-data-b911b62b6e.png",
-      "file": "store/app-store-release/en-US/iphone-6.3/06-dine-data.png",
-      "sha256": "b911b62b6e0d4a56d45ca29797148eadb8e5624544fa323802a1ed9e3ab82b81",
-      "locale": "en-US",
-      "display": "APP_IPHONE_61"
     }
   ]
 }
