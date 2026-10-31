@@ -122,6 +122,8 @@ export function MonthlyUsageCard({ live, now = Date.now(), data, currentMonthDay
     {live.forecast ? <Text style={h.secondary}>Fortsætter du sådan, ender du på ca. {number(live.forecast, 0)}{' '}kWh.</Text> : live.warning ? <Text style={h.secondary}>Nogle dage mangler endnu fra Eloverblik.</Text> : null}
     {lastMonth ? <View style={s.divider}>{lastMonth}</View> : null}
   </PageCard>;
+  // Nothing to say yet: no card, rather than an empty one.
+  if (!usable && !loading && !error) return null;
   return <PageCard testID="el-month" icon="calendar" title={capital(lastName)}>
     {usable ? <>
       <Value metric={number(currentKwh!, 1)} unit="kWh" tiny />

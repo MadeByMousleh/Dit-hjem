@@ -9,152 +9,152 @@
       "width": 1080,
       "height": 1920,
       "rgbNoAlpha": true,
-      "bytes": 2359872,
-      "sha256": "8324cf434e1a72a217a14412a10dbedff1beb836353ed61efd1e8a7e1678eac1"
+      "bytes": 2372745,
+      "sha256": "e424b18a21c81262f44be3c9f34523a681637a5ea86ba81f47c33116655f03e4"
     },
     {
       "file": "store/listing-v2/google-play/tablet-7/01-overblik.png",
       "width": 1920,
       "height": 1080,
       "rgbNoAlpha": true,
-      "bytes": 2059479,
-      "sha256": "7d309e22cbc2590d8b04cd919cdf6f5d73433e461ca520bca311fb2310a50e7a"
+      "bytes": 2056196,
+      "sha256": "3e184cc12fffb1372dfc14b6898fec490166152892e25e22dab4ad54e67f9d5c"
     },
     {
       "file": "store/listing-v2/google-play/tablet-10/01-overblik.png",
       "width": 2560,
       "height": 1440,
       "rgbNoAlpha": true,
-      "bytes": 3509219,
-      "sha256": "e9b782326b4ede124f533018f727ae4af10e5680e7d27cb0ef49f5eca897740b"
+      "bytes": 3528108,
+      "sha256": "ae5fa6d0b000cd7f1fb48bb07bde3da3e45786ec6eff2f6f6acd77a74c47c08d"
     },
     {
       "file": "store/listing-v2/google-play/phone/02-elpriser.png",
       "width": 1080,
       "height": 1920,
       "rgbNoAlpha": true,
-      "bytes": 2345146,
-      "sha256": "1784498c25dfa77ac9c1e5398cc0d784f3e0e34e07e3cb883d3f9d90702f035f"
+      "bytes": 2355430,
+      "sha256": "50619d5ae044c81e85ee5b1468015aeedb55f9b4da88f915c0c7a96e80c15cd4"
     },
     {
       "file": "store/listing-v2/google-play/tablet-7/02-elpriser.png",
       "width": 1920,
       "height": 1080,
       "rgbNoAlpha": true,
-      "bytes": 2090753,
-      "sha256": "a30c4326772f36bd1ea5bbf56f40ed5bb64d4461ce67544cb2594a3cbd62ed10"
+      "bytes": 2111509,
+      "sha256": "a920513330d8dd8d021e129d75d6ba2c109a4033ba7a29f7b85c8068e2af8ad4"
     },
     {
       "file": "store/listing-v2/google-play/tablet-10/02-elpriser.png",
       "width": 2560,
       "height": 1440,
       "rgbNoAlpha": true,
-      "bytes": 3531868,
-      "sha256": "982717762e8db7d88e22675c92172762bcb21edea358d6c6aff08d655df8133d"
+      "bytes": 3569954,
+      "sha256": "3171be7b3f40b1de30a2132e9c48db2ef02c9191e58fb3f25da5e05d75081a99"
     },
     {
       "file": "store/listing-v2/google-play/phone/03-forbrug.png",
       "width": 1080,
       "height": 1920,
       "rgbNoAlpha": true,
-      "bytes": 2416276,
-      "sha256": "e90e23fde2d8f8c12210288dd2874af7b542b38b903c11da27b6e1fac192ac96"
+      "bytes": 2430159,
+      "sha256": "7699fb65a37e0a4cdcc9bd36229527f51f130971e3ed1cd2d89debf6b6235a7e"
     },
     {
       "file": "store/listing-v2/google-play/tablet-7/03-forbrug.png",
       "width": 1920,
       "height": 1080,
       "rgbNoAlpha": true,
-      "bytes": 2085950,
-      "sha256": "82c6ca095d1ba185e0ebe1aa14dcc61fc4f9861b431afb28e101645687cb26f6"
+      "bytes": 2120196,
+      "sha256": "54a9b42e54a1a8ed1d599ccf28b04653a6ca93bcce043f6f85706b25904e2342"
     },
     {
       "file": "store/listing-v2/google-play/tablet-10/03-forbrug.png",
       "width": 2560,
       "height": 1440,
       "rgbNoAlpha": true,
-      "bytes": 3572474,
-      "sha256": "4bed22ef16728287c598af518d83d1bcf795065d6c09d1c19e312ccbe073be1e"
+      "bytes": 3610922,
+      "sha256": "0cc68aec6ba260c71ed8dedcc2d0ba22fe4a6f7035bef8b21d0cb5c034a1c8ec"
     },
     {
       "file": "store/listing-v2/google-play/phone/04-widgets.png",
       "width": 1080,
       "height": 1920,
       "rgbNoAlpha": true,
-      "bytes": 2395638,
-      "sha256": "06ca636c12e87bc59f6641864f312cdd34f8c53f4ab641c608127aea6087cc21"
+      "bytes": 2387648,
+      "sha256": "ce5bafae3d737728192d8d4ce7aafc2bd6d2c57fedb123f9a65d9ea619b0647c"
     },
     {
       "file": "store/listing-v2/google-play/tablet-7/04-widgets.png",
       "width": 1920,
       "height": 1080,
       "rgbNoAlpha": true,
-      "bytes": 2034804,
-      "sha256": "11401e13b3cf114a437bac225056b1c333799d4e6b65dc3cd9acfd5ae8170825"
+      "bytes": 2027371,
+      "sha256": "3bde83020b6af01f085df711b4e273293cbf12c462d3778b44aaa40ddaf8e764"
     },
     {
       "file": "store/listing-v2/google-play/tablet-10/04-widgets.png",
       "width": 2560,
       "height": 1440,
       "rgbNoAlpha": true,
-      "bytes": 3516812,
-      "sha256": "2e3b6de5355255c5f9318512c3b4d552177ecc4900e30e6c3215ee417901483f"
+      "bytes": 3505782,
+      "sha256": "55a96b82b912ae7ee87d08c575ec8a9f71a566f686df5645a7da1ed29c5cd4d1"
     },
     {
       "file": "store/listing-v2/google-play/phone/05-familie.png",
       "width": 1080,
       "height": 1920,
       "rgbNoAlpha": true,
-      "bytes": 2363391,
-      "sha256": "5aeebf2d0972b412c4009cb8e14b9eec67a7a15f512386c8cb38d984039194fb"
+      "bytes": 2360973,
+      "sha256": "9e6bcf568eec9199fd9b58c6d272d9226b037601f09c71720c91f43e8cfb05bc"
     },
     {
       "file": "store/listing-v2/google-play/tablet-7/05-familie.png",
       "width": 1920,
       "height": 1080,
       "rgbNoAlpha": true,
-      "bytes": 2038484,
-      "sha256": "3ab5aee97ee53915c6db9aa790f7e2023d23d3ff30183f004dd28054fdff4c0d"
+      "bytes": 2034277,
+      "sha256": "80a4f37282ae5787eef6e96d4b95ab1df657b4ea1bc7b120a7fe199d3d04060e"
     },
     {
       "file": "store/listing-v2/google-play/tablet-10/05-familie.png",
       "width": 2560,
       "height": 1440,
       "rgbNoAlpha": true,
-      "bytes": 3459499,
-      "sha256": "1e51266f503f4d1002ceabefc37f5260016d76b2f88870e480dbe2ecde5ea5d7"
+      "bytes": 3454675,
+      "sha256": "b65533e2108a9d5be08fb58dfb72a25a12fb44348c36c4a8a8b3c8bd21f323f7"
     },
     {
       "file": "store/listing-v2/google-play/phone/06-dine-data.png",
       "width": 1080,
       "height": 1920,
       "rgbNoAlpha": true,
-      "bytes": 2412500,
-      "sha256": "e9966de5cd14a2658d487121236e7e92c6d0556b1882173c73f70ac3365ab592"
+      "bytes": 2391955,
+      "sha256": "296fca18c274687b029c5be68381e269f56e9548b161d47c17295325770cb514"
     },
     {
       "file": "store/listing-v2/google-play/tablet-7/06-dine-data.png",
       "width": 1920,
       "height": 1080,
       "rgbNoAlpha": true,
-      "bytes": 2074451,
-      "sha256": "d7779c9c6398ce396cdbfe5064914ee3af387472e748886327df75899c03b1c0"
+      "bytes": 2053762,
+      "sha256": "60f00b0dcb964e9de221a42be89fcaa52d0a11252f119374706302af91abc170"
     },
     {
       "file": "store/listing-v2/google-play/tablet-10/06-dine-data.png",
       "width": 2560,
       "height": 1440,
       "rgbNoAlpha": true,
-      "bytes": 3524788,
-      "sha256": "503daaafdabc27444192c24518551f40964b6096006c18f718dfbba04e03d83b"
+      "bytes": 3514328,
+      "sha256": "411824d467d466b62a8e59f5daa3bc6ddab0444608c6c01f07095f8b6ebc1a64"
     },
     {
       "file": "store/listing-v2/google-play/feature-graphic.png",
       "width": 1024,
       "height": 500,
       "rgbNoAlpha": true,
-      "bytes": 632281,
-      "sha256": "3275d3ea6f72756d094f3bcdaa7dd35aa612b8d57ebd180bb51c3087ca00e5b6"
+      "bytes": 638282,
+      "sha256": "c4318837f3e62a1d2a142a53c8f6b3ecf71741a5dcd89c4b0fc11822a177f950"
     },
     {
       "file": "store/listing-v2/google-play/icon.png",
@@ -169,8 +169,8 @@
       "width": 1960,
       "height": 740,
       "rgbNoAlpha": true,
-      "bytes": 1322366,
-      "sha256": "16e6f55c81130bc66459371477c48ff5331fab23513d27c963bf1a2b1136f08b"
+      "bytes": 1332043,
+      "sha256": "3bf8e15723a06d231c049aaa5d6480d6cd54def07fd811e64c916b76bcc6722f"
     }
   ],
   "hardware": "Original CSS iPhone-style frames, no Apple logos",

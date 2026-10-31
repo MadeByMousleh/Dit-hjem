@@ -1,14 +1,9 @@
 {
-  "checkedAt": "2026-10-30T08:42:56.572Z",
-  "source": "Current AppScreen rendered through React Native Web; browser screenshots, NOT iOS device/simulator captures",
-  "version": "1.0.147",
+  "checkedAt": "2026-10-31T10:07:13.721Z",
+  "source": "Current AppScreen web build (React Native Web), browser screenshots, not native device captures",
+  "version": "1.0.150",
   "syntheticDemoAccount": true,
   "fictionalDisplayEmail": "demo@example.com",
-  "screenshotFixtureDashboardCards": [
-    "priceChart",
-    "usageChart",
-    "cheapest"
-  ],
   "realAccountDataModified": false,
   "errors": [],
   "records": [
@@ -82,6 +77,18 @@
       "width": 2064,
       "height": 2752
     }
+  ],
+  "texts": {
+    "iphone-el": "Demohjem · Fiktive forbrugsdata | Ingen privat måler eller forsyningskonto er forbundet. | Lørdag 31. oktober | God formiddag, Huslyg | Strømmen er dyr resten af dagen. Vent med det, der kan vente. Morgendagens priser kommer omkring kl. 13. | Elpris | I dag | 2,66 | 2,66 | kr/kWh | Lige nu | Dyr | 00:00 | 04:00 | 08:00 | 12:00 | 16:00 | 20:00 | Forbrug | Forbind Eloverblik sikkert med MitID. | Se dit forbrug | Dine eldata og din adgang | Dag | Måned",
+    "ipad-el": "Demohjem · Fiktive forbrugsdata | Ingen privat måler eller forsyningskonto er forbundet. | Lørdag 31. oktober | God formiddag, Huslyg | Strømmen er dyr resten af dagen. Vent med det, der kan vente. Morgendagens priser kommer omkring kl. 13. | Elpris | I dag | 2,66 | 2,66 | kr/kWh | Lige nu | Dyr | 00:00 | 05:00 | 10:00 | 15:00 | 20:00 | Forbrug | Forbind Eloverblik sikkert med MitID. | Se dit forbrug | Dine eldata og din adgang | Dag | Måned | År",
+    "phone-el": "Demohjem · Fiktive forbrugsdata | Ingen privat måler eller forsyningskonto er forbundet. | Lørdag 31. oktober | God formiddag, Huslyg | Strømmen er dyr resten af dagen. Vent med det, der kan vente. Morgendagens priser kommer omkring kl. 13. | Elpris | I dag | 2,66 | 2,66 | kr/kWh | Lige nu | Dyr | 00:00 | 05:00 | 10:00 | 15:00 | 20:00 | Forbrug | Forbind Eloverblik sikkert med MitID. | Se dit forbrug | Dine eldata og din adgang | Dag | Måned | År",
+    "tablet-7-el": "Demohjem · Fiktive forbrugsdata | Ingen privat måler eller forsyningskonto er forbundet. | Lørdag 31. oktober | God formiddag, Huslyg | Strømmen er dyr resten af dagen. Vent med det, der kan vente. Morgendagens priser kommer omkring kl. 13. | Elpris | I dag | 2,66 | 2,66 | kr/kWh | Lige nu | Dyr | 00:00 | 05:00 | 10:00 | 15:00 | 20:00 | Forbrug | Forbind Eloverblik sikkert med MitID. | Se dit forbrug | Dine eldata og din adgang | Dag | Måned | År",
+    "tablet-10-el": "Demohjem · Fiktive forbrugsdata | Ingen privat måler eller forsyningskonto er forbundet. | Lørdag 31. oktober | God formiddag, Huslyg | Strømmen er dyr resten af dagen. Vent med det, der kan vente. Morgendagens priser kommer omkring kl. 13. | Elpris | I dag | 2,66 | 2,66 | kr/kWh | Lige nu | Dyr | 00:00 | 05:00 | 10:00 | 15:00 | 20:00 | Forbrug | Forbind Eloverblik sikkert med MitID. | Se dit forbrug | Dine eldata og din adgang | Dag | Måned | År"
+  },
+  "screenshotFixtureDashboardCards": [
+    "priceChart",
+    "usageChart",
+    "cheapest"
   ],
   "nativeAppearanceVerified": false,
   "uploaded": false

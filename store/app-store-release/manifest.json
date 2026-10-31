@@ -1,301 +1,13 @@
 {
-  "createdAt": "2026-10-30T08:46:49.373Z",
-  "version": "1.0.147",
+  "createdAt": "2026-10-31T10:10:19.219Z",
+  "version": "1.0.150",
   "design": "Approved Google Play campaign evolved for App Store: Fraunces, rich pastels, metallic device frames, original decorative artwork",
-  "source": "Current AppScreen rendered through React Native Web; browser screenshots, NOT iOS device/simulator captures",
+  "source": "Current AppScreen web build (React Native Web), browser screenshots, not native device captures",
   "syntheticData": true,
   "fictionalDisplayEmail": "demo@example.com",
   "nativeDeviceVerified": false,
-  "uploaded": true,
+  "uploaded": false,
   "assets": [
-    {
-      "file": "store/app-store-release/da/ipad-13/01-overblik.png",
-      "locale": "da",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1831344,
-      "sha256": "2a94a80d9c50a99697c13d87484628e6cdd4647025e9940ac5c41cdc723665e5",
-      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-13/02-elpriser.png",
-      "locale": "da",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1962151,
-      "sha256": "ab352d72dbe2ad36d626d672235262f3606f0185bcf9ad5ec3c27b96469a6421",
-      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-13/03-forbrug.png",
-      "locale": "da",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1949383,
-      "sha256": "8913b35a07fb9404af2c322c9e848cbbd1be936ad029986d6af513584308353e",
-      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-13/04-widgets.png",
-      "locale": "da",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1838653,
-      "sha256": "8e130f08d13f468646c7a841e458b1273818259a6bd2c6a87102708999494549",
-      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-13/05-familie.png",
-      "locale": "da",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1781460,
-      "sha256": "6fda1db6f0d1465a41780c1a5d696f7517f7ab2d80171b8416e03be0b0af9fb1",
-      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-13/06-dine-data.png",
-      "locale": "da",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1909605,
-      "sha256": "5aca909e2a0af702374c0985e0a21e59dd9b85a1f63aafbbb5fe8ca0ab4b3eaa",
-      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-12.9/01-overblik.png",
-      "locale": "da",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1811045,
-      "sha256": "63ff375e9490d230e9577f3ba0a621093eff63c78e08597f414041108c413de5",
-      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-12.9/02-elpriser.png",
-      "locale": "da",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1938232,
-      "sha256": "de20b476f9a16a26ee0b1fc085d5b279797beaf5bc0de3943eaab35b68a88ae7",
-      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-12.9/03-forbrug.png",
-      "locale": "da",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1930178,
-      "sha256": "e6cd0e00124e3496418ebb3d9577387999e5a2678e15e72b942b691cef021b35",
-      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-12.9/04-widgets.png",
-      "locale": "da",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1819123,
-      "sha256": "4b21d881692f67cb2e6aabf1fab990190f441eb25fef278bb6d464e6a0c2bb9e",
-      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-12.9/05-familie.png",
-      "locale": "da",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1760347,
-      "sha256": "5002fcd279a388082ba2256514c1c54f0449d83be5d8ced104b267e37b06906f",
-      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
-    },
-    {
-      "file": "store/app-store-release/da/ipad-12.9/06-dine-data.png",
-      "locale": "da",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1892592,
-      "sha256": "a9d44f250c4884d9c11b04621dffd0876cad5099dc858049c2604fec9b2b5758",
-      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-13/01-overblik.png",
-      "locale": "en-US",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1830563,
-      "sha256": "efa921e201aa1a72208ea021ea33b551d75e3b9f27f4ce5643775a5c09e05c38",
-      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-13/02-elpriser.png",
-      "locale": "en-US",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1973769,
-      "sha256": "c7352852e4d6b226ab57ecc4e7a82530dc9de72738c242c5b1735f280b2d5021",
-      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-13/03-forbrug.png",
-      "locale": "en-US",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1959037,
-      "sha256": "939374e0ae9c853789d14f5c6824d8a0bfdd0e36555041cd682fdb8b252837ad",
-      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-13/04-widgets.png",
-      "locale": "en-US",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1850748,
-      "sha256": "dfa99e28893b2ba132b5d9ad9c81fc47f04ae620840c652af6e64e1b0fa64583",
-      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-13/05-familie.png",
-      "locale": "en-US",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1770589,
-      "sha256": "cbea14ec432d02ff0e95b956f48dc008fb7d45a42616c6a253846b0740a8383c",
-      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-13/06-dine-data.png",
-      "locale": "en-US",
-      "format": "ipad-13",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_3GEN_129",
-      "width": 2064,
-      "height": 2752,
-      "bytes": 1910367,
-      "sha256": "087ebbe5b16870f2ccc2fbe4846815eba7139094a8eb4c9568f1a0779ea36436",
-      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-12.9/01-overblik.png",
-      "locale": "en-US",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1815375,
-      "sha256": "59c9819f4c8165de45963d04bb226998b3331c19cb1349595928e6d7655baad4",
-      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-12.9/02-elpriser.png",
-      "locale": "en-US",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1951805,
-      "sha256": "4f1416192b747cd8e632db4edd8ab3f5cfd514189af4a1f1d0eab562a30f7276",
-      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-12.9/03-forbrug.png",
-      "locale": "en-US",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1939930,
-      "sha256": "61393966b729ae925027035e8199f162ee27e8777e29de7163306d0636d51c9c",
-      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-12.9/04-widgets.png",
-      "locale": "en-US",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1831081,
-      "sha256": "db968f239fc5db50216522a2b2d9ce4b6f11dc66f9a9a81ac4909ae2975eae65",
-      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-12.9/05-familie.png",
-      "locale": "en-US",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1751763,
-      "sha256": "55241e1e52d4a3c43a96bebe0d64919d0c85501035f46bd3e0307a514c2dc88e",
-      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
-    },
-    {
-      "file": "store/app-store-release/en-US/ipad-12.9/06-dine-data.png",
-      "locale": "en-US",
-      "format": "ipad-12.9",
-      "kind": "ipad",
-      "display": "APP_IPAD_PRO_129",
-      "width": 2048,
-      "height": 2732,
-      "bytes": 1891759,
-      "sha256": "16e8926474b197f680e89a0d87231fdf4933c8e7e5a86bb10acbc6bbad9c78b0",
-      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
-    },
     {
       "file": "store/app-store-release/da/iphone-6.9/01-overblik.png",
       "locale": "da",
@@ -304,8 +16,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1492920,
-      "sha256": "2dcc9f0bc6986bba9cd5c9846ce8f1c483be583806706cb7043ffebe628b088c",
+      "bytes": 1511975,
+      "sha256": "0be347aafe83781f6ec1236f7fee92de828fd072d9ff162675e9e29903e1e464",
       "source": "store/app-store-release/source-captures/iphone-01-overblik.png"
     },
     {
@@ -316,8 +28,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1527204,
-      "sha256": "abf77c386fddf2810a0eaf4129577e5532131883154d35046694b951e1457c17",
+      "bytes": 1535733,
+      "sha256": "1b816270d72f754897bc8a388e59e5a7dc72ed90ba9d788927c747f0bda2a0f2",
       "source": "store/app-store-release/source-captures/iphone-02-elpriser.png"
     },
     {
@@ -328,8 +40,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1466263,
-      "sha256": "c0a358767c7f629787614efb8bf03dc6c485f97cc3ba7587deb33cbe20d45bb8",
+      "bytes": 1474797,
+      "sha256": "cb60f0c912b9deb505398da72a03de1b681e9d237ec5d830cf638d24fcd1c7d7",
       "source": "store/app-store-release/source-captures/iphone-03-forbrug.png"
     },
     {
@@ -340,8 +52,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1553771,
-      "sha256": "7dc84a389e112a0f899be410998ed27fa1b47f0dd06afa26232b974a15a77521",
+      "bytes": 1532620,
+      "sha256": "2cd49beb455a36bfa0090710f46bad596e6b80e1aaef827b255592b9f0ed9d12",
       "source": "store/app-store-release/source-captures/iphone-04-widgets.png"
     },
     {
@@ -352,8 +64,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1426229,
-      "sha256": "4fc00c36d61f37ac884349e1293b03c17561d2e507bc05004658b23283986523",
+      "bytes": 1421697,
+      "sha256": "8a417cbbd670b1cc9257971cc7dcaf7e4a9fad626b6ea2424998f165696cad84",
       "source": "store/app-store-release/source-captures/iphone-05-familie.png"
     },
     {
@@ -364,8 +76,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1499024,
-      "sha256": "d6f9112a35513722956e7fd0259c456a5201cd1bf211733c814aecf822064b76",
+      "bytes": 1497350,
+      "sha256": "eb09298233509042ccd11eaa5a7a3e4d8f7416a14648cb06d58b34bebcb38674",
       "source": "store/app-store-release/source-captures/iphone-06-dine-data.png"
     },
     {
@@ -376,8 +88,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1355606,
-      "sha256": "638d4de77bb061db1c133934e58d825e515e393052a26192029fa286c3c6a791",
+      "bytes": 1373707,
+      "sha256": "8e658847c348e00c278d42780c3e37123d9f78ab9f579e58ac10180ec2c92410",
       "source": "store/app-store-release/source-captures/iphone-01-overblik.png"
     },
     {
@@ -388,8 +100,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1369778,
-      "sha256": "83a94a99524497014a0e37668f83681b183cca05907e64a943f2e918ff6ccebe",
+      "bytes": 1376765,
+      "sha256": "75b389d338b5d3bf6fcd3702252ce7701533364495813b949c9c3ec5dd0044c4",
       "source": "store/app-store-release/source-captures/iphone-02-elpriser.png"
     },
     {
@@ -400,8 +112,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1366178,
-      "sha256": "dda9575f27bcce6d5c20196d8c2908609d9880300df834893e12ff19d3df0ff4",
+      "bytes": 1372077,
+      "sha256": "2d059450b60e1f58ba6b37f0258b0da868eece69d30843e320431b0398d9bf50",
       "source": "store/app-store-release/source-captures/iphone-03-forbrug.png"
     },
     {
@@ -412,8 +124,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1394293,
-      "sha256": "b720913c2b8b9c044e0bdfa69c1efe39fc626a7b058e92df554b25ca62a83fbd",
+      "bytes": 1374007,
+      "sha256": "fdd11641582ea86ddd9ce342521503211b2b4c56480704306cd416de4412882b",
       "source": "store/app-store-release/source-captures/iphone-04-widgets.png"
     },
     {
@@ -424,8 +136,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1267752,
-      "sha256": "7481c3e1575314d44fd008c0353c2765d26b9d19bf3021d505a5601aadfb7fc9",
+      "bytes": 1263513,
+      "sha256": "8f2f1a7dc5cecb374d10958983872c2ae643f3212d5acee023d50bfb4f9c5336",
       "source": "store/app-store-release/source-captures/iphone-05-familie.png"
     },
     {
@@ -436,8 +148,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1353883,
-      "sha256": "442e6dab91c76408852e6034be85581507d4c15d61770bec76de2cb10a3f6397",
+      "bytes": 1352861,
+      "sha256": "999010afa9626a4ee899dd559c4f51fc82f9b62e96117f7f697fec742d937588",
       "source": "store/app-store-release/source-captures/iphone-06-dine-data.png"
     },
     {
@@ -448,8 +160,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1316005,
-      "sha256": "7a0f65b20e7ab7dfb5f95b108a5a5069c8041b5afe258adb94081a83ef7012d2",
+      "bytes": 1337112,
+      "sha256": "d4dcc433102f8779a3594cdc5133ac17b7a5fce9efcf8b64fa948a40f12600fe",
       "source": "store/app-store-release/source-captures/iphone-01-overblik.png"
     },
     {
@@ -460,8 +172,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1328927,
-      "sha256": "e161191000ec8ae0f99bddc32c50369dffe4d1bbd116b9a1f6053baab973d0c5",
+      "bytes": 1334960,
+      "sha256": "3e0658b9d7bf505b9d0060df4f1a1c2952f3bfcf1b69ee74ffa27acf37d8813a",
       "source": "store/app-store-release/source-captures/iphone-02-elpriser.png"
     },
     {
@@ -472,8 +184,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1313143,
-      "sha256": "ad1d08620adac7eb87119da76d95b44355a8e7da1177132d238b7a0c21df9148",
+      "bytes": 1319793,
+      "sha256": "4f4f016dc5743dff05c58f03dd8dee4b8b4747837ed09527eaf1b68f8df61e47",
       "source": "store/app-store-release/source-captures/iphone-03-forbrug.png"
     },
     {
@@ -484,8 +196,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1352990,
-      "sha256": "a699cc074a2d6d41231e23d6fae04dd0b20adcd73da57ef5a678023190ff6612",
+      "bytes": 1331981,
+      "sha256": "038927d2a1d01c05db5f594b8629bbab2a14d0e52e3931007e7b0e23b581ab0f",
       "source": "store/app-store-release/source-captures/iphone-04-widgets.png"
     },
     {
@@ -496,8 +208,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1226719,
-      "sha256": "db0b395d00798e16bb5e4caf973aad83c3cc8e6cf57601a5c9dab6d71a31469d",
+      "bytes": 1222421,
+      "sha256": "68abbbef9d37a1f4d7651ec3ab07e1cd0d5b21c2b2ceea919f9b2acd4522bd10",
       "source": "store/app-store-release/source-captures/iphone-05-familie.png"
     },
     {
@@ -508,9 +220,153 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1313330,
-      "sha256": "a9a08e5118b22002572503a8822895599e75dff1afa4c9ae8a7b6cdb15c07000",
+      "bytes": 1311623,
+      "sha256": "d804c399f6f9db6129301fc6caabc602c7e71216b3f0c715c10a0a2a9239b277",
       "source": "store/app-store-release/source-captures/iphone-06-dine-data.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-13/01-overblik.png",
+      "locale": "da",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1833674,
+      "sha256": "9eb2d18bad5aee6056505ddbe95b16832a74b4df43d5f59d814a393fd7e351ed",
+      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-13/02-elpriser.png",
+      "locale": "da",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1965534,
+      "sha256": "26ec3c704743fc891c9b599acf00b9c296d791b7e4f13e2c5d96b1ccd512cae1",
+      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-13/03-forbrug.png",
+      "locale": "da",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1943802,
+      "sha256": "dd8c1ebef998e3b5d2181a2bcf805bdc3671d7e7f423a5409985c1d27822d9e4",
+      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-13/04-widgets.png",
+      "locale": "da",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1823764,
+      "sha256": "e416e56366d9db050eed0e18c586b329222f13c4ba9fd3005152883dcd109d5b",
+      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-13/05-familie.png",
+      "locale": "da",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1776783,
+      "sha256": "0af2503fdf5aa42d8d9333baacc46dea234277ffb8614f42aee177b8808ad647",
+      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-13/06-dine-data.png",
+      "locale": "da",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1904034,
+      "sha256": "36bb3738e810452a9d13eda0594c24b4c86a351b150d9a06d59c1552521d44ca",
+      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-12.9/01-overblik.png",
+      "locale": "da",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1816054,
+      "sha256": "2ea2e24e15348e8868ea458852c730e902277c504dd6e1623557e68d0880e833",
+      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-12.9/02-elpriser.png",
+      "locale": "da",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1941868,
+      "sha256": "86b911fe643ae863b1726b39bd44356c59109b2b48ba3567aafb7a21917c91c0",
+      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-12.9/03-forbrug.png",
+      "locale": "da",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1926435,
+      "sha256": "b626e15bacb7ce87655f8880f3efca29b63c58d6280072fb40b4c508d9537619",
+      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-12.9/04-widgets.png",
+      "locale": "da",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1804320,
+      "sha256": "c4e2a7bfe57c918970067670eff0eec58f297c5e875c1ad1065330b2361b1e0d",
+      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-12.9/05-familie.png",
+      "locale": "da",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1755358,
+      "sha256": "b0fe2957706947d768d69e7a7718c476ec1a9959e014c964ba80afb6617ec6ac",
+      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
+    },
+    {
+      "file": "store/app-store-release/da/ipad-12.9/06-dine-data.png",
+      "locale": "da",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1886378,
+      "sha256": "22c2fa183114554294015658264a66744bc758bfeaaed71c163ebd8fc77d95a0",
+      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
     },
     {
       "file": "store/app-store-release/en-US/iphone-6.9/01-overblik.png",
@@ -520,8 +376,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1487638,
-      "sha256": "52be8770eb97c154650fdf10565472af11ad5fc878d103a1041de4a368109463",
+      "bytes": 1507820,
+      "sha256": "882375543030a57201afe6a2253b9fc0a57f57311049f8a5c19d9368551b5a11",
       "source": "store/app-store-release/source-captures/iphone-01-overblik.png"
     },
     {
@@ -532,8 +388,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1552558,
-      "sha256": "f496f1d5f09991f4fb4d9da048a0ed872b44018d0dd5e88fb6b5b2d14bf918d4",
+      "bytes": 1561494,
+      "sha256": "bfc1e2d9749f3a62645a062e77db597efbe58694b903e02ea982350c4d48f619",
       "source": "store/app-store-release/source-captures/iphone-02-elpriser.png"
     },
     {
@@ -544,8 +400,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1468413,
-      "sha256": "a0f823ac54dc4331de03f95bc2378fbae6dbf6578052474f4fb00aa79de53f83",
+      "bytes": 1476920,
+      "sha256": "0137399c5349691e0e1a194a15440be03541ce16393558f30cd150b8a3357cb5",
       "source": "store/app-store-release/source-captures/iphone-03-forbrug.png"
     },
     {
@@ -556,8 +412,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1556600,
-      "sha256": "d3dc5eba6a4cedae3c1d64c62cd8bab267ed9b061ecb9f981c358e72b90a48c6",
+      "bytes": 1535422,
+      "sha256": "64f277447e30eeb281cf83e350b77ba81c43f08aee3b3798f1c300497eaae7fb",
       "source": "store/app-store-release/source-captures/iphone-04-widgets.png"
     },
     {
@@ -568,8 +424,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1439547,
-      "sha256": "7fa89154fda86fbf6f0c2ca6ace1ca5548505203bfecd9e1d0e414f824bca6d7",
+      "bytes": 1435056,
+      "sha256": "811a978537473fb170fe78a8a2a88cdb9e0364408e6db56164d8cac39d204e19",
       "source": "store/app-store-release/source-captures/iphone-05-familie.png"
     },
     {
@@ -580,8 +436,8 @@
       "display": "APP_IPHONE_67",
       "width": 1320,
       "height": 2868,
-      "bytes": 1505280,
-      "sha256": "851ed4e675891dd5acb33553b18cc10b3d7b3e660217ce09167cd9f2e671a89c",
+      "bytes": 1503860,
+      "sha256": "964c3a4e2e7e1366cff4c397788ad2b0f3d41bb6447eaec7b95a1b6df88355bb",
       "source": "store/app-store-release/source-captures/iphone-06-dine-data.png"
     },
     {
@@ -592,8 +448,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1354219,
-      "sha256": "c9ad164d32ae6a5cd0097967bb17037a393a04833923561cb00e2d6b533a8f12",
+      "bytes": 1371915,
+      "sha256": "1b91851beb40ffd9e0393604424ff1f94895d2c3f2d6b3a2226bdef6eb5206d9",
       "source": "store/app-store-release/source-captures/iphone-01-overblik.png"
     },
     {
@@ -604,8 +460,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1391881,
-      "sha256": "d3a5fb7bcf94848977930e7acd35bfdf6aaa21a93b878e4f28569b70e2c1ab82",
+      "bytes": 1399361,
+      "sha256": "8179954b4726fc4e74461756afbcb0ffad77175a7d82072b3b6694ee1d855e7f",
       "source": "store/app-store-release/source-captures/iphone-02-elpriser.png"
     },
     {
@@ -616,8 +472,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1369296,
-      "sha256": "e1e20ddca891a50dd8f58fdb6666efb2b0f4b46fe5e65728404e6a95829fcfc5",
+      "bytes": 1375040,
+      "sha256": "ba9a11260c302b6d539fdb8d5954d550804256df7d1d5f18b0d18b049ed53e30",
       "source": "store/app-store-release/source-captures/iphone-03-forbrug.png"
     },
     {
@@ -628,8 +484,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1398514,
-      "sha256": "9fcc5c806f044f9a79de6671266b802bcfedb5ab427087273cb8098bd7fc2701",
+      "bytes": 1378325,
+      "sha256": "0c6017d3231a5e60c6b37be2c5786e3b1388497a2863bd69e2ada0138714edef",
       "source": "store/app-store-release/source-captures/iphone-04-widgets.png"
     },
     {
@@ -640,8 +496,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1283168,
-      "sha256": "d3af1f2ab391d0d14be5e336a33faa7efbb9f8e9d19038871122eb8ce1aa2876",
+      "bytes": 1279506,
+      "sha256": "ef093d35a3d82cdafabec5279da7d8ca62580d22b45619567147867ed353dfeb",
       "source": "store/app-store-release/source-captures/iphone-05-familie.png"
     },
     {
@@ -652,8 +508,8 @@
       "display": "APP_IPHONE_65",
       "width": 1242,
       "height": 2688,
-      "bytes": 1361836,
-      "sha256": "d6dbe2155527cca55926229c177bbac4e4750fc11dbcb4d781aa85929963e375",
+      "bytes": 1361021,
+      "sha256": "fc46ae9036f835851915a4177fc3831f11f0a73297601079f0dc0139cdfafb28",
       "source": "store/app-store-release/source-captures/iphone-06-dine-data.png"
     },
     {
@@ -664,8 +520,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1314787,
-      "sha256": "62fd91cfe490f27b82e844b8140a278930711ba779f856601681d617f642d2e6",
+      "bytes": 1335502,
+      "sha256": "2f597cc8d24fb4e7604fe17ab34437096faa4c702f23067b7cbd919706ac14cb",
       "source": "store/app-store-release/source-captures/iphone-01-overblik.png"
     },
     {
@@ -676,8 +532,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1347338,
-      "sha256": "1d7cc190e3083407fc2aab60500b02d568e9bcced3378d0276663fa350a4d24d",
+      "bytes": 1353431,
+      "sha256": "ca679f3ccda66e3d6f3ae476a00a4afa7225948dbafca5b0981cb6aef17e8fcc",
       "source": "store/app-store-release/source-captures/iphone-02-elpriser.png"
     },
     {
@@ -688,8 +544,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1316283,
-      "sha256": "47ea6fbb2ffa5cd1ad0ac1eb3fdeb18e67190e2c59af173e5fd600d935d8864b",
+      "bytes": 1323148,
+      "sha256": "daa9339d1051e54c4d0ffad5fa8badea4d467c242bd8d4be9b368f8ba04ad1e1",
       "source": "store/app-store-release/source-captures/iphone-03-forbrug.png"
     },
     {
@@ -700,8 +556,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1357046,
-      "sha256": "3bfc7ad8e866650cc3a3e04c02cb658adb367bdd1b25fe9bf1633889e25060c2",
+      "bytes": 1336276,
+      "sha256": "39524c772eb6798347f610430c77a60478fd17d2df2e73466e6cf43c0fcdfa66",
       "source": "store/app-store-release/source-captures/iphone-04-widgets.png"
     },
     {
@@ -712,8 +568,8 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1243917,
-      "sha256": "ff2c9870bbf67a9f2941451dbfbd537a76c75163036685e3a83c95500e42654e",
+      "bytes": 1239586,
+      "sha256": "6684d194f81348db8c1f577fac983155c6288b8bb84922f38fc1475e28e01a37",
       "source": "store/app-store-release/source-captures/iphone-05-familie.png"
     },
     {
@@ -724,19 +580,153 @@
       "display": "APP_IPHONE_61",
       "width": 1206,
       "height": 2622,
-      "bytes": 1318446,
-      "sha256": "b911b62b6e0d4a56d45ca29797148eadb8e5624544fa323802a1ed9e3ab82b81",
+      "bytes": 1316862,
+      "sha256": "573ab22066ce010cbaae7696aab5a19248bb5b18e72efcdcef15e2e4ad08c13a",
       "source": "store/app-store-release/source-captures/iphone-06-dine-data.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-13/01-overblik.png",
+      "locale": "en-US",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1833580,
+      "sha256": "2355255b0f78afa9ffe4eef9cc738f63ea7bde6c0ca494abee97e1bbb1aceb23",
+      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-13/02-elpriser.png",
+      "locale": "en-US",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1977808,
+      "sha256": "f185a74639cbe35fbf24f4afb4538530307925e4f1f2ed66b6249bbcdabc2b14",
+      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-13/03-forbrug.png",
+      "locale": "en-US",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1954325,
+      "sha256": "b1c553ca9bdec7ae7b3ce893b4c97331d31df7ee8b5db3b4ccfdec1bcd828f66",
+      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-13/04-widgets.png",
+      "locale": "en-US",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1835570,
+      "sha256": "e71b2aa6e44f35b5e7439322eda06bebc108f15e4d13b5a1e5044528cb7e435a",
+      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-13/05-familie.png",
+      "locale": "en-US",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1765392,
+      "sha256": "60345d3ce15f86b20f2cc65bd4133cc5f7dbe97ad410336529b816e4bd4758eb",
+      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-13/06-dine-data.png",
+      "locale": "en-US",
+      "format": "ipad-13",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_3GEN_129",
+      "width": 2064,
+      "height": 2752,
+      "bytes": 1905151,
+      "sha256": "ad1b5f58ee1691ea74e0a90069e6c160e17cb2e006ae9afee0c4d0a4d28e4d35",
+      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-12.9/01-overblik.png",
+      "locale": "en-US",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1820117,
+      "sha256": "c40bae05a2e2a7554fed3fd7d9da84e57577b8c4a65237398208065741ab89dc",
+      "source": "store/app-store-release/source-captures/ipad-01-overblik.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-12.9/02-elpriser.png",
+      "locale": "en-US",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1955181,
+      "sha256": "8c70356a532f7e6b4de44927e7c5fa99ef29056c1e4bdf9d815cc6a101b64e00",
+      "source": "store/app-store-release/source-captures/ipad-02-elpriser.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-12.9/03-forbrug.png",
+      "locale": "en-US",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1935714,
+      "sha256": "3bb99edf5df4c528f26cc13e66ce528e29fa50db0e8f321ba9f6b701c7486e4c",
+      "source": "store/app-store-release/source-captures/ipad-03-forbrug.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-12.9/04-widgets.png",
+      "locale": "en-US",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1816273,
+      "sha256": "63f8e95f8d8a1fa1c74277cde0bc1a7386680137892818b8d25c897f7f863871",
+      "source": "store/app-store-release/source-captures/ipad-04-widgets.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-12.9/05-familie.png",
+      "locale": "en-US",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1746534,
+      "sha256": "b8393e1d11c95d39fdbd18e28a966b1b6236d87ce053a231ebf7d30234f63621",
+      "source": "store/app-store-release/source-captures/ipad-05-familie.png"
+    },
+    {
+      "file": "store/app-store-release/en-US/ipad-12.9/06-dine-data.png",
+      "locale": "en-US",
+      "format": "ipad-12.9",
+      "kind": "ipad",
+      "display": "APP_IPAD_PRO_129",
+      "width": 2048,
+      "height": 2732,
+      "bytes": 1886129,
+      "sha256": "c1bf15b9f2a56bb32a4f0b576837e4551029a1f85217e98731fcc9038b0ceab6",
+      "source": "store/app-store-release/source-captures/ipad-06-dine-data.png"
     }
-  ],
-  "appleAllComplete": true,
-  "appleCompleteImages": 60,
-  "applePendingImages": 0,
-  "appleVerifiedAt": "2026-10-30T08:59:40.361Z",
-  "activeStoreLocales": [
-    "da"
-  ],
-  "activeStoreScreenshotImages": 30,
-  "englishStoreLocalizationRemoved": true,
-  "localeVerifiedAt": "2026-10-30T10:51:00.432Z"
+  ]
 }

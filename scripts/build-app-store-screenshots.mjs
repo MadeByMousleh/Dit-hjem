@@ -11,7 +11,7 @@ const requestedFormats=process.env.STORE_SCREENSHOT_FORMATS?.split(',');
 const selectedFormats=requestedFormats?formats.filter(x=>requestedFormats.includes(x[0])):formats;
 if(!selectedFormats.length)throw Error('No matching screenshot formats');
 const slides=[
- {id:'01-overblik',bg:'#E4EBDD',da:['Dit hjem.','Lidt mere overblik.','El, varme og hverdag. Samlet ét sted.'],en:['Your home.','A clearer view.','Energy and everyday life, together.']},
+ {id:'01-overblik',bg:'#E4EBDD',da:['Dit hjem.','Lidt mere overblik.','El, forbrug og hverdag. Samlet ét sted.'],en:['Your home.','A clearer view.','Energy and everyday life, together.']},
  {id:'02-elpriser',bg:'#E3EDEF',da:['Find de','gode timer.','Se elpriserne, og planlæg din hverdag.'],en:['Find the','better hours.','Follow electricity prices and plan ahead.']},
  {id:'03-forbrug',bg:'#F0E5D7',da:['Forstå dit','elforbrug.','Se dine historiske målinger og mønstre.'],en:['Understand','your energy use.','Explore historical readings and patterns.']},
  {id:'04-widgets',bg:'#E8E5EF',da:['Et overblik,','der er dit.','Vælg de kort, du bruger mest i appen.'],en:['Make room','for your routine.','Choose the cards you use most.']},

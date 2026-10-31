@@ -1,25 +1,117 @@
 {
-  "date": "2026-10-29",
-  "appVersion": "1.0.142",
-  "nativeHomeVisuallyInspected": true,
-  "source": "Fresh current AppScreen export, React Native Web",
-  "nativePrivateScreenshotsExcluded": true,
-  "syntheticReviewAccount": true,
+  "date": "2026-10-31",
+  "source": "Current AppScreen web build (React Native Web), browser screenshots, not native device captures",
+  "backend": "Actual production API",
+  "account": "Isolated synthetic review household",
   "credentialsSaved": false,
-  "viewports": [
-    [
-      390,
-      875
-    ],
-    [
-      960,
-      540
-    ],
-    [
-      1280,
-      720
-    ]
-  ],
+  "physicalDevice": false,
   "pageErrors": [],
-  "backend": "Production API via isolated local CORS bridge"
+  "version": "1.0.150",
+  "records": [
+    {
+      "file": "store/listing-v2/source-captures/phone-01-overblik.png",
+      "width": 1170,
+      "height": 2220
+    },
+    {
+      "file": "store/listing-v2/source-captures/phone-02-elpriser.png",
+      "width": 1170,
+      "height": 2220
+    },
+    {
+      "file": "store/listing-v2/source-captures/phone-05-widgets.png",
+      "width": 1170,
+      "height": 2220
+    },
+    {
+      "file": "store/listing-v2/source-captures/phone-07-mit-hjem.png",
+      "width": 1170,
+      "height": 2220
+    },
+    {
+      "file": "store/listing-v2/source-captures/phone-04-forbrug.png",
+      "width": 1170,
+      "height": 2220
+    },
+    {
+      "file": "store/listing-v2/source-captures/phone-06-familie.png",
+      "width": 1170,
+      "height": 2220
+    },
+    {
+      "file": "store/listing-v2/source-captures/phone-07-profil.png",
+      "width": 1170,
+      "height": 2220
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-7-01-overblik.png",
+      "width": 2880,
+      "height": 1620
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-7-02-elpriser.png",
+      "width": 2880,
+      "height": 1620
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-7-05-widgets.png",
+      "width": 2880,
+      "height": 1620
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-7-07-mit-hjem.png",
+      "width": 2880,
+      "height": 1620
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-7-04-forbrug.png",
+      "width": 2880,
+      "height": 1620
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-7-06-familie.png",
+      "width": 2880,
+      "height": 1620
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-7-07-profil.png",
+      "width": 2880,
+      "height": 1620
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-10-01-overblik.png",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-10-02-elpriser.png",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-10-05-widgets.png",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-10-07-mit-hjem.png",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-10-04-forbrug.png",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-10-06-familie.png",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "file": "store/listing-v2/source-captures/tablet-10-07-profil.png",
+      "width": 3840,
+      "height": 2160
+    }
+  ]
 }
