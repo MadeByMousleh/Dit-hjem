@@ -15,6 +15,7 @@ import { getHomeModelPhotos } from './src/services/home-model-photos-server.mjs'
 import { readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { thirdPartyConnectionResponse } from "./src/services/eloverblik-third-party-server.mjs";
+import {dailyUsageResponse, dailyUsageCronResponse} from "./src/services/daily-usage-server.mjs";
 import { heatingConnectionResponse } from "./src/services/heating-connection-server.mjs";
 import { publicAuthConfig } from "./api/auth/config.mjs";
 import { vaultWriteResponse } from "./src/services/vault-write-server.mjs";
@@ -595,13 +596,19 @@ export async function handler(request, response) {
     response.end(JSON.stringify(publicAuthConfig()));
     return;
   }
+  if (request.url?.startsWith('/api/eloverblik/usage?') && new URL(request.url, 'http://localhost').searchParams.get('job') === 'daily-usage') {
+    const result = await dailyUsageCronResponse(new Request("http://localhost" + request.url, {method: request.method, headers: {authorization: request.headers.authorization ?? ''}}));
+    response.writeHead(result.status, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
+    response.end(JSON.stringify(result.body));
+    return;
+  }
   if (request.url === "/api/eloverblik/usage") {
     response.setHeader("Cache-Control", "no-store");
     if (request.method !== "POST") { response.writeHead(405, { Allow: "POST" }); response.end(); return; }
     try {
       const body = await readJson(request);
       const req = new Request("http://localhost/api/eloverblik/usage", { method: "POST", headers: { authorization: request.headers.authorization ?? "" } });
-      const result = await thirdPartyConnectionResponse(req, body);
+      const result = await (body?.operation === 'daily-usage' ? dailyUsageResponse : thirdPartyConnectionResponse)(req, body);
       response.writeHead(result.status, { "Content-Type": "application/json" });
       response.end(JSON.stringify(result.body));
     } catch {

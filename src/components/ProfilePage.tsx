@@ -1,4 +1,5 @@
 import {PublisherInformation} from './PublisherInformation';
+import {DailyUsageNotificationSetting} from './DailyUsageNotificationSetting';
 import {AccountPrivacyControls} from './AccountPrivacyControls';
 import {AppText as Text} from './AppText';
 import {SettingSwitch} from './SettingSwitch';
@@ -191,7 +192,8 @@ export function ProfilePage(props: Props) {
         </SettingsGroup>
 
         <SettingsGroup title="Påmindelser">
-          <SettingsRow first icon="trash-2" title="Affald" note={wasteReminderLabel(props.wasteReminder.preference)} onPress={() => setSheet('waste')} />
+          <DailyUsageNotificationSetting />
+          <SettingsRow icon="trash-2" title="Affald" note={wasteReminderLabel(props.wasteReminder.preference)} onPress={() => setSheet('waste')} />
           {alertRow('low', false, 'zap', 'Billig strøm', props.lowPriceAlerts, props.lowPriceAlertStatus, `Under ${kr(props.lowPriceAlertThresholdOre)} kr/kWh`)}
           {alertRow('high', false, 'trending-up', 'Dyr strøm', props.highPriceAlerts, props.highPriceAlertStatus, `Over ${kr(props.highPriceAlertThresholdOre)} kr/kWh`)}
           {alertRow('charging', false, 'battery-charging', 'Opladning af elbil', props.chargingWindowAlerts, props.chargingWindowAlertStatus, `${props.chargingDurationHours} timer, klar kl. ${hour(props.chargingReadyByHour)}`)}

@@ -1,4 +1,5 @@
 import {clearNotificationSession, getNotificationSession, setNotificationSession} from '../services/notification-session';
+import {disableDailyUsagePush} from '../services/daily-usage-push';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Linking} from 'react-native';
 import {syncFamilyHome,invitedHome} from '../services/family';
@@ -19,6 +20,8 @@ function useSessionState() {
   const pendingHome=useRef('');
   async function setHouseholdId(id:string){
     const actor=activeUser.current;
+    const notificationOwner=getNotificationSession();
+    if(notificationOwner&&notificationOwner.householdId!==id)await disableDailyUsagePush();
     if(!id){setFamilyMember(false);if(actor)bindSharedHome(actor,null);changeHouseholdId('');return;}
     if(!actor)return;
     const client=await getSupabase();
@@ -132,6 +135,7 @@ function useSessionState() {
   async function signOut() {
     setAuthError('');
     try {
+      await disableDailyUsagePush();
       await clearNotificationSession();
       const client = await getSupabase();
       const { error } = await client.auth.signOut({ scope: 'local' });

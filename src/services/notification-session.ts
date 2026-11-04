@@ -3,7 +3,7 @@ import {Platform} from 'react-native';
 import type * as Notifications from 'expo-notifications';
 
 export type NotificationOwner = Readonly<{userId: string; householdId: string}>;
-export const privateNotificationKinds = new Set(['low-price-alert', 'high-price-alert', 'charging-window-alert', 'consumption-budget-alert', 'waste-reminder']);
+export const privateNotificationKinds = new Set(['low-price-alert', 'high-price-alert', 'charging-window-alert', 'consumption-budget-alert', 'waste-reminder', 'daily-usage']);
 let current: NotificationOwner | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();

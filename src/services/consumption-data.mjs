@@ -45,9 +45,15 @@ export function meterReadings(payload, meterPointId, resolution) {
   const resolutions = { PT15M: 'quarter', PT1H: 'hour', P1D: 'day', P1M: 'month', P1Y: 'year' };
   for (const result of payload.result) for (const series of result.MyEnergyData_MarketDocument?.TimeSeries ?? []) {
     if (series.businessType !== 'A04' || (series['measurement_Unit.name'] && series['measurement_Unit.name'] !== 'KWH')) continue;
-    const identity = series['MarketEvaluationPoint.mRID']?.name ?? series['MarketEvaluationPoint.mRID'];
-    if(resolution==='actual'&&identity!==meterPointId)throw new Error('Kildemålingerne mangler det forventede målepunkt.');
-    if (typeof identity === 'string' && identity !== meterPointId) throw new Error('Uventet målepunkt i svaret.');
+    const identity = seriesMeter(series, result);
+    // A series without readings (Eloverblik sends these for days it has no data for yet) carries no meter and is skipped.
+    const hasPoints = (series.Period ?? []).some(period => (period.Point ?? []).length);
+    if (!hasPoints) continue;
+    // The meter id may come as text or as a number; compare as text. A different meter is always rejected.
+    const id = identity == null ? null : String(identity);
+    // 'Actual' replies can omit the meter id. The server asks for exactly one authorised meter, so a single result is that meter.
+    if (resolution === 'actual' && id === null && payload.result.length !== 1) throw new Error('Kildemålingerne mangler det forventede målepunkt.');
+    if (id !== null && id !== meterPointId) throw new Error('Uventet målepunkt i svaret.');
     for (const period of series.Period ?? []) {
       const actual = resolutions[period.resolution?.replace(/^PT1([DMY])$/, 'P1$1')];
       const rank = { quarter: 0, hour: 1, day: 2, month: 3, year: 4 };
@@ -118,6 +124,37 @@ export function meterReadings(payload, meterPointId, resolution) {
     }
     return { starts_at: start, ends_at: end, kwh: complete && covered === end ? sum : null, quality: null };
   });
+}
+
+// Eloverblik has placed the meter id in several fields; the first one that looks like a meter id (18 digits) wins.
+function seriesMeter(series, result) {
+  const candidates = [series['MarketEvaluationPoint.mRID'], series.MarketEvaluationPoint?.mRID, series.mRID, result?.id];
+  for (const value of candidates) {
+    const id = value?.name ?? value;
+    if (id != null && /^\d{18}$/.test(String(id))) return id;
+  }
+  return null;
+}
+
+// Shape of a provider reply for diagnostics: counts and codes only, never readings or meter ids.
+export function describeTimeseries(payload) {
+  const results = Array.isArray(payload?.result) ? payload.result : [];
+  const series = results.flatMap(result => result?.MyEnergyData_MarketDocument?.TimeSeries ?? []);
+  const periods = series.flatMap(item => item.Period ?? []);
+  return {
+    results: results.length,
+    failedCodes: results.filter(result => !result?.success).map(result => result?.errorCode ?? null),
+    series: series.length,
+    seriesWithoutMeter: series.filter(item => (item['MarketEvaluationPoint.mRID']?.name ?? item['MarketEvaluationPoint.mRID']) == null).length,
+    // Field names only, to learn where Eloverblik puts the meter id.
+    resultKeys: [...new Set(results.flatMap(result => Object.keys(result ?? {})))].sort(),
+    seriesKeys: [...new Set(series.flatMap(item => Object.keys(item ?? {})))].sort(),
+    businessTypes: [...new Set(series.map(item => item.businessType ?? null))],
+    resolutions: [...new Set(periods.map(period => period.resolution ?? null))],
+    periods: periods.length,
+    points: periods.reduce((sum, period) => sum + (period.Point?.length ?? 0), 0),
+    qualities: [...new Set(periods.flatMap(period => (period.Point ?? []).map(point => point['out_Quantity.quality'] ?? null)))],
+  };
 }
 
 // Derive chart hours without rounding or discarding the stored source intervals.
