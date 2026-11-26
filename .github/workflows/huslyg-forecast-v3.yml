@@ -1,0 +1,98 @@
+# Daily Huslyg V3 next-day spot price forecast (DK1, DK2).
+# Retrains on all data known at the morning cutoff and forecasts tomorrow from the live ECMWF 00 UTC run.
+#
+# Off by default. Scheduled runs only start when the repository variable HUSLYG_V3_ENABLED is "true".
+# Uploads to the cloud forecast audit only when HUSLYG_V3_UPLOAD is "true". Needs the repository variables
+# SUPABASE_URL and SUPABASE_ANON_KEY (both public) and the secret HUSLYG_V3_UPLOAD_TOKEN, whose SHA-256 hash
+# is stored in energy_forecast_upload_tokens. No service role key. Needs migration 202611260001.
+# The first run downloads about six years of weather history (one to three hours); later runs use the cache.
+name: Huslyg forecast V3
+
+on:
+  schedule:
+    - cron: "45 7 * * *" # ECMWF publishes the 00 UTC ENS run at about 07:40 UTC; cutoff is 11:00 Danish time
+  workflow_dispatch:
+    inputs:
+      replay:
+        description: "Allow a run after the 11:00 cutoff (never logged or uploaded)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: huslyg-forecast-v3
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  forecast:
+    if: github.event_name == 'workflow_dispatch' || vars.HUSLYG_V3_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      TZ: Europe/Copenhagen
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/forecast-v3/requirements.txt
+
+      - name: Restore data cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tmp/huslyg-v3
+          key: huslyg-v3-data-${{ github.run_id }}
+          restore-keys: huslyg-v3-data-
+
+      - name: Install Python packages
+        run: pip install -r scripts/forecast-v3/requirements.txt
+
+      - name: Update prices, production and German data
+        run: |
+          node scripts/forecast-v3/download-energinet.mjs
+          node scripts/forecast-v3/download-energy-charts.mjs "$(date -u -d '40 days ago' +%Y-%m)"
+          python -I scripts/forecast-v3/download_eex.py "$(date -u +%Y)"
+
+      - name: Update archived weather runs
+        run: python -I -W ignore scripts/forecast-v3/download_ecmwf.py --workers 8
+
+      - name: Fetch live ECMWF run
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            python -I -W ignore scripts/forecast-v3/live_ecmwf.py "$(date +%Y-%m-%d)" --max-lead 48 && break
+            echo "Live run not complete yet, waiting 5 minutes"; sleep 300
+          done
+          test -f ".tmp/huslyg-v3/ecmwf-live/$(date +%Y-%m-%d).npz"
+
+      - name: Train and forecast
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          HUSLYG_V3_UPLOAD_TOKEN: ${{ secrets.HUSLYG_V3_UPLOAD_TOKEN }}
+        run: |
+          args=""
+          if [ "${{ inputs.replay }}" = "true" ]; then args="--replay"; fi
+          if [ "${{ vars.HUSLYG_V3_UPLOAD }}" = "true" ] && [ -z "$args" ]; then args="--upload"; fi
+          python -I scripts/forecast-v3/daily.py $args
+
+      - name: Save data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .tmp/huslyg-v3
+          key: huslyg-v3-data-${{ github.run_id }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: huslyg-v3-forecast-${{ github.run_id }}
+          path: .tmp/huslyg-v3/out/
+          retention-days: 30

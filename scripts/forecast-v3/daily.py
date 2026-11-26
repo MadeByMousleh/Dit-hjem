@@ -1,0 +1,160 @@
+"""Daily Huslyg V3 next-day forecast: retrain on everything known now, predict tomorrow, log it.
+
+Run each morning after ECMWF publishes the 00 UTC ENS run (about 07:40 UTC) and before 11:00
+Danish time. Steps:
+  1. Extend the cached training rows with new archived weather runs (download_ecmwf.py).
+  2. Build today's row from the live ECMWF open-data run (live_ecmwf.py).
+  3. Retrain stage 1, LightGBM and LEAR on what is known at the cutoff and predict tomorrow.
+  4. Level correction and P10/P90 from this job's own earlier forecasts (forecast-log.jsonl).
+  5. Write a snapshot in the cloud audit format, and upload it only with --upload.
+
+Prices are wholesale spot in DKK/MWh without VAT, tariffs or taxes. No household data is used.
+Usage: python -I scripts/forecast-v3/daily.py [--issue YYYY-MM-DD] [--replay] [--upload]
+"""
+import argparse, json, os, sys, time, urllib.request
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+import numpy as np, pandas as pd
+
+sys.path.insert(0, os.path.dirname(__file__))
+import data, features, report
+from backtest import ROWS_CACHE, attach_targets, fit_predict, postprocess, stage1_columns
+
+MODEL_ID = "huslyg-spot-v3"
+SOURCE = "huslyg-v3"
+LOG = os.path.join(data.ROOT, "forecast-log.jsonl")
+OUT_DIR = os.path.join(data.ROOT, "out")
+CUTOFF_LOCAL_HOUR = 11
+
+
+def cached_rows(prices, tables, co2, holidays, through):
+    """Training rows from archived weather runs, extended with any new issues up to `through`."""
+    rows = None
+    if os.path.exists(ROWS_CACHE):
+        rows = pd.read_parquet(ROWS_CACHE)
+        rows["issue"] = pd.to_datetime(rows.issue).dt.date
+        rows["day"] = pd.to_datetime(rows.day).dt.date
+    first = (max(rows.issue) + timedelta(1)) if rows is not None else date(2020, 10, 15)
+    new_issues = [first + timedelta(k) for k in range((through - first).days + 1)]
+    if new_issues:
+        built = features.build_rows(new_issues, prices, tables, co2, holidays)
+        if len(built):
+            built = features.add_weather_aggregates(built)
+            rows = built if rows is None else pd.concat([rows, built])
+            rows.to_parquet(ROWS_CACHE)
+            print(f"added {built.issue.nunique()} archived issues to the training rows", flush=True)
+    return rows
+
+
+def read_log():
+    if not os.path.exists(LOG):
+        return []
+    with open(LOG, encoding="utf8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def upload(snapshot):
+    """Send the snapshot to the cloud forecast audit with this job's own upload token.
+
+    Uses the public anon key and a token that only allows saving the huslyg-v3 capture (the database
+    keeps only its SHA-256 hash). The service role key is never needed here.
+    """
+    url, anon, token = (os.environ.get(k) for k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "HUSLYG_V3_UPLOAD_TOKEN"))
+    if not url or not anon or not token:
+        raise SystemExit("Upload needs SUPABASE_URL, SUPABASE_ANON_KEY and HUSLYG_V3_UPLOAD_TOKEN")
+    body = json.dumps({"p_source": SOURCE, "p_token": token, "p_generated_at": snapshot["generatedAt"],
+                       "p_points": snapshot["points"], "p_metadata": snapshot["metadata"]}).encode()
+    request = urllib.request.Request(url.rstrip("/") + "/rest/v1/rpc/submit_energy_forecast_capture", data=body,
+                                     method="POST", headers={"apikey": anon, "Authorization": "Bearer " + anon,
+                                                             "Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        print("uploaded", response.status, response.read()[:300].decode(errors="replace"), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--issue", default=None)
+    parser.add_argument("--replay", action="store_true", help="allow a run after the cutoff; never uploaded or logged")
+    parser.add_argument("--upload", action="store_true")
+    args = parser.parse_args()
+    now_local = datetime.now(ZoneInfo(data.TZ))
+    issue = date.fromisoformat(args.issue) if args.issue else now_local.date()
+    late = now_local.date() > issue or (now_local.date() == issue and now_local.hour >= CUTOFF_LOCAL_HOUR)
+    if late and not args.replay:
+        raise SystemExit(f"Too late for a pre-auction forecast for {issue} (Danish time {now_local:%Y-%m-%d %H:%M}). Use --replay.")
+    started = time.time()
+
+    prices = data.load_prices()
+    tables = features.local_day_hour_table(prices)
+    co2 = data.load_co2()
+    holidays = data.danish_holidays(range(2019, issue.year + 2))
+    # Never use prices for the target day, even if a replay runs after they are published.
+    tomorrow = issue + timedelta(1)
+    prices = prices[prices.index < pd.Timestamp(tomorrow, tz=data.TZ).tz_convert("UTC")]
+    tables = {a: t[t.index <= issue] for a, t in tables.items()}
+
+    train = cached_rows(prices, tables, co2, holidays, issue - timedelta(1))
+    live = features.build_rows([issue], prices, tables, co2, holidays, live=True)
+    if live.empty:
+        raise SystemExit(f"No live ECMWF run or incomplete prices for {issue}. Run live_ecmwf.py {issue} first.")
+    live = features.add_weather_aggregates(live)
+    rows = attach_targets(pd.concat([train[train.issue < issue], live]), prices)
+    s1_cols = stage1_columns(rows)
+    test = rows[rows.issue == issue]
+    preds = pd.DataFrame(fit_predict(rows, test, tables, issue, s1_cols, lear_anchor=lambda d: d))
+
+    # Earlier forecasts from this job give the level correction and the band. Attach actuals that are known now.
+    history = pd.DataFrame(read_log())
+    if len(history):
+        history = history[history.issue < issue.isoformat()]
+        actual = {(a, int(t.timestamp() * 1000)): v for a in data.AREAS for t, v in prices[a].dropna().items()}
+        history["actual"] = [actual.get((r.area, r.at)) for r in history.itertuples()]
+    done = postprocess(pd.concat([history, preds]) if len(history) else preds)
+    today = done[done.issue == issue.isoformat()].sort_values(["area", "at"])
+
+    generated = datetime.now(ZoneInfo("UTC")).isoformat()
+    run_id = f"{MODEL_ID}:{issue.isoformat()}"
+    points = [{"price_area": r.area, "starts_at": pd.Timestamp(r.at, unit="ms", tz="UTC").isoformat(), "issued_at": generated,
+               "model_id": MODEL_ID, "source_run_id": run_id, "predicted_dkk_mwh": round(r.ensemble_level, 3),
+               "p10_dkk_mwh": round(min(r.p10_level, r.ensemble_level), 3), "p90_dkk_mwh": round(max(r.p90_level, r.ensemble_level), 3),
+               "provisional": True} for r in today.itertuples()]
+    snapshot = {"generatedAt": generated, "points": points, "metadata": {
+        "units": "DKK/MWh, spot excluding VAT, grid tariffs, taxes and supplier markup",
+        "model_id": MODEL_ID, "issue_day": issue.isoformat(), "target_day": tomorrow.isoformat(), "replay": bool(late),
+        "weather": "ECMWF IFS ENS 00 UTC run of the issue day, 50-member mean from ECMWF open data (CC BY 4.0)",
+        "sources": ["Energinet Energi Data Service (CC BY 4.0)", "Energy-Charts / Fraunhofer ISE (CC BY 4.0)",
+                    "EEX EUA primary auction results", "ECMWF open data and dynamical.org archive (CC BY 4.0)"],
+        "level_correction_dkk_mwh": {a: round(float(g.level.iloc[0]), 2) for a, g in today.groupby("area")},
+        "members": {"lightgbm": "3 recency half-lives (1, 2, 4 years)", "lear": "calibration windows 56, 84, 364, 728 days"},
+    }}
+    os.makedirs(OUT_DIR, exist_ok=True)
+    path = os.path.join(OUT_DIR, f"forecast-{issue.isoformat()}{'-replay' if late else ''}.json")
+    with open(path, "w", encoding="utf8") as f:
+        json.dump(snapshot, f, indent=1)
+    if not late:
+        logged = {e["issue"] for e in read_log()}
+        if issue.isoformat() not in logged:
+            with open(LOG, "a", encoding="utf8") as f:
+                for r in today.itertuples():
+                    f.write(json.dumps({"area": r.area, "issue": r.issue, "day": r.day, "at": int(r.at), "lgbm": r.lgbm,
+                                        "lear": None if pd.isna(r.lear) else r.lear, "q10": r.q10, "q90": r.q90}) + "\n")
+    # Live comparison: save Elpriser.dk's next-day forecast from the same morning next to V3's, then score all
+    # settled days against the published prices. Never stops the forecast if the feed is down.
+    if not late:
+        elpriser = report.fetch_elpriser(tomorrow)
+        added = report.append_live_log(issue, tomorrow, [(r.area, int(r.at), float(r.ensemble_level)) for r in today.itertuples()], elpriser)
+        print(f"live log: {added} hours saved, Elpriser.dk hours found {len(elpriser)}", flush=True)
+    actual = {(a, int(t.timestamp() * 1000)): float(v) for a in data.AREAS for t, v in prices[a].dropna().items()}
+    report.write_summary(report.summary(actual))
+    for area, g in today.groupby("area"):
+        print(f"{area} {tomorrow}: mean {g.ensemble_level.mean() / 10:.1f} øre/kWh, "
+              f"min {g.ensemble_level.min() / 10:.1f}, max {g.ensemble_level.max() / 10:.1f}, level {g.level.iloc[0] / 10:+.1f}", flush=True)
+    print(f"saved {path} ({len(points)} points) in {time.time() - started:.0f} s", flush=True)
+    if args.upload:
+        if late:
+            raise SystemExit("A replay is never uploaded.")
+        upload(snapshot)
+
+
+if __name__ == "__main__":
+    main()
