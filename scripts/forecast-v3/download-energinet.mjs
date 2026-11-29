@@ -33,7 +33,8 @@ const sources = [
 
 async function download({dataset, columns, areas: filterAreas}, [start, end]) {
   const file = `${folder}/${dataset}-${start}.csv`;
-  const complete = end < today;
+  // Settlement data arrives about two weeks late, so a period counts as complete only 30 days after it ends.
+  const complete = end < new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
   if (complete && await stat(file).then(s => s.size > 1000).catch(e => { if (e.code !== 'ENOENT') throw e; return false; })) return 'cached';
   const url = new URL(`https://api.energidataservice.dk/dataset/${dataset}/download`);
   url.search = new URLSearchParams({start, end, format: 'csv', columns, filter: JSON.stringify({PriceArea: filterAreas})});

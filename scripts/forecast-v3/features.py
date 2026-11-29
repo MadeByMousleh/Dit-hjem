@@ -84,6 +84,8 @@ def build_rows(issues, prices, tables, co2, holidays, lead=1, live=False):
         for c in wx.columns:
             f["wx_" + c] = wx[c].values
         frames.append(f)
+    if not frames:  # no usable run (archive not caught up, or prices incomplete): let callers check .empty
+        return pd.DataFrame()
     rows = pd.concat(frames)
     rows.index.name = "time"
     return rows

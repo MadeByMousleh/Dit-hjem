@@ -58,7 +58,9 @@ jobs:
       - name: Update prices, production and German data
         run: |
           node scripts/forecast-v3/download-energinet.mjs
-          node scripts/forecast-v3/download-energy-charts.mjs "$(date -u -d '40 days ago' +%Y-%m)"
+          # Whole German history from 2019-10: months already in the cache are skipped, so only the first run is slow.
+          # Without it stage 1 has no German targets and LEAR drops out (seen 27-28 November 2026).
+          node scripts/forecast-v3/download-energy-charts.mjs
           python -I scripts/forecast-v3/download_eex.py "$(date -u +%Y)"
 
       - name: Update archived weather runs

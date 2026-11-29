@@ -18,7 +18,7 @@ import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
 import data, features, report
-from backtest import ROWS_CACHE, attach_targets, fit_predict, postprocess, stage1_columns
+from backtest import ROWS_CACHE, STAGE1, attach_targets, fit_predict, postprocess, stage1_columns
 
 MODEL_ID = "huslyg-spot-v3"
 SOURCE = "huslyg-v3"
@@ -44,6 +44,30 @@ def cached_rows(prices, tables, co2, holidays, through):
             rows.to_parquet(ROWS_CACHE)
             print(f"added {built.issue.nunique()} archived issues to the training rows", flush=True)
     return rows
+
+
+def input_problems(rows, test, preds, issue):
+    """Reasons the forecast would be weaker than the backtest model. Empty list when everything is there.
+
+    The model degrades quietly when an input is missing: without German production history stage 1 has no German
+    targets, the residual-load features are empty and LEAR can not run, so the ensemble becomes LightGBM alone
+    (this happened on 27-28 November 2026). Checked: production actuals in the last two years of training rows,
+    capacity proxies for the target day, and both model families for every target hour."""
+    problems = []
+    recent = rows[(rows.issue > issue - timedelta(730)) & (rows.issue <= issue - timedelta(30))]
+    for target in STAGE1:
+        share = float(recent[target].notna().mean()) if len(recent) else 0.0
+        if share < 0.9:
+            problems.append(f"{target} actuals cover {share:.0%} of the last two years of training rows")
+    for c in [c for c in test.columns if c.startswith("cap_")]:
+        if not np.isfinite(test[c]).all():
+            problems.append(f"{c} missing for the target day")
+    for area, g in preds.groupby("area"):
+        if g.lear.isna().any():
+            problems.append(f"LEAR missing for {int(g.lear.isna().sum())} of {len(g)} hours in {area}")
+        if g.lgbm.isna().any():
+            problems.append(f"LightGBM missing for {int(g.lgbm.isna().sum())} hours in {area}")
+    return problems
 
 
 def read_log():
@@ -102,6 +126,12 @@ def main():
     s1_cols = stage1_columns(rows)
     test = rows[rows.issue == issue]
     preds = pd.DataFrame(fit_predict(rows, test, tables, issue, s1_cols, lear_anchor=lambda d: d))
+    problems = input_problems(rows, test, preds, issue)
+    for p in problems:
+        print(f"::error::Huslyg V3 input problem: {p}", flush=True)
+    if problems and not late:
+        # A weaker model must not reach the audit or the level-correction log as if it were V3.
+        raise SystemExit(f"Stopped: {len(problems)} input problem(s); nothing logged or uploaded. Fix the data and rerun.")
 
     # Earlier forecasts from this job give the level correction and the band. Attach actuals that are known now.
     history = pd.DataFrame(read_log())

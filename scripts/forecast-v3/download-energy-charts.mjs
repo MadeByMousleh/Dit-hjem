@@ -13,10 +13,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const months = [];
 for (let d = new Date(first + '-01T00:00:00Z'); d <= new Date(); d.setUTCMonth(d.getUTCMonth() + 1)) months.push(d.toISOString().slice(0, 7));
 const thisMonth = new Date().toISOString().slice(0, 7);
+// The previous month is fetched again too: a file written during that month stops at the day it was written.
+const lastMonthDate = new Date(); lastMonthDate.setUTCDate(1); lastMonthDate.setUTCMonth(lastMonthDate.getUTCMonth() - 1);
+const lastMonth = lastMonthDate.toISOString().slice(0, 7);
 let failed = 0;
 for (const month of months) {
   const file = `${folder}/de-${month}.csv`;
-  if (month !== thisMonth && await stat(file).then(() => true).catch(() => false)) continue;
+  if (month !== thisMonth && month !== lastMonth && await stat(file).then(() => true).catch(() => false)) continue;
   const start = month + '-01T00:00Z';
   const next = new Date(month + '-01T00:00:00Z'); next.setUTCMonth(next.getUTCMonth() + 1);
   const url = `https://api.energy-charts.info/public_power?country=de&start=${start}&end=${new Date(next - 60000).toISOString().slice(0, 16)}Z`;
