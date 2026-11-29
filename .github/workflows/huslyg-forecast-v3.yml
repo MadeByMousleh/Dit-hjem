@@ -69,7 +69,8 @@ jobs:
       - name: Fetch live ECMWF run
         run: |
           for attempt in 1 2 3 4 5 6; do
-            python -I -W ignore scripts/forecast-v3/live_ecmwf.py "$(date +%Y-%m-%d)" --max-lead 48 && break
+            # 192 h covers 7 days ahead (lead 7 ends 191 h after 00 UTC), the same lead range as the training archive.
+            python -I -W ignore scripts/forecast-v3/live_ecmwf.py "$(date +%Y-%m-%d)" --max-lead 192 && break
             echo "Live run not complete yet, waiting 5 minutes"; sleep 300
           done
           test -f ".tmp/huslyg-v3/ecmwf-live/$(date +%Y-%m-%d).npz"

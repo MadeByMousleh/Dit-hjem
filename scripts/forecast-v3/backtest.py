@@ -23,6 +23,14 @@ import data, features
 warnings.filterwarnings("ignore")
 OUT = os.path.join(data.ROOT, "backtest-predictions.json")
 ROWS_CACHE = os.path.join(data.ROOT, "rows-lead1.parquet")
+
+
+def rows_cache(lead):
+    return os.path.join(data.ROOT, f"rows-lead{lead}.parquet")
+
+
+def output_path(lead):
+    return OUT if lead == 1 else os.path.join(data.ROOT, f"backtest-predictions-lead{lead}.json")
 STAGE1 = ["dk1_load", "dk1_wind", "dk1_solar", "dk2_load", "dk2_wind", "dk2_solar", "de_load", "de_wind", "de_solar"]
 CAPACITY_SCALED = {"dk1_wind", "dk1_solar", "dk2_wind", "dk2_solar", "de_wind", "de_solar"}
 ACTUALS_LAG_DAYS = 14  # settlement data arrives with a delay; mimic it in training
@@ -41,9 +49,10 @@ def recency_weights(days, until, half_life_years):
     return 0.5 ** (age / (half_life_years * 365.25))
 
 
-def load_rows(prices, tables, co2, holidays, cache=True, until=None):
-    if cache and os.path.exists(ROWS_CACHE):
-        rows = pd.read_parquet(ROWS_CACHE)
+def load_rows(prices, tables, co2, holidays, cache=True, until=None, lead=1):
+    path = rows_cache(lead)
+    if cache and os.path.exists(path):
+        rows = pd.read_parquet(path)
         rows["issue"] = pd.to_datetime(rows.issue).dt.date
         rows["day"] = pd.to_datetime(rows.day).dt.date
         return rows
@@ -51,10 +60,10 @@ def load_rows(prices, tables, co2, holidays, cache=True, until=None):
     last = until or max(tables["DK1"].index)
     issues = [first + timedelta(k) for k in range((last - first).days + 1)]
     started = time.time()
-    rows = features.add_weather_aggregates(features.build_rows(issues, prices, tables, co2, holidays))
-    print(f"built {len(rows)} rows for {rows.issue.nunique()} issues in {time.time() - started:.0f} s", flush=True)
+    rows = features.add_weather_aggregates(features.build_rows(issues, prices, tables, co2, holidays, lead=lead))
+    print(f"built {len(rows)} rows for {rows.issue.nunique()} issues (lead {lead}) in {time.time() - started:.0f} s", flush=True)
     if cache:
-        rows.to_parquet(ROWS_CACHE)
+        rows.to_parquet(path)
     return rows
 
 
@@ -187,7 +196,14 @@ def lear_fit(table, train_days):
         make = lambda: LassoLarsIC(criterion="aic", max_iter=500)
     else:  # fewer days than inputs: AIC needs a noise estimate, so choose the penalty by time-ordered CV
         make = lambda: LassoCV(cv=TimeSeriesSplit(4), alphas=25, max_iter=5000)
-    models = [make().fit(Xs, tr(Y[:, h])) for h in range(24)]
+    def fit_hour(h):
+        # LARS can fail on nearly collinear inputs (seen for leads 6-7: "operands could not be broadcast");
+        # the coordinate-descent Lasso with time-ordered CV is slower but stable, so it takes over for that hour.
+        try:
+            return make().fit(Xs, tr(Y[:, h]))
+        except ValueError:
+            return LassoCV(cv=TimeSeriesSplit(4), alphas=25, max_iter=5000).fit(Xs, tr(Y[:, h]))
+    models = [fit_hour(h) for h in range(24)]
 
     def predict(x):
         x0 = x.copy()
@@ -207,7 +223,9 @@ def fit_predict(rows, test, tables, as_of, s1_cols, lear_anchor=weekly):
     Stage 1 uses actuals up to as_of minus the settlement lag. Stage 2 uses targets up to as_of.
     LEAR refits at each anchor date (weekly in the backtest, daily live) on issues settled by then.
     Returns one dict per area and test hour, prices in DKK/MWh."""
-    s1_train = rows[rows.issue <= as_of - timedelta(ACTUALS_LAG_DAYS + 2)]
+    # Settled target days only. Filtering on the target day (not the issue) keeps leads 2-7 honest; for lead 1 it is
+    # the same rule as before (issue <= as_of - 16 days  <=>  day <= as_of - 15 days).
+    s1_train = rows[rows.day <= as_of - timedelta(ACTUALS_LAG_DAYS + 1)]
     s1_models = fit_stage1(s1_train, s1_cols)
     p2_train = rows[(rows.day <= as_of) & rows.y_DK1.notna()]
     train2 = add_stage1_derived(p2_train, stage1_oof(p2_train, s1_cols))
@@ -229,6 +247,7 @@ def fit_predict(rows, test, tables, as_of, s1_cols, lear_anchor=weekly):
             m.fit(train2.loc[ok, cols], y[ok], sample_weight=recency_weights(train2.issue[ok], as_of, 2))
             q[alpha] = m.predict(test2[cols])
         table = lear_day_table(pd.concat([train2, test2]), tables, area)
+        target_of = dict(zip(pd.concat([train2, test2]).issue, pd.concat([train2, test2]).day))
         lear_pred = pd.Series(np.nan, index=test2.index)
         fitted_anchor, fits = None, []
         for issue, g in test2.groupby("issue"):
@@ -236,7 +255,8 @@ def fit_predict(rows, test, tables, as_of, s1_cols, lear_anchor=weekly):
                 continue
             anchor = lear_anchor(issue)
             if anchor != fitted_anchor:
-                known = sorted(d for d in table if d < anchor and np.isfinite(table[d][1]).all())
+                # Train only on issues whose target day is settled at the anchor (lead 1: same as d < anchor).
+                known = sorted(d for d in table if d < anchor and target_of[d] <= anchor and np.isfinite(table[d][1]).all())
                 fits = [f for f in (lear_fit(table, [d for d in known if d >= anchor - timedelta(w)])
                                     for w in (56, 84, 364, 728)) if f is not None]
                 fitted_anchor = anchor
@@ -296,15 +316,25 @@ def main():
     parser.add_argument("--test-from", default="2025-01-01")
     parser.add_argument("--quick", action="store_true", help="only 3 test months")
     parser.add_argument("--until", default=None, help="last issue day for a no-cache trial run")
+    parser.add_argument("--lead", type=int, default=1, help="days ahead: 1 = tomorrow ... 7")
+    parser.add_argument("--force", action="store_true", help="run even if a fresh result for this lead exists")
     args = parser.parse_args()
     test_from = date.fromisoformat(args.test_from)
+    # Lets two loops share leads: a lead with a result written in the last 12 hours, or one another process is
+    # working on, is skipped. --force runs it anyway.
+    out_path, claim = output_path(args.lead), output_path(args.lead) + ".running"
+    fresh = lambda p: os.path.exists(p) and time.time() - os.path.getmtime(p) < 12 * 3600
+    if not args.force and (fresh(out_path) or fresh(claim)):
+        print(f"lead {args.lead}: result or running claim already present, skipped", flush=True)
+        return
+    open(claim, "w").close()
 
     prices = data.load_prices()
     tables = features.local_day_hour_table(prices)
     co2 = data.load_co2()
     holidays = data.danish_holidays(range(2019, 2028))
     until = date.fromisoformat(args.until) if args.until else None
-    rows = attach_targets(load_rows(prices, tables, co2, holidays, cache=until is None, until=until), prices)
+    rows = attach_targets(load_rows(prices, tables, co2, holidays, cache=until is None, until=until, lead=args.lead), prices)
     s1_cols = stage1_columns(rows)
     last_issue = max(d for d in rows.issue.unique() if np.isfinite(rows.loc[rows.issue == d, "y_DK1"]).all())
     months = pd.date_range(test_from, last_issue, freq="MS").date
@@ -323,10 +353,11 @@ def main():
         print(f"{month_start}: {test.issue.nunique()} issues, {time.time() - started:.0f} s", flush=True)
 
     df = postprocess(pd.DataFrame(preds))
-    with open(OUT, "w") as f:
-        json.dump({"units": "DKK/MWh wholesale spot", "lead": 1, "cutoff": "ECMWF 00 UTC run of issue day, prices through issue day",
+    with open(out_path, "w") as f:
+        json.dump({"units": "DKK/MWh wholesale spot", "lead": args.lead, "cutoff": "ECMWF 00 UTC run of issue day, prices through issue day",
                    "rows": json.loads(df.to_json(orient="records"))}, f)
-    print("saved", OUT, len(df), "rows", flush=True)
+    print("saved", out_path, len(df), "rows", flush=True)
+    os.remove(claim)
     for area, g in df.dropna(subset=["actual"]).groupby("area"):
         mae = {k: round(float((g[k] - g.actual).abs().mean()) / 10, 2) for k in ("lgbm", "lear", "ensemble", "ensemble_level")}
         print(area, "MAE øre/kWh", mae, flush=True)

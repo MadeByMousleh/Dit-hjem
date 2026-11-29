@@ -18,7 +18,9 @@ ELPRISER_URL = "https://elpriser.dk/data/prognose.json"
 
 
 def fetch_elpriser(target_day, fetch=None):
-    """Elpriser.dk next-day spot forecast in DKK/MWh, keyed by (area, start in epoch ms). Empty when unavailable."""
+    """Elpriser.dk spot forecast in DKK/MWh for one day or a list of days, keyed by (area, start in epoch ms).
+    Empty when unavailable."""
+    wanted = {d.isoformat() for d in (target_day if isinstance(target_day, (list, tuple, set)) else [target_day])}
     try:
         if fetch is None:
             request = urllib.request.Request(ELPRISER_URL, headers={"User-Agent": "huslyg-forecast-job"})
@@ -35,7 +37,7 @@ def fetch_elpriser(target_day, fetch=None):
         if area not in data.AREAS or region.get("stale") is not False:
             continue
         for day in region.get("days", []):
-            if day.get("kind") != "forecast" or day.get("day") != target_day.isoformat():
+            if day.get("kind") != "forecast" or day.get("day") not in wanted:
                 continue
             for hour in day.get("hours", []):
                 spot = hour.get("spotOreExVat")
@@ -52,11 +54,11 @@ def read_live_log():
         return [json.loads(line) for line in f if line.strip()]
 
 
-def append_live_log(issue, target_day, v3_points, elpriser):
-    """Save both forecasts once per issue day. v3_points: iterable of (area, at_ms, DKK/MWh)."""
-    if any(e["issue"] == issue.isoformat() for e in read_live_log()):
+def append_live_log(issue, target_day, v3_points, elpriser, lead=1):
+    """Save both forecasts once per issue day and lead (days ahead). v3_points: iterable of (area, at_ms, DKK/MWh)."""
+    if any(e["issue"] == issue.isoformat() and e.get("lead", 1) == lead for e in read_live_log()):
         return 0
-    rows = [{"issue": issue.isoformat(), "day": target_day.isoformat(), "area": area, "at": at,
+    rows = [{"issue": issue.isoformat(), "day": target_day.isoformat(), "lead": lead, "area": area, "at": at,
              "v3": round(value, 3), "elpriser": None if (area, at) not in elpriser else round(elpriser[(area, at)], 3)}
             for area, at, value in v3_points]
     with open(LIVE_LOG, "a", encoding="utf8") as f:
@@ -69,6 +71,18 @@ def summary(actual, entries=None, last_days=7):
     """Markdown table. actual: {(area, at_ms): DKK/MWh}. Scores only hours with an actual price; Elpriser.dk and
     V3 are compared on the hours where both exist."""
     entries = read_live_log() if entries is None else entries
+    # Error per lead (days ahead) over all settled hours where both forecasts exist.
+    by_lead = defaultdict(lambda: {"both": 0, "v3": 0.0, "elpriser": 0.0, "days": set()})
+    for e in entries:
+        a = actual.get((e["area"], e["at"]))
+        if a is None or e.get("elpriser") is None:
+            continue
+        b = by_lead[(e.get("lead", 1), e["area"])]
+        b["both"] += 1
+        b["v3"] += abs(e["v3"] - a)
+        b["elpriser"] += abs(e["elpriser"] - a)
+        b["days"].add(e["day"])
+    entries = [e for e in entries if e.get("lead", 1) == 1]  # the day table is for tomorrow's forecast
     days = defaultdict(lambda: {"n": 0, "actual": 0.0, "v3": 0.0, "both": 0, "v3_both": 0.0, "elpriser": 0.0})
     for e in entries:
         a = actual.get((e["area"], e["at"]))
@@ -103,6 +117,11 @@ def summary(actual, entries=None, last_days=7):
         wins = sum(d["v3_both"] / d["both"] < d["elpriser"] / d["both"] for d in mine)
         lines.append(f"| {area} | {len(mine)} | {ore(sum(d['v3_both'] for d in mine) / hours)} | "
                      f"{ore(sum(d['elpriser'] for d in mine) / hours)} | {wins} of {len(mine)} days |")
+    if any(lead > 1 for lead, _ in by_lead):
+        lines += ["", "Per lead since the start (days ahead, øre/kWh, same hours for both):", "",
+                  "| Lead | Area | Days | V3 | Elpriser.dk |", "| --- | --- | --- | --- | --- |"]
+        for (lead, area), b in sorted(by_lead.items()):
+            lines.append(f"| {lead} | {area} | {len(b['days'])} | {ore(b['v3'] / b['both'])} | {ore(b['elpriser'] / b['both'])} |")
     return "\n".join(lines) + "\n"
 
 

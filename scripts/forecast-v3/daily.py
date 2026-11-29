@@ -1,11 +1,11 @@
-"""Daily Huslyg V3 next-day forecast: retrain on everything known now, predict tomorrow, log it.
+"""Daily Huslyg V3 forecast for the next 7 days: retrain on everything known now, predict, log it.
 
 Run each morning after ECMWF publishes the 00 UTC ENS run (about 07:40 UTC) and before 11:00
-Danish time. Steps:
-  1. Extend the cached training rows with new archived weather runs (download_ecmwf.py).
-  2. Build today's row from the live ECMWF open-data run (live_ecmwf.py).
-  3. Retrain stage 1, LightGBM and LEAR on what is known at the cutoff and predict tomorrow.
-  4. Level correction and P10/P90 from this job's own earlier forecasts (forecast-log.jsonl).
+Danish time. Each lead (1 = tomorrow ... 7) has its own model, trained on rows built with that lead. Steps:
+  1. Extend the cached training rows per lead with new archived weather runs (download_ecmwf.py).
+  2. Build today's rows from the live ECMWF open-data run (live_ecmwf.py, up to 192 h).
+  3. Retrain stage 1, LightGBM and LEAR per lead on what is known at the cutoff and predict.
+  4. Level correction and P10/P90 per lead from this job's own earlier forecasts (forecast-log.jsonl).
   5. Write a snapshot in the cloud audit format, and upload it only with --upload.
 
 Prices are wholesale spot in DKK/MWh without VAT, tariffs or taxes. No household data is used.
@@ -18,31 +18,33 @@ import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
 import data, features, report
-from backtest import ROWS_CACHE, STAGE1, attach_targets, fit_predict, postprocess, stage1_columns
+from backtest import STAGE1, attach_targets, fit_predict, postprocess, rows_cache, stage1_columns
 
 MODEL_ID = "huslyg-spot-v3"
 SOURCE = "huslyg-v3"
 LOG = os.path.join(data.ROOT, "forecast-log.jsonl")
 OUT_DIR = os.path.join(data.ROOT, "out")
 CUTOFF_LOCAL_HOUR = 11
+LEADS = range(1, 8)  # 1 = tomorrow ... 7 = a week ahead; the live weather run must reach 192 h
 
 
-def cached_rows(prices, tables, co2, holidays, through):
-    """Training rows from archived weather runs, extended with any new issues up to `through`."""
+def cached_rows(prices, tables, co2, holidays, through, lead=1):
+    """Training rows for one lead from archived weather runs, extended with any new issues up to `through`."""
+    path = rows_cache(lead)
     rows = None
-    if os.path.exists(ROWS_CACHE):
-        rows = pd.read_parquet(ROWS_CACHE)
+    if os.path.exists(path):
+        rows = pd.read_parquet(path)
         rows["issue"] = pd.to_datetime(rows.issue).dt.date
         rows["day"] = pd.to_datetime(rows.day).dt.date
     first = (max(rows.issue) + timedelta(1)) if rows is not None else date(2020, 10, 15)
     new_issues = [first + timedelta(k) for k in range((through - first).days + 1)]
     if new_issues:
-        built = features.build_rows(new_issues, prices, tables, co2, holidays)
+        built = features.build_rows(new_issues, prices, tables, co2, holidays, lead=lead)
         if len(built):
             built = features.add_weather_aggregates(built)
             rows = built if rows is None else pd.concat([rows, built])
-            rows.to_parquet(ROWS_CACHE)
-            print(f"added {built.issue.nunique()} archived issues to the training rows", flush=True)
+            rows.to_parquet(path)
+            print(f"lead {lead}: added {built.issue.nunique()} archived issues to the training rows", flush=True)
     return rows
 
 
@@ -117,32 +119,46 @@ def main():
     prices = prices[prices.index < pd.Timestamp(tomorrow, tz=data.TZ).tz_convert("UTC")]
     tables = {a: t[t.index <= issue] for a, t in tables.items()}
 
-    train = cached_rows(prices, tables, co2, holidays, issue - timedelta(1))
-    live = features.build_rows([issue], prices, tables, co2, holidays, live=True)
-    if live.empty:
-        raise SystemExit(f"No live ECMWF run or incomplete prices for {issue}. Run live_ecmwf.py {issue} first.")
-    live = features.add_weather_aggregates(live)
-    rows = attach_targets(pd.concat([train[train.issue < issue], live]), prices)
-    s1_cols = stage1_columns(rows)
-    test = rows[rows.issue == issue]
-    preds = pd.DataFrame(fit_predict(rows, test, tables, issue, s1_cols, lear_anchor=lambda d: d))
-    problems = input_problems(rows, test, preds, issue)
+    all_preds, problems = [], []
+    for lead in LEADS:
+        lead_started = time.time()
+        train = cached_rows(prices, tables, co2, holidays, issue - timedelta(1), lead)
+        live = features.build_rows([issue], prices, tables, co2, holidays, lead=lead, live=True)
+        if live.empty:
+            raise SystemExit(f"No live ECMWF run reaching lead {lead}, or incomplete prices for {issue}. "
+                             f"Run live_ecmwf.py {issue} --max-lead 192 first.")
+        live = features.add_weather_aggregates(live)
+        rows = attach_targets(pd.concat([train[train.issue < issue], live]), prices)
+        test = rows[rows.issue == issue]
+        preds = pd.DataFrame(fit_predict(rows, test, tables, issue, stage1_columns(rows), lear_anchor=lambda d: d))
+        preds["lead"] = lead
+        problems += [f"lead {lead}: {p}" for p in input_problems(rows, test, preds, issue)]
+        all_preds.append(preds)
+        print(f"lead {lead} trained in {time.time() - lead_started:.0f} s", flush=True)
     for p in problems:
         print(f"::error::Huslyg V3 input problem: {p}", flush=True)
     if problems and not late:
         # A weaker model must not reach the audit or the level-correction log as if it were V3.
         raise SystemExit(f"Stopped: {len(problems)} input problem(s); nothing logged or uploaded. Fix the data and rerun.")
+    preds = pd.concat(all_preds)
 
-    # Earlier forecasts from this job give the level correction and the band. Attach actuals that are known now.
+    # Earlier forecasts from this job give the level correction and the band, per lead. Attach actuals known now.
     history = pd.DataFrame(read_log())
     if len(history):
         # Entries without LEAR come from the faulty LightGBM-only runs of 27-29 November 2026 (missing German data);
-        # they would skew the level correction and the band, so they are left out.
+        # they would skew the level correction and the band, so they are left out. Entries from before the 7-day
+        # job have no lead: they were all tomorrow's forecast.
+        history["lead"] = history["lead"].fillna(1).astype(int) if "lead" in history else 1
         history = history[(history.issue < issue.isoformat()) & history.lear.notna()]
         actual = {(a, int(t.timestamp() * 1000)): v for a in data.AREAS for t, v in prices[a].dropna().items()}
         history["actual"] = [actual.get((r.area, r.at)) for r in history.itertuples()]
-    done = postprocess(pd.concat([history, preds]) if len(history) else preds)
-    today = done[done.issue == issue.isoformat()].sort_values(["area", "at"])
+    finished = []
+    for lead in LEADS:
+        mine = preds[preds.lead == lead]
+        past = history[history.lead == lead] if len(history) else history
+        finished.append(postprocess(pd.concat([past, mine]) if len(past) else mine))
+    done = pd.concat(finished)
+    today = done[done.issue == issue.isoformat()].sort_values(["lead", "area", "at"])
 
     generated = datetime.now(ZoneInfo("UTC")).isoformat()
     run_id = f"{MODEL_ID}:{issue.isoformat()}"
@@ -152,12 +168,14 @@ def main():
                "provisional": True} for r in today.itertuples()]
     snapshot = {"generatedAt": generated, "points": points, "metadata": {
         "units": "DKK/MWh, spot excluding VAT, grid tariffs, taxes and supplier markup",
-        "model_id": MODEL_ID, "issue_day": issue.isoformat(), "target_day": tomorrow.isoformat(), "replay": bool(late),
+        "model_id": MODEL_ID, "issue_day": issue.isoformat(), "target_day": tomorrow.isoformat(),
+        "target_days": [(issue + timedelta(lead)).isoformat() for lead in LEADS], "replay": bool(late),
         "weather": "ECMWF IFS ENS 00 UTC run of the issue day, 50-member mean from ECMWF open data (CC BY 4.0)",
         "sources": ["Energinet Energi Data Service (CC BY 4.0)", "Energy-Charts / Fraunhofer ISE (CC BY 4.0)",
                     "EEX EUA primary auction results", "ECMWF open data and dynamical.org archive (CC BY 4.0)"],
-        "level_correction_dkk_mwh": {a: round(float(g.level.iloc[0]), 2) for a, g in today.groupby("area")},
-        "members": {"lightgbm": "3 recency half-lives (1, 2, 4 years)", "lear": "calibration windows 56, 84, 364, 728 days"},
+        "level_correction_dkk_mwh": {f"{a} lead {lead}": round(float(g.level.iloc[0]), 2) for (lead, a), g in today.groupby(["lead", "area"])},
+        "members": {"lightgbm": "3 recency half-lives (1, 2, 4 years)", "lear": "calibration windows 56, 84, 364, 728 days",
+                    "leads": "one model per lead, 1 to 7 days ahead"},
     }}
     os.makedirs(OUT_DIR, exist_ok=True)
     path = os.path.join(OUT_DIR, f"forecast-{issue.isoformat()}{'-replay' if late else ''}.json")
@@ -168,18 +186,20 @@ def main():
         if issue.isoformat() not in logged:
             with open(LOG, "a", encoding="utf8") as f:
                 for r in today.itertuples():
-                    f.write(json.dumps({"area": r.area, "issue": r.issue, "day": r.day, "at": int(r.at), "lgbm": r.lgbm,
-                                        "lear": None if pd.isna(r.lear) else r.lear, "q10": r.q10, "q90": r.q90}) + "\n")
-    # Live comparison: save Elpriser.dk's next-day forecast from the same morning next to V3's, then score all
+                    f.write(json.dumps({"area": r.area, "issue": r.issue, "day": r.day, "lead": int(r.lead), "at": int(r.at),
+                                        "lgbm": r.lgbm, "lear": None if pd.isna(r.lear) else r.lear, "q10": r.q10, "q90": r.q90}) + "\n")
+    # Live comparison: save Elpriser.dk's forecast from the same morning next to V3's for every lead, then score all
     # settled days against the published prices. Never stops the forecast if the feed is down.
     if not late:
-        elpriser = report.fetch_elpriser(tomorrow)
-        added = report.append_live_log(issue, tomorrow, [(r.area, int(r.at), float(r.ensemble_level)) for r in today.itertuples()], elpriser)
+        elpriser = report.fetch_elpriser([issue + timedelta(lead) for lead in LEADS])
+        added = sum(report.append_live_log(issue, issue + timedelta(lead),
+                                           [(r.area, int(r.at), float(r.ensemble_level)) for r in g.itertuples()], elpriser, lead=lead)
+                    for lead, g in today.groupby("lead"))
         print(f"live log: {added} hours saved, Elpriser.dk hours found {len(elpriser)}", flush=True)
     actual = {(a, int(t.timestamp() * 1000)): float(v) for a in data.AREAS for t, v in prices[a].dropna().items()}
     report.write_summary(report.summary(actual))
-    for area, g in today.groupby("area"):
-        print(f"{area} {tomorrow}: mean {g.ensemble_level.mean() / 10:.1f} øre/kWh, "
+    for (lead, area), g in today.groupby(["lead", "area"]):
+        print(f"{area} {issue + timedelta(int(lead))} (lead {lead}): mean {g.ensemble_level.mean() / 10:.1f} øre/kWh, "
               f"min {g.ensemble_level.min() / 10:.1f}, max {g.ensemble_level.max() / 10:.1f}, level {g.level.iloc[0] / 10:+.1f}", flush=True)
     print(f"saved {path} ({len(points)} points) in {time.time() - started:.0f} s", flush=True)
     if args.upload:

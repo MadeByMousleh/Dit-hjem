@@ -29,6 +29,17 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "| 2026-11-27 | DK2 | 65.0 | 5.0 | - | - |" in text, text
     assert "| DK1 | 1 | 7.5 | 2.0 | 0 of 1 days |" in text, text
     assert "| DK2 |" not in text.split("Since the start")[1], text
+    assert "Per lead" not in text  # only tomorrow logged so far
+    # Lead 2 for the same issue: logged separately, kept out of the day table, shown per lead.
+    two = report.fetch_elpriser([date(2026, 11, 27), date(2026, 11, 28)], fetch=lambda: feed)
+    assert len(two) == 3, two
+    h2 = 1795820400000  # 2026-11-27T23:00Z = 28 November 00:00 Danish time
+    assert report.append_live_log(date(2026, 11, 26), date(2026, 11, 28), [("DK1", h2, 900.0)], two, lead=2) == 1
+    assert report.append_live_log(date(2026, 11, 26), date(2026, 11, 28), [("DK1", h2, 1.0)], two, lead=2) == 0
+    text = report.summary({("DK1", h0): 480.0, ("DK1", h1): 420.0, ("DK2", h0): 650.0, ("DK1", h2): 1000.0})
+    assert "| 2026-11-28 |" not in text.split("Since the start")[0], text
+    assert "| 1 | DK1 | 1 | 7.5 | 2.0 |" in text, text
+    assert "| 2 | DK1 | 1 | 10.0 | 1.0 |" in text, text  # V3 900 vs 1000; Elpriser.dk 990 vs 1000
 
 if "--live" in sys.argv:
     from datetime import datetime, timedelta
