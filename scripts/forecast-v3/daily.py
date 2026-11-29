@@ -136,7 +136,9 @@ def main():
     # Earlier forecasts from this job give the level correction and the band. Attach actuals that are known now.
     history = pd.DataFrame(read_log())
     if len(history):
-        history = history[history.issue < issue.isoformat()]
+        # Entries without LEAR come from the faulty LightGBM-only runs of 27-29 November 2026 (missing German data);
+        # they would skew the level correction and the band, so they are left out.
+        history = history[(history.issue < issue.isoformat()) & history.lear.notna()]
         actual = {(a, int(t.timestamp() * 1000)): v for a in data.AREAS for t, v in prices[a].dropna().items()}
         history["actual"] = [actual.get((r.area, r.at)) for r in history.itertuples()]
     done = postprocess(pd.concat([history, preds]) if len(history) else preds)
