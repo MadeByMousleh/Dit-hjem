@@ -1,7 +1,7 @@
 """Daily Huslyg V3 forecast for the next 7 days: retrain on everything known now, predict, log it.
 
-Run each morning after ECMWF publishes the 00 UTC ENS run (about 07:40 UTC) and before 11:00
-Danish time. Each lead (1 = tomorrow ... 7) has its own model, trained on rows built with that lead. Steps:
+Run each morning after ECMWF publishes the 00 UTC ENS run (about 07:40 UTC) and before the cutoff at
+10:00 UTC (11:00 Danish winter time, 12:00 summer time, when the day-ahead auction closes). Each lead (1 = tomorrow ... 7) has its own model, trained on rows built with that lead. Steps:
   1. Extend the cached training rows per lead with new archived weather runs (download_ecmwf.py).
   2. Build today's rows from the live ECMWF open-data run (live_ecmwf.py, up to 192 h).
   3. Retrain stage 1, LightGBM and LEAR per lead on what is known at the cutoff and predict.
@@ -24,7 +24,14 @@ MODEL_ID = "huslyg-spot-v3"
 SOURCE = "huslyg-v3"
 LOG = os.path.join(data.ROOT, "forecast-log.jsonl")
 OUT_DIR = os.path.join(data.ROOT, "out")
-CUTOFF_LOCAL_HOUR = 11
+# The cutoff follows ECMWF's fixed UTC schedule, so the job keeps the same margin all year. In winter this is the
+# original 11:00 Danish time; in summer it is 12:00, the day-ahead gate closure, still before prices are published.
+CUTOFF_UTC_HOUR = 10
+
+
+def is_late(now_utc, issue):
+    """True when a forecast for the issue day can no longer count as made before the auction."""
+    return now_utc.date() > issue or (now_utc.date() == issue and now_utc.hour >= CUTOFF_UTC_HOUR)
 LEADS = range(1, 8)  # 1 = tomorrow ... 7 = a week ahead; the live weather run must reach 192 h
 
 
@@ -114,9 +121,10 @@ def main():
     args = parser.parse_args()
     now_local = datetime.now(ZoneInfo(data.TZ))
     issue = date.fromisoformat(args.issue) if args.issue else now_local.date()
-    late = now_local.date() > issue or (now_local.date() == issue and now_local.hour >= CUTOFF_LOCAL_HOUR)
+    late = is_late(datetime.now(ZoneInfo("UTC")), issue)
     if late and not args.replay:
-        raise SystemExit(f"Too late for a pre-auction forecast for {issue} (Danish time {now_local:%Y-%m-%d %H:%M}). Use --replay.")
+        raise SystemExit(f"Too late for a pre-auction forecast for {issue} (Danish time {now_local:%Y-%m-%d %H:%M}, "
+                         f"cutoff {CUTOFF_UTC_HOUR:02d}:00 UTC). Use --replay.")
     started = time.time()
 
     prices = data.load_prices()

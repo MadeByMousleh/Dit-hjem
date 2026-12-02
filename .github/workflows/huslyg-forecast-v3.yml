@@ -10,14 +10,16 @@ name: Huslyg forecast V3
 
 on:
   schedule:
-    - cron: "45 7 * * *" # ECMWF publishes the 00 UTC ENS run at about 07:40 UTC; cutoff is 11:00 Danish time
+    # Cron times are UTC, like ECMWF's schedule and the cutoff (10:00 UTC = 11:00 Danish winter time, 12:00 summer
+    # time), so no change is needed when Denmark changes between summer and winter time.
+    - cron: "45 7 * * *" # ECMWF publishes the 00 UTC ENS run at about 07:40 UTC
     # Backup start: GitHub sometimes skips a scheduled run (2 December 2026 had none). If the first run is still
     # going, this one waits (concurrency below), then sees the upload marker in the cache and stops at once.
     - cron: "20 8 * * *"
   workflow_dispatch:
     inputs:
       replay:
-        description: "Allow a run after the 11:00 cutoff (never logged or uploaded)"
+        description: "Allow a run after the 10:00 UTC cutoff (never logged or uploaded)"
         type: boolean
         default: false
 
@@ -65,8 +67,8 @@ jobs:
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            if [ "$(date +%-H)" -ge 11 ]; then
-              echo "::error::Started after the 11:00 cutoff (Danish time $(date +%H:%M)). No forecast today."
+            if [ "$(date -u +%-H)" -ge 10 ]; then
+              echo "::error::Started after the 10:00 UTC cutoff (Danish time $(date +%H:%M)). No forecast today."
               exit 1
             fi
           fi
