@@ -94,7 +94,16 @@ def upload(snapshot):
                                      method="POST", headers={"apikey": anon, "Authorization": "Bearer " + anon,
                                                              "Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=60) as response:
-        print("uploaded", response.status, response.read()[:300].decode(errors="replace"), flush=True)
+        reply = response.read()[:300].decode(errors="replace")
+        print("uploaded", response.status, reply, flush=True)
+    # Marker for the workflow: a later start the same day (backup schedule) sees it in the cache and stops early.
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(uploaded_marker(snapshot["metadata"]["issue_day"]), "w", encoding="utf8") as f:
+        json.dump({"uploadedAt": datetime.now(ZoneInfo("UTC")).isoformat(), "status": response.status, "reply": reply}, f)
+
+
+def uploaded_marker(issue_day):
+    return os.path.join(OUT_DIR, f"uploaded-{issue_day}.json")
 
 
 def main():

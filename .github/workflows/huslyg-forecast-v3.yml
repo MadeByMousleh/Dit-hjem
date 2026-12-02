@@ -11,6 +11,9 @@ name: Huslyg forecast V3
 on:
   schedule:
     - cron: "45 7 * * *" # ECMWF publishes the 00 UTC ENS run at about 07:40 UTC; cutoff is 11:00 Danish time
+    # Backup start: GitHub sometimes skips a scheduled run (2 December 2026 had none). If the first run is still
+    # going, this one waits (concurrency below), then sees the upload marker in the cache and stops at once.
+    - cron: "20 8 * * *"
   workflow_dispatch:
     inputs:
       replay:
@@ -52,10 +55,29 @@ jobs:
           key: huslyg-v3-data-${{ github.run_id }}
           restore-keys: huslyg-v3-data-
 
+      - name: Stop if today's forecast is already uploaded
+        id: gate
+        run: |
+          today="$(date +%Y-%m-%d)"
+          if [ "${{ inputs.replay }}" != "true" ]; then
+            if [ -f ".tmp/huslyg-v3/out/uploaded-$today.json" ]; then
+              echo "Today's forecast was already uploaded by an earlier run. Nothing to do."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$(date +%-H)" -ge 11 ]; then
+              echo "::error::Started after the 11:00 cutoff (Danish time $(date +%H:%M)). No forecast today."
+              exit 1
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
       - name: Install Python packages
+        if: steps.gate.outputs.skip != 'true'
         run: pip install -r scripts/forecast-v3/requirements.txt
 
       - name: Update prices, production and German data
+        if: steps.gate.outputs.skip != 'true'
         run: |
           node scripts/forecast-v3/download-energinet.mjs
           # Whole German history from 2019-10: months already in the cache are skipped, so only the first run is slow.
@@ -64,9 +86,11 @@ jobs:
           python -I scripts/forecast-v3/download_eex.py "$(date -u +%Y)"
 
       - name: Update archived weather runs
+        if: steps.gate.outputs.skip != 'true'
         run: python -I -W ignore scripts/forecast-v3/download_ecmwf.py --workers 8
 
       - name: Fetch live ECMWF run
+        if: steps.gate.outputs.skip != 'true'
         run: |
           for attempt in 1 2 3 4 5 6; do
             # 192 h covers 7 days ahead (lead 7 ends 191 h after 00 UTC), the same lead range as the training archive.
@@ -76,6 +100,7 @@ jobs:
           test -f ".tmp/huslyg-v3/ecmwf-live/$(date +%Y-%m-%d).npz"
 
       - name: Train and forecast
+        if: steps.gate.outputs.skip != 'true'
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
@@ -87,14 +112,14 @@ jobs:
           python -I scripts/forecast-v3/daily.py $args
 
       - name: Save data cache
-        if: always()
+        if: always() && steps.gate.outputs.skip != 'true'
         uses: actions/cache/save@v4
         with:
           path: .tmp/huslyg-v3
           key: huslyg-v3-data-${{ github.run_id }}
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.gate.outputs.skip != 'true'
         with:
           name: huslyg-v3-forecast-${{ github.run_id }}
           path: .tmp/huslyg-v3/out/
