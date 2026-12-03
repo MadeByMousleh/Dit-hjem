@@ -12,10 +12,14 @@ on:
   schedule:
     # Cron times are UTC, like ECMWF's schedule and the cutoff (10:00 UTC = 11:00 Danish winter time, 12:00 summer
     # time), so no change is needed when Denmark changes between summer and winter time.
-    - cron: "45 7 * * *" # ECMWF publishes the 00 UTC ENS run at about 07:40 UTC
-    # Backup start: GitHub sometimes skips a scheduled run (2 December 2026 had none). If the first run is still
-    # going, this one waits (concurrency below), then sees the upload marker in the cache and stops at once.
+    # GitHub's schedule is best effort: on 2 and 3 December 2026 it started no run at all. Several starts make a full
+    # miss less likely; a run that starts while another is going waits (concurrency below) and then stops at once on
+    # the upload marker. The production capture cron (08:00 and 09:00 UTC) also starts the job through the API when no
+    # run exists (src/services/huslyg-v3-trigger.mjs), which does not depend on this schedule.
+    - cron: "7 7 * * *" # early start: the live step waits for ECMWF's 00 UTC run (published about 07:40 UTC)
+    - cron: "45 7 * * *"
     - cron: "20 8 * * *"
+    - cron: "52 8 * * *" # last start that still reaches the 10:00 UTC cutoff (daily.py starts about 50 minutes later)
   workflow_dispatch:
     inputs:
       replay:
@@ -94,7 +98,8 @@ jobs:
       - name: Fetch live ECMWF run
         if: steps.gate.outputs.skip != 'true'
         run: |
-          for attempt in 1 2 3 4 5 6; do
+          # Up to 90 minutes of waiting, so an early start simply waits for ECMWF's run.
+          for attempt in $(seq 1 18); do
             # 192 h covers 7 days ahead (lead 7 ends 191 h after 00 UTC), the same lead range as the training archive.
             python -I -W ignore scripts/forecast-v3/live_ecmwf.py "$(date +%Y-%m-%d)" --max-lead 192 && break
             echo "Live run not complete yet, waiting 5 minutes"; sleep 300
