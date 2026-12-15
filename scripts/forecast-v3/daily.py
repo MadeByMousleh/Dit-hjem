@@ -17,8 +17,9 @@ from zoneinfo import ZoneInfo
 import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
-import data, features, report
-from backtest import STAGE1, attach_targets, fit_predict, postprocess, rows_cache, stage1_columns
+import backtest, data, features, report
+from backtest import (PRICE_CAP_DKK_MWH, PRICE_FLOOR_DKK_MWH, STAGE1, attach_targets, fit_predict, postprocess,
+                      rows_cache, stage1_columns)
 
 MODEL_ID = "huslyg-spot-v3"
 SOURCE = "huslyg-v3"
@@ -76,6 +77,22 @@ def input_problems(rows, test, preds, issue):
             problems.append(f"LEAR missing for {int(g.lear.isna().sum())} of {len(g)} hours in {area}")
         if g.lgbm.isna().any():
             problems.append(f"LightGBM missing for {int(g.lgbm.isna().sum())} hours in {area}")
+    return problems
+
+
+def output_problems(today):
+    """Reasons the finished forecast must not be published: missing hours or values no market could clear.
+    The last line of defence after the LEAR guards; on 8 December 2026 DK1 values down to -35 kr/kWh were uploaded."""
+    problems = []
+    for (lead, area), g in today.groupby(["lead", "area"]):
+        if len(g) < 23:
+            problems.append(f"lead {lead} {area}: only {len(g)} hours")
+        for col in ("ensemble_level", "p10_level", "p90_level"):
+            v = g[col].astype(float)
+            bad = ~np.isfinite(v) | (v < PRICE_FLOOR_DKK_MWH) | (v > PRICE_CAP_DKK_MWH)
+            if bad.any():
+                problems.append(f"lead {lead} {area}: {int(bad.sum())} hours of {col} outside "
+                                f"{PRICE_FLOOR_DKK_MWH:.0f}..{PRICE_CAP_DKK_MWH:.0f} DKK/MWh (min {v.min():.0f}, max {v.max():.0f})")
     return problems
 
 
@@ -147,7 +164,13 @@ def main():
         live = features.add_weather_aggregates(live)
         rows = attach_targets(pd.concat([train[train.issue < issue], live]), prices)
         test = rows[rows.issue == issue]
+        backtest.LEAR_EVENTS.clear()
         preds = pd.DataFrame(fit_predict(rows, test, tables, issue, stage1_columns(rows), lear_anchor=lambda d: d))
+        events = [e for e in backtest.LEAR_EVENTS if e[1] == issue]
+        for area, _, window, text in events[:12]:
+            print(f"::warning::Huslyg V3 lead {lead} {area} LEAR ({window}-day window): {text}", flush=True)
+        if len(events) > 12:
+            print(f"::warning::Huslyg V3 lead {lead}: {len(events) - 12} more LEAR guard events", flush=True)
         preds["lead"] = lead
         problems += [f"lead {lead}: {p}" for p in input_problems(rows, test, preds, issue)]
         all_preds.append(preds)
@@ -176,6 +199,15 @@ def main():
         finished.append(postprocess(pd.concat([past, mine]) if len(past) else mine))
     done = pd.concat(finished)
     today = done[done.issue == issue.isoformat()].sort_values(["lead", "area", "at"])
+    for (lead, area), g in today[~today.lear_used.astype(bool)].groupby(["lead", "area"]):
+        print(f"::warning::Huslyg V3 lead {lead} {area}: LEAR left out for {len(g)} hours (impossible or more than "
+              f"3,000 DKK/MWh from LightGBM, LEAR min {g.lear.min():.0f}); LightGBM alone is used there.", flush=True)
+    problems = output_problems(today)
+    for p in problems:
+        print(f"::error::Huslyg V3 output problem: {p}", flush=True)
+    if problems and not late:
+        raise SystemExit(f"Stopped: {len(problems)} output problem(s); nothing logged or uploaded. The app keeps the "
+                         "previous V3 forecast (at most 36 h old), then falls back to Elpriser.dk.")
 
     generated = datetime.now(ZoneInfo("UTC")).isoformat()
     run_id = f"{MODEL_ID}:{issue.isoformat()}"

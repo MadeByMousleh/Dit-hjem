@@ -172,10 +172,23 @@ def lear_day_table(rows, tables, area):
 
 
 PRICE_SLICES = slice(0, 73)  # columns that are prices and get the asinh transform
+LEAR_INPUT_NAMES = ([f"price_issue_day_h{h}" for h in range(24)] + [f"price_day_before_h{h}" for h in range(24)]
+                    + [f"price_week_before_target_h{h}" for h in range(24)] + ["de_price_issue_day_mean"]
+                    + [f"residual_load_h{h}" for h in range(24)] + [f"de_residual_load_h{h}" for h in range(24)]
+                    + ["co2"] + [f"weekday_{k}" for k in range(7)] + ["holiday"])
+LEAR_EVENTS = []  # (area, issue, window_days, text) collected by fit_predict; the daily job prints them
+# Guards against LEAR running away. On 8 December 2026 the live DK1 LEAR gave about -70 kr/kWh for some hours:
+# the back-transform sinh() grows exponentially, so an input far outside its training range becomes an absurd price.
+LEAR_INPUT_SLACK = 0.25  # an input may lie at most 25 % of its training range outside that range
+LEAR_OUTPUT_MARGIN = 1.0  # asinh units beyond the target's training range (about 2.7 times further from the median)
 
 
 def lear_fit(table, train_days):
-    """Fit 24 hourly Lasso models on asinh-scaled prices. Returns a predict function or None."""
+    """Fit 24 hourly Lasso models on asinh-scaled prices. Returns a predict function or None.
+
+    Inputs that never moved in the window are left out (they carry no information, and with a near-zero spread one
+    unusual live value would dominate). At prediction time each input is held within its training range plus
+    LEAR_INPUT_SLACK, and each hour's asinh prediction within its training range plus LEAR_OUTPUT_MARGIN."""
     if len(train_days) < 40:
         return None
     X =np.array([table[d][0] for d in train_days])
@@ -190,8 +203,14 @@ def lear_fit(table, train_days):
     inv = lambda v: np.sinh(v) * mad + med
     Xt = X.copy()
     Xt[:, PRICE_SLICES] = tr(Xt[:, PRICE_SLICES])
-    mu, sd = Xt.mean(axis=0), Xt.std(axis=0) + 1e-9
-    Xs = (Xt - mu) / sd
+    lo, hi = Xt.min(axis=0), Xt.max(axis=0)
+    lo, hi = lo - LEAR_INPUT_SLACK * (hi - lo), hi + LEAR_INPUT_SLACK * (hi - lo)
+    mu, sd = Xt.mean(axis=0), Xt.std(axis=0)
+    keep = sd > 1e-6 * (1 + np.abs(mu))
+    mu, sd = mu[keep], sd[keep]
+    Ty = tr(Y)
+    y_lo, y_hi = Ty.min(axis=0) - LEAR_OUTPUT_MARGIN, Ty.max(axis=0) + LEAR_OUTPUT_MARGIN
+    Xs = (Xt[:, keep] - mu) / sd
     if len(Xs) > Xs.shape[1] + 20:
         make = lambda: LassoLarsIC(criterion="aic", max_iter=500)
     else:  # fewer days than inputs: AIC needs a noise estimate, so choose the penalty by time-ordered CV
@@ -200,16 +219,27 @@ def lear_fit(table, train_days):
         # LARS can fail on nearly collinear inputs (seen for leads 6-7: "operands could not be broadcast");
         # the coordinate-descent Lasso with time-ordered CV is slower but stable, so it takes over for that hour.
         try:
-            return make().fit(Xs, tr(Y[:, h]))
+            return make().fit(Xs, Ty[:, h])
         except ValueError:
-            return LassoCV(cv=TimeSeriesSplit(4), alphas=25, max_iter=5000).fit(Xs, tr(Y[:, h]))
+            return LassoCV(cv=TimeSeriesSplit(4), alphas=25, max_iter=5000).fit(Xs, Ty[:, h])
     models = [fit_hour(h) for h in range(24)]
 
     def predict(x):
         x0 = x.copy()
         x0[PRICE_SLICES] = tr(x0[PRICE_SLICES])
-        x0 = ((x0 - mu) / sd)[None, :]
-        return np.array([inv(m.predict(x0)[0]) for m in models])
+        # What the guards had to hold back, so a live run can name the input (predict.events, read by fit_predict).
+        outside = np.flatnonzero(np.isfinite(x0) & ((x0 < lo) | (x0 > hi)))
+        predict.events = [f"input {LEAR_INPUT_NAMES[i] if i < len(LEAR_INPUT_NAMES) else i} = {x[i]:.6g} "
+                          f"outside training range {X[:, i].min():.6g}..{X[:, i].max():.6g}" for i in outside]
+        x0 = np.clip(x0, lo, hi)
+        z = ((x0[keep] - mu) / sd)[None, :]
+        raw = np.array([m.predict(z)[0] for m in models])
+        held = np.flatnonzero((raw < y_lo) | (raw > y_hi))
+        if len(held):
+            predict.events.append(f"output held at the edge for hours {held.tolist()}")
+        return inv(np.clip(raw, y_lo, y_hi))
+    predict.events = []
+    predict.window_days = (max(train_days) - min(train_days)).days + 1
     return predict
 
 
@@ -263,6 +293,7 @@ def fit_predict(rows, test, tables, as_of, s1_cols, lear_anchor=weekly):
             if fits:
                 p24 = np.mean([f(table[issue][0]) for f in fits], axis=0)
                 lear_pred.loc[g.index] = p24[g.hour.values]
+                LEAR_EVENTS.extend((area, issue, f.window_days, e) for f in fits for e in f.events)
         for i, (t, r) in enumerate(test2.iterrows()):
             actual = r[f"y_{area}"]
             out.append({"area": area, "issue": r.issue.isoformat(), "day": r.day.isoformat(),
@@ -273,13 +304,28 @@ def fit_predict(rows, test, tables, as_of, s1_cols, lear_anchor=weekly):
 
 
 LEVEL_WEIGHT, LEVEL_DAYS, BAND_DAYS = 0.5, 14, 90
+# The day-ahead market clears between -500 and +4,000 EUR/MWh (SDAC harmonised limits), about -3,730 and +29,800
+# DKK/MWh. These bounds are a little wider; a value outside them can not be a real price.
+PRICE_FLOOR_DKK_MWH, PRICE_CAP_DKK_MWH = -4000.0, 40000.0
+# Largest LEAR/LightGBM gap in the 2025-2026 backtest was 2,380 DKK/MWh (all leads, p99.9 at most 1,243).
+LEAR_MAX_GAP_DKK_MWH = 3000.0
+
+
+def lear_usable(df):
+    """True where LEAR may enter the ensemble: present, a possible price, and not far from LightGBM."""
+    lear, lgbm_ = df["lear"].astype(float), df["lgbm"].astype(float)
+    return (lear.notna() & lear.between(PRICE_FLOOR_DKK_MWH, PRICE_CAP_DKK_MWH)
+            & ((lear - lgbm_).abs() <= LEAR_MAX_GAP_DKK_MWH))
 
 
 def postprocess(df):
     """Ensemble, level correction and conformal P10/P90, each from days settled before the issue.
-    `df` holds earlier forecasts (with actuals where settled) plus the forecasts to finish."""
+    `df` holds earlier forecasts (with actuals where settled) plus the forecasts to finish.
+    Where LEAR is not usable (lear_usable) the ensemble is LightGBM alone; this also cleans earlier logged runs."""
     df = df.copy()
-    df["ensemble"] = df[["lgbm", "lear"]].mean(axis=1)
+    usable = lear_usable(df)
+    df["lear_used"] = usable
+    df["ensemble"] = np.where(usable, (df["lgbm"].astype(float) + df["lear"].astype(float)) / 2, df["lgbm"].astype(float))
     df["issue_d"] = pd.to_datetime(df.issue).dt.date
     df["day_d"] = pd.to_datetime(df.day).dt.date
     out = []
